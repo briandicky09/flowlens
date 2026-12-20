@@ -56,6 +56,20 @@ try {
   assert.doesNotMatch(await paths.innerText(), /→ C/);
   await page.click("#compare");
   assert.equal(page.url(), artifact.href);
+  // Exercise the three non-flow renderers before returning to the flow trace.
+  for (const [text, name, count] of [
+    ["sequenceDiagram\nClient->>Server: request\nServer->>Server: check", "Server", "2 nodes / 2 edges"],
+    ["stateDiagram-v2\nIdle --> Ready\nReady --> Done", "Ready", "3 nodes / 2 edges"],
+    ["classDiagram\nParent <|-- Child", "Child", "2 nodes / 1 edges"],
+  ]) {
+    await input.fill(text);
+    await page.getByText(count, { exact: true }).waitFor();
+    await page.fill("#search", name);
+    await page.getByText("1 of 1 matches", { exact: true }).waitFor();
+    await page.locator("#cy").click();
+    await page.locator("#status-trace").filter({ hasText: name }).waitFor();
+    await page.press("#search", "Escape");
+  }
   await input.fill(source);
   await page.getByText("3 nodes / 2 edges", { exact: true }).waitFor();
   assert.equal(page.url(), artifact.href);

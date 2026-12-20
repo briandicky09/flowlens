@@ -2,12 +2,11 @@ import { prepareComparison, showPaths } from "./comparison";
 import sample from "../examples/checkout.mmd?raw";
 import cytoscape from "cytoscape";
 import "./style.css";
-import { parseSource } from "./parse-source";
+import { parseSource, traceFlow, type GraphDocument, type GraphNode } from "./core";
 import { igmToCy, layoutOptions, sequenceFitBounds, buildStyle } from "./cytoscape-setup";
 import { initSharing } from "./sharing";
 import { findMatches } from "./search";
 import { exportPng } from "./export";
-import type { GraphDocument, GraphNode } from "./graph-model";
 
 const cy = cytoscape({ container: document.getElementById("cy"), style: buildStyle(), wheelSensitivity: 0.25 });
 
@@ -121,8 +120,15 @@ function applyTrace(id: string) {
     return;
   }
   let flow = node;
-  if (traceMode === "up" || traceMode === "both") flow = flow.union(node.predecessors());
-  if (traceMode === "down" || traceMode === "both") flow = flow.union(node.successors());
+  if (lastDoc?.meta.diagramKind === "flow") {
+    const trace = traceFlow(lastDoc, id, traceMode);
+    if (!trace) return clearTrace();
+    flow = cy.elements().filter(el => el.isNode() ? trace.nodeIds.has(el.id()) : trace.edgeIds.has(el.id()));
+  } else {
+    // Sequence drawings include anchors and lifelines absent from the semantic graph.
+    if (traceMode === "up" || traceMode === "both") flow = flow.union(node.predecessors());
+    if (traceMode === "down" || traceMode === "both") flow = flow.union(node.successors());
+  }
   flow = flow.union(flow.ancestors()); // keep containers of traced nodes visible
   cy.elements().addClass("dimmed").removeClass("traced");
   flow.removeClass("dimmed").addClass("traced");

@@ -55,6 +55,21 @@ Edits live in memory. Save the Mermaid text before reloading. PNG export saves a
 
 The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md). DOT import is [planned](flowlens-roadmap.md).
 
+## Use the graph core from TypeScript
+
+The source entry point [src/core.ts](src/core.ts) works in Node without a browser or Cytoscape. From a TypeScript file at the repository root, try the following with tsx.
+
+```ts
+import { parseSource, validateGraph, traceFlow } from "./src/core";
+
+const { doc, warnings } = parseSource("flowchart LR\nCheckout --> Orders --> Queue");
+const issues = validateGraph(doc);
+if (warnings.length || issues.length) console.warn(warnings, issues);
+else console.log(traceFlow(doc, "Checkout", "down")?.nodeIds);
+```
+
+Use `traceFlow` for all highlighted nodes and edges, or `traverse` and `witness` for a shortest path. The starting node appears in the highlight set and is excluded from the reachable destinations. `validateGraph` checks IDs, references and containment cycles in an already typed document. It does not validate arbitrary JSON.
+
 ## Contribute
 
 See [CONTRIBUTING](CONTRIBUTING.md) for checks and fixture instructions. FlowLens is licensed under [Apache-2.0](LICENSE). Bundled dependencies retain their [own notices](THIRD_PARTY_NOTICES.txt).

@@ -1,7 +1,7 @@
-import type { GraphDocument, GraphNode, GraphEdge, DiffEntry } from "./graph-model";
-import { compareGraphs } from "./graph-diff";
-import { parseSource } from "./parse-source";
-import { pathChanges, witness, type Direction } from "./reachability";
+import {
+  compareGraphs, parseSource, pathChanges, witness,
+  type GraphDocument, type GraphNode, type GraphEdge, type DiffEntry, type Direction,
+} from "./core";
 
 const report = document.querySelector<HTMLElement>("#changes")!;
 const issues = document.querySelector<HTMLElement>("#issues")!;

@@ -79,9 +79,11 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 ## Suggested next session
 
-The structural engine and comparison view (3.1 and 3.2) are implemented. See src/graph-diff.ts, src/reachability.ts and src/comparison.ts. Run the browser test after building. Next, validate the comparison workflow with developers and finish outstanding distribution checks in the roadmap.
+4.1 is implemented. The browser imports the graph API from src/core.ts. The flowchart viewer and comparison use the same directional traversal. Sequence, state and class retain viewer-specific tracing. The Node suite exercises the entry point and structural validation, and tsconfig.core.json checks the dependency tree without DOM libraries.
 
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 3.1. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+Next is 4.2, defining an importer contract and adapting Mermaid dispatch. Keep recognition and parsing outside the viewer. Outstanding user research and distribution checks remain in the roadmap.
+
+[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 3.2. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
 
 ## Verification commands
 

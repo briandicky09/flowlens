@@ -89,7 +89,7 @@ Depends on 2.1 for reliable input diagnostics. Scope is two flowcharts in one br
 
 Build on the tested algorithms from 3.1–3.2. Deliver a working JSON example before adding another language.
 
-- [ ] **4.1 Core** — Expose parsing, graph validation, traversal and comparison without browser or Cytoscape imports. Route flowchart tracing through the same traversal used by comparison. Preserve sequence-specific drawing and regression-test the existing four viewers. Test core imports under Node.
+- [x] **4.1 Core** — Expose parsing, graph validation, traversal and comparison without browser or Cytoscape imports. Route flowchart tracing through the same traversal used by comparison. Preserve sequence-specific drawing and regression-test the existing four viewers. Test core imports under Node.
 - [ ] **4.2 Importers** — Document format ID, input selection, stable identity, source references, warnings and fatal validation errors. Adapt existing Mermaid dispatch. Keep detection and format-specific parsing outside analysis and rendering.
 - [ ] **4.3 JSON** — Publish a versioned JSON Schema, minimal document and round-trip example. Validate untrusted input before rendering. Reject duplicate IDs, dangling endpoints and invalid parent cycles. Normalize missing diagramKind to flow for IGM 1.0 only. Preserve unknown extension data and reject unsupported major versions with actionable errors.
 - [ ] **GATE** Review public schema and migration fixtures before publishing. Keep experimental fields in ext. Bump the schema minor version for additions and major version for breaking changes.

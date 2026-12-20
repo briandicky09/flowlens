@@ -3,7 +3,7 @@ import type { GraphDocument } from "./graph-model";
 export type Direction = "up" | "down";
 export type PathTree = Map<string, string>;
 
-export function traverse(doc: GraphDocument, start: string, direction: Direction): PathTree | null {
+function walk(doc: GraphDocument, start: string, direction: Direction, edgeIds?: Set<string>): PathTree | null {
   const nodes = new Set(doc.nodes.filter(n => n.kind !== "container").map(n => n.id));
   if (!nodes.has(start)) return null;
   const neighbors = new Map<string, Set<string>>();
@@ -26,7 +26,33 @@ export function traverse(doc: GraphDocument, start: string, direction: Direction
       queue.push(next);
     }
   }
+  // Include every traversed edge, including parallel edges and back edges.
+  // A BFS parent tree alone would only highlight one path per destination.
+  if (edgeIds) {
+    const reached = (id: string) => id === start || parents.has(id);
+    for (const edge of doc.edges) {
+      if (reached(edge.source) && reached(edge.target)) edgeIds.add(edge.id);
+    }
+  }
   return parents;
+}
+
+export function traverse(doc: GraphDocument, start: string, direction: Direction): PathTree | null {
+  return walk(doc, start, direction);
+}
+
+export function traceFlow(doc: GraphDocument, start: string, mode: Direction | "both") {
+  const nodeIds = new Set<string>();
+  const edgeIds = new Set<string>();
+  // Keep directional closures separate so a cross-edge between them stays dim.
+  const directions: Direction[] = mode === "both" ? ["up", "down"] : [mode];
+  for (const direction of directions) {
+    const tree = walk(doc, start, direction, edgeIds);
+    if (!tree) return null;
+    nodeIds.add(start);
+    for (const id of tree.keys()) nodeIds.add(id);
+  }
+  return { nodeIds, edgeIds };
 }
 
 // Always display paths in arrow order, including upstream queries.
