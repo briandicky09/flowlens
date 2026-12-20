@@ -6,7 +6,7 @@ import { importGraph, traceFlow, type GraphDocument, type GraphNode } from "./co
 import { igmToCy, layoutOptions, sequenceFitBounds, buildStyle } from "./cytoscape-setup";
 import { initSharing } from "./sharing";
 import { findMatches } from "./search";
-import { exportPng } from "./export";
+import { exportPng, exportJson } from "./export";
 
 const cy = cytoscape({ container: document.getElementById("cy"), style: buildStyle(), wheelSensitivity: 0.25 });
 
@@ -33,6 +33,9 @@ let lastDoc: GraphDocument | null = null;
 let searchMatches: GraphNode[] = [];
 let searchIndex = 0;
 
+const jsonFile = document.querySelector<HTMLInputElement>("#json-file")!;
+const jsonExport = document.querySelector<HTMLButtonElement>("#export-json")!;
+const fileError = document.querySelector<HTMLElement>("#file-error")!;
 const compare = document.querySelector<HTMLButtonElement>("#compare")!;
 const after = document.querySelector<HTMLTextAreaElement>("#after")!;
 const selector = document.querySelector<HTMLSelectElement>("#path-node")!;
@@ -56,11 +59,13 @@ function render() {
   const imported = !comparing && text.trim() ? importGraph(text) : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
+  jsonExport.disabled = !input || comparing || !input.doc.nodes.length || input.warnings.length > 0;
+  jsonExport.title = input?.warnings.length ? "Resolve import warnings before exporting JSON" : "";
   if (!input) {
     clearTrace();
     els.empty.textContent = failure
       ? (failure.line ? `Line ${failure.line} · ` : "") + failure.message
-      : comparing ? "Paste two Mermaid flowcharts to compare" : "Paste a diagram to begin";
+      : comparing ? "Paste two flowcharts to compare" : "Paste a diagram to begin";
     cy.elements().remove();
     els.empty.classList.remove("hidden");
     els.counts.textContent = "";
@@ -217,6 +222,29 @@ els.warnChip.addEventListener("click", () => {
 els.fit.addEventListener("click", () =>
   cy.fit((lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)
 );
+document.querySelector("#open-json")!.addEventListener("click", () => jsonFile.click());
+jsonFile.addEventListener("change", async () => {
+  const file = jsonFile.files?.[0];
+  jsonFile.value = "";
+  if (!file) return;
+  try {
+    const source = await file.text();
+    const result = importGraph(source, { format: "igm-json" });
+    if (!result.ok) {
+      fileError.textContent = result.message;
+      fileError.hidden = false;
+      return;
+    }
+    els.src.value = source;
+    els.src.dispatchEvent(new Event("input"));
+  } catch {
+    fileError.textContent = "Could not read the selected file.";
+    fileError.hidden = false;
+  }
+});
+jsonExport.addEventListener("click", () => {
+  if (lastDoc && !comparing) exportJson(lastDoc);
+});
 els.exportPng.addEventListener("click", () => exportPng(cy));
 
 let searchDebounce: ReturnType<typeof setTimeout>;
@@ -250,7 +278,7 @@ compare.addEventListener("click", () => {
   document.body.classList.toggle("comparing", comparing);
   compare.setAttribute("aria-pressed", String(comparing));
   compare.textContent = comparing ? "Exit compare" : "Compare";
-  const label = comparing ? "Before" : "Mermaid source";
+  const label = comparing ? "Before" : "Mermaid or IGM JSON";
   document.getElementById("src-label")!.textContent = label;
   els.src.setAttribute("aria-label", label);
   document.getElementById("local-note")!.textContent = comparing
@@ -261,6 +289,8 @@ compare.addEventListener("click", () => {
 });
 selector.addEventListener("change", () => selector.value ? applyTrace(selector.value) : clearTrace());
 for (const editor of [els.src, after]) editor.addEventListener("input", () => {
+  fileError.hidden = true;
+  jsonExport.disabled = true;
   clearTimeout(debounce);
   debounce = setTimeout(render, 300);
 });

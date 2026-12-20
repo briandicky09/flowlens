@@ -1,3 +1,4 @@
+import { igmJsonImporter } from "./igm-json";
 import { createImporter, type GraphImporter } from "./importer";
 import { parseFrontmatter } from "./frontmatter";
 import { parseMermaid } from "./mermaid-parser";
@@ -56,7 +57,7 @@ export const mermaidImporter: GraphImporter = {
   },
 };
 
-export const importGraph = createImporter([mermaidImporter], "mermaid");
+export const importGraph = createImporter([mermaidImporter, igmJsonImporter], "mermaid");
 
 /** Compatibility for Mermaid-only callers using the original warnings-only API. */
 export function parseSource(text: string): ParseResult {

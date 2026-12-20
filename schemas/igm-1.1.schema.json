@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/izavdev/flowlens/main/schemas/igm-1.1.schema.json",
+  "title": "FlowLens Intermediate Graph Model 1.1",
+  "description": "Normalized IGM 1.x documents. Preserve unknown fields and namespaced extensions.",
+  "type": "object",
+  "required": ["schemaVersion", "meta", "nodes", "edges"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.(0|[1-9][0-9]*)$" },
+    "meta": {
+      "type": "object",
+      "required": ["sourceFormat", "generator", "createdAt", "identityStrategy", "diagramKind"],
+      "properties": {
+        "sourceFormat": { "$ref": "#/definitions/name" },
+        "generator": { "$ref": "#/definitions/name" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "identityStrategy": { "enum": ["source-id", "content-hash"] },
+        "diagramKind": { "$ref": "#/definitions/name" },
+        "title": { "type": "string" },
+        "entityBinding": {
+          "type": "object",
+          "required": ["entityId"],
+          "properties": { "entityId": { "$ref": "#/definitions/name" } }
+        },
+        "ext": { "$ref": "#/definitions/extensions" }
+      }
+    },
+    "nodes": { "type": "array", "items": { "$ref": "#/definitions/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/definitions/edge" } },
+    "layoutHints": {
+      "type": "object",
+      "properties": {
+        "direction": { "enum": ["TB", "BT", "LR", "RL"] },
+        "preferredLayout": { "enum": ["layered", "organic", "orthogonal"] }
+      }
+    },
+    "ext": { "$ref": "#/definitions/extensions" }
+  },
+  "definitions": {
+    "name": { "type": "string", "pattern": "\\S" },
+    "extensions": {
+      "type": "object",
+      "properties": {
+        "seq.order": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "seq.fragment": { "type": "string" },
+        "class.members": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["file", "startLine"],
+      "properties": {
+        "file": { "type": "string" },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "element": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "$ref": "#/definitions/name" },
+        "kind": { "$ref": "#/definitions/name" },
+        "label": { "type": "string" },
+        "sourceRef": { "$ref": "#/definitions/source" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "ext": { "$ref": "#/definitions/extensions" }
+      }
+    },
+    "node": {
+      "allOf": [
+        { "$ref": "#/definitions/element" },
+        {
+          "type": "object",
+          "required": ["label"],
+          "properties": { "label": { "type": "string" }, "parent": { "$ref": "#/definitions/name" } }
+        }
+      ]
+    },
+    "edge": {
+      "allOf": [
+        { "$ref": "#/definitions/element" },
+        {
+          "type": "object",
+          "required": ["source", "target", "directed"],
+          "properties": {
+            "source": { "$ref": "#/definitions/name" },
+            "target": { "$ref": "#/definitions/name" },
+            "directed": { "type": "boolean" }
+          }
+        }
+      ]
+    }
+  }
+}

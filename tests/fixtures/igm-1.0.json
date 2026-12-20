@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "sourceFormat": "mermaid-flowchart",
+    "generator": "legacy",
+    "createdAt": "2025-01-01T00:00:00Z",
+    "identityStrategy": "source-id"
+  },
+  "nodes": [{ "id": "Orders", "label": "Orders", "kind": "node" }],
+  "edges": [],
+  "ext": { "example.owner": { "team": "platform" } }
+}

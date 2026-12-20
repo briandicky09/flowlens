@@ -81,9 +81,9 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 4.1 is implemented. The browser imports the graph API from src/core.ts. The flowchart viewer and comparison use the same directional traversal. Sequence, state and class retain viewer-specific tracing. The Node suite exercises the entry point and structural validation, and tsconfig.core.json checks the dependency tree without DOM libraries.
 
-4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. Next is 4.3, the IGM JSON schema, runtime validation and migration fixtures. Outstanding user research and distribution checks remain in the roadmap.
+4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. Review schema 1.1 and the migration example before publication. Next is 4.4, directed DOT. Outstanding user research and distribution checks remain in the roadmap.
 
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.1. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.2. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
 
 ## Verification commands
 

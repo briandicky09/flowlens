@@ -18,7 +18,7 @@ if (result.ok) {
 }
 ```
 
-The built-in format ID is `mermaid`. The document retains the more specific `meta.sourceFormat` of `mermaid-flowchart`, `mermaid-sequence`, `mermaid-state` or `mermaid-class`. File names are provenance only. No file is opened. The default is `inline`.
+The built-in formats are `mermaid` and [`igm-json`](igm-json.md). JSON detection precedes the headerless Mermaid fallback. A Mermaid document retains the more specific `meta.sourceFormat` of `mermaid-flowchart`, `mermaid-sequence`, `mermaid-state` or `mermaid-class`. File names are provenance only. No file is opened. The default is `inline`.
 
 ## Register an adapter
 

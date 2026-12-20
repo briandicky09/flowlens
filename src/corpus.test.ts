@@ -20,7 +20,7 @@ import { parseMermaid } from "./mermaid-parser";
 import { parseSequence } from "./sequence-parser";
 import { parseState } from "./state-parser";
 import { parseClass } from "./class-parser";
-import { importGraph, type ParseResult } from "./core";
+import { importGraph, serializeGraph, type ParseResult } from "./core";
 
 const UPDATE = process.argv.includes("--update");
 const CORPUS_ROOT = join(dirname(fileURLToPath(import.meta.url)), "corpus");
@@ -102,6 +102,10 @@ for (const [type, parser] of Object.entries(PARSERS)) {
       const imported = importGraph(source);
       assert.ok(imported.ok, file);
       assert.deepEqual(normalize({ doc: imported.doc, warnings: imported.warnings }), actual, file);
+
+      const roundTrip = importGraph(serializeGraph(imported.doc));
+      assert.ok(roundTrip.ok, file);
+      assert.deepEqual(roundTrip.doc, JSON.parse(JSON.stringify(imported.doc)), file);
 
       if (UPDATE) {
         writeFileSync(goldenPath, JSON.stringify(actual, null, 2) + "\n");

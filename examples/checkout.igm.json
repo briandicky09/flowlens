@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.1",
+  "meta": {
+    "sourceFormat": "example",
+    "generator": "flowlens-example",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "identityStrategy": "source-id",
+    "diagramKind": "flow"
+  },
+  "nodes": [
+    { "id": "Checkout", "label": "Checkout", "kind": "node" },
+    { "id": "Orders", "label": "Orders", "kind": "node" }
+  ],
+  "edges": [
+    { "id": "Checkout->Orders#0", "source": "Checkout", "target": "Orders", "kind": "flow", "directed": true }
+  ]
+}

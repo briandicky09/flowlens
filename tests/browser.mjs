@@ -28,6 +28,34 @@ try {
   for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.txt"]) {
     assert.ok(html.includes(await readFile(new URL("../" + file, import.meta.url), "utf8")), file);
   }
+  const jsonDownload = page.waitForEvent("download");
+  await page.click("#export-json");
+  const jsonFile = await jsonDownload;
+  assert.match(jsonFile.suggestedFilename(), /[.]json$/);
+  const json = await readFile(await jsonFile.path(), "utf8");
+  const graph = JSON.parse(json);
+  assert.equal(graph.nodes.length, 5);
+  assert.equal(graph.edges.length, 4);
+  assert.equal(graph.meta.diagramKind, "flow");
+  const picker = page.locator("#json-file");
+  await picker.setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await page.locator("#file-error").waitFor();
+  assert.equal(await input.inputValue(), demo.trimEnd());
+  await picker.setInputFiles({ name: "graph.json", mimeType: "application/json", buffer: Buffer.from(json) });
+  await page.waitForFunction(() => document.querySelector("#src").value.startsWith("{"));
+  await page.locator("#export-json:enabled").waitFor();
+  assert.equal(await input.inputValue(), json);
+  await page.click("#compare");
+  assert.equal(await page.isVisible("#export-json"), false);
+  await page.fill("#after", demo.replace("flowchart LR", "flowchart TB"));
+  await page.waitForFunction(() => document.querySelector("#dir-chip").textContent === "TB");
+  await page.locator("#changes").getByText(/No structural changes/).waitFor();
+  await page.click("#compare");
+  await input.fill(JSON.stringify({ ...graph, schemaVersion: "2.0" }));
+  await page.locator("#empty-state").filter({ hasText: /Unsupported IGM/ }).waitFor();
+  assert.ok(await page.isDisabled("#export-json"));
+  await input.fill(demo.trimEnd());
+  await page.locator("#export-json:enabled").waitFor();
   await page.click("#compare");
   assert.equal(await page.isVisible("#share"), false);
   const after = page.locator("#after");
@@ -129,7 +157,7 @@ try {
   assert.equal(await input.inputValue(), source);
   assert.equal(page.url(), url);
   assert.deepEqual(errors, []);
-  console.log("Offline exploration, PNG, explicit sharing and legacy links passed");
+  console.log("Offline exploration, IGM JSON, mixed comparison, PNG and sharing passed");
 } finally {
   await browser.close();
 }

@@ -6,3 +6,4 @@ export { importGraph, mermaidImporter, parseSource } from "./parse-source";
 export { validateGraph, type GraphIssue } from "./validate-graph";
 export { compareGraphs, type ComparisonResult, type ComparisonWarnings, type AmbiguousEdges } from "./graph-diff";
 export { traceFlow, traverse, pathChanges, witness, type Direction, type PathTree } from "./reachability";
+export { igmJsonImporter, serializeGraph } from "./igm-json";

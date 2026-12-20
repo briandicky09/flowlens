@@ -1,3 +1,4 @@
+import { serializeGraph, type GraphDocument } from "./core";
 import type { Core } from "cytoscape";
 
 /** Local-date-and-time filename, e.g. flowlens-2026-07-11-143022.png. Pass `now` in tests to fix the date. */
@@ -30,4 +31,10 @@ export function downloadDataUrl(url: string, filename: string): void {
 export function exportPng(cy: Core): void {
   const url = cy.png({ full: true, scale: 2, bg: "#10141F" });
   downloadDataUrl(url, timestampedFilename("png"));
+}
+
+export function exportJson(doc: GraphDocument): void {
+  const url = URL.createObjectURL(new Blob([serializeGraph(doc)], { type: "application/json" }));
+  downloadDataUrl(url, timestampedFilename("json"));
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

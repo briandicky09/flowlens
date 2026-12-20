@@ -38,9 +38,13 @@ npm run dev
 
 Open the local URL printed by Vite. To make a standalone copy, run `npm run build` and open `dist/index.html` directly in a browser. That single file contains the viewer and license notices and works offline. Installing dependencies requires network access or a populated npm cache.
 
+## Open and export IGM JSON
+
+Choose **Export JSON** to save the graph, or **Open JSON** to replace the editor with a saved graph. You can also paste JSON into either comparison pane. Try the [minimal example](examples/checkout.igm.json) and [round-trip guide](docs/igm-json.md). The [versioned schema](schemas/igm-1.1.schema.json) ships inside the offline viewer.
+
 ## Save and share
 
-Edits live in memory. Save the Mermaid text before reloading. PNG export saves a picture only.
+Edits live in memory. Save the source text before reloading. PNG export saves a picture only.
 
 **Share** prepares a compressed copy of the complete source, including comments. Anyone with the link can recover the text. Review it before copying. A local HTML file produces only a fragment starting with `#` so your local path stays private. Append it to the address of another copy of FlowLens and open the combined address in a new tab. The viewer removes the fragment from the address bar on load. Long diagrams may exceed link limits, so share a source file instead when needed.
 
@@ -72,7 +76,7 @@ if (result.ok) {
 
 Use `traceFlow` for all highlighted nodes and edges, or `traverse` and `witness` for a shortest path. The starting node appears in the highlight set and is excluded from the reachable destinations. `validateGraph` checks IDs, references and containment cycles in an already typed document. It does not validate arbitrary JSON.
 
-See the [importer contract](docs/importers.md) for format selection, source references and error handling. Mermaid is the only built-in importer today.
+See the [importer contract](docs/importers.md) for format selection, source references and error handling. The built-in format IDs are `mermaid` and `igm-json`.
 
 ## Contribute
 

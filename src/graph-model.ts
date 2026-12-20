@@ -11,13 +11,8 @@
  * - Consumers must ignore unknown fields (forward compatibility).
  * - All custom/experimental data goes into `ext` bags, never root fields.
  *
- * Migration from 1.0: 1.0 documents have no `meta.diagramKind`. There is
- * no runtime schema validation in this codebase (GraphDocument is a type,
- * not a parsed/validated shape), so a persisted 1.0 JSON blob loaded back
- * in still works at runtime - it simply lacks a field the 1.1 type says
- * is required. Any code path that deserializes untrusted/stored JSON
- * (workspace import in Phase 2) must treat a missing diagramKind as
- * "flow" rather than assuming the type guarantee holds.
+ * IGM JSON import defaults a missing diagramKind to flow only for 1.0.
+ * The bundled schema checks the normalized shape before structural validation.
  */
 
 export interface GraphDocument {
