@@ -1,3 +1,4 @@
+import { prepareComparison, showPaths } from "./comparison";
 import sample from "../examples/checkout.mmd?raw";
 import cytoscape from "cytoscape";
 import "./style.css";
@@ -33,9 +34,29 @@ let lastDoc: GraphDocument | null = null;
 let searchMatches: GraphNode[] = [];
 let searchIndex = 0;
 
+const compare = document.querySelector<HTMLButtonElement>("#compare")!;
+const after = document.querySelector<HTMLTextAreaElement>("#after")!;
+const selector = document.querySelector<HTMLSelectElement>("#path-node")!;
+let comparing = false;
+let initialized = false;
+let pair: ReturnType<typeof prepareComparison> = null;
+
+// Reuse manually adjusted positions and viewport for edits that leave the union intact.
+function layoutKey(doc: GraphDocument) {
+  return JSON.stringify([
+    doc.layoutHints?.direction,
+    doc.nodes.map(n => [n.id, n.parent, n.kind]),
+    doc.edges.map(e => [e.source, e.target]),
+  ]);
+}
+
 function render() {
+  const previous = pair;
+  pair = comparing ? prepareComparison(els.src, after) : null;
   const text = els.src.value;
-  if (!text.trim()) {
+  if (!text.trim() || (comparing && !pair)) {
+    clearTrace();
+    els.empty.textContent = comparing ? "Paste two Mermaid flowcharts to compare" : "Paste a Mermaid diagram to begin";
     cy.elements().remove();
     els.empty.classList.remove("hidden");
     els.counts.textContent = "";
@@ -46,16 +67,30 @@ function render() {
   }
   els.empty.classList.add("hidden");
 
-  const { doc, warnings } = parseSource(text);
+  const { doc, warnings } = pair ? { doc: pair.union, warnings: [] } : parseSource(text);
   lastDoc = doc;
   setWarnings(warnings);
   els.dirChip.textContent = doc.meta.diagramKind === "sequence" ? "LR" : (doc.layoutHints?.direction ?? "TB");
   els.counts.textContent = `${doc.nodes.length} nodes / ${doc.edges.length} edges`;
 
+  const preserve = previous && pair && layoutKey(previous.union) === layoutKey(pair.union);
+  const positions = new Map<string, cytoscape.Position>();
+  if (preserve) {
+    cy.nodes().forEach(node => { positions.set(node.id(), { ...node.position() }); });
+  }
   cy.elements().remove();
-  cy.add(igmToCy(doc));
-  cy.layout(layoutOptions(doc)).run();
-  cy.fit(sequenceFitBounds(doc) as unknown as cytoscape.CollectionArgument, 40);
+  const elements = igmToCy(doc);
+  for (const el of elements) {
+    if (el.group === "nodes" && el.data.id) el.position = positions.get(el.data.id) ?? el.position;
+  }
+  cy.add(elements);
+  if (pair) {
+    for (const [id, status] of pair.statuses) cy.getElementById(id).addClass(status);
+  }
+  if (!preserve) {
+    cy.layout(layoutOptions(doc)).run();
+    cy.fit(sequenceFitBounds(doc) as unknown as cytoscape.CollectionArgument, 40);
+  }
 
   if (tracedId && cy.getElementById(tracedId).length) applyTrace(tracedId);
   else clearTrace();
@@ -78,6 +113,13 @@ function applyTrace(id: string) {
   const node = cy.getElementById(id);
   if (!node.length) return;
   tracedId = id;
+  if (pair) {
+    cy.elements().removeClass("traced dimmed");
+    node.addClass("traced");
+    showPaths(pair, id, traceMode);
+    els.traceStatus.textContent = "paths for " + id;
+    return;
+  }
   let flow = node;
   if (traceMode === "up" || traceMode === "both") flow = flow.union(node.predecessors());
   if (traceMode === "down" || traceMode === "both") flow = flow.union(node.successors());
@@ -90,6 +132,7 @@ function applyTrace(id: string) {
 
 function clearTrace() {
   tracedId = null;
+  if (pair) showPaths(pair, "", traceMode);
   cy.elements().removeClass("dimmed traced");
   els.traceStatus.textContent = "";
 }
@@ -186,7 +229,27 @@ els.search.addEventListener("keydown", (ev) => {
 
 initSharing(els.src, sample.trimEnd());
 let debounce: ReturnType<typeof setTimeout>;
-els.src.addEventListener("input", () => {
+compare.addEventListener("click", () => {
+  comparing = !comparing;
+  if (comparing && !initialized) {
+    after.value = els.src.value;
+    initialized = true;
+  }
+  clearTrace();
+  document.body.classList.toggle("comparing", comparing);
+  compare.setAttribute("aria-pressed", String(comparing));
+  compare.textContent = comparing ? "Exit compare" : "Compare";
+  const label = comparing ? "Before" : "Mermaid source";
+  document.getElementById("src-label")!.textContent = label;
+  els.src.setAttribute("aria-label", label);
+  document.getElementById("local-note")!.textContent = comparing
+    ? "Edit After to compare. Both drafts are lost on reload."
+    : "Local edits are lost on reload. Save the source or use Share.";
+  cy.resize();
+  render();
+});
+selector.addEventListener("change", () => selector.value ? applyTrace(selector.value) : clearTrace());
+for (const editor of [els.src, after]) editor.addEventListener("input", () => {
   clearTimeout(debounce);
   debounce = setTimeout(render, 300);
 });

@@ -17,7 +17,7 @@ Weeks start when implementation begins. If capacity is tight, defer DOT first. K
 
 The previous parser phase is complete. Four Mermaid parsers emit IGM 1.1 through [ParseResult](src/parser-types.ts). The [corpus](src/corpus/README.md) documents 111 self-authored examples. The browser supports search, directional tracing, PNG export, parse warnings and compressed URL fragments.
 
-Known boundaries: the viewer currently uses Cytoscape traversal. Task 3.1 added a structural comparison engine. The viewer still displays one document. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. Public distribution is pending.
+Known boundaries: the viewer currently uses Cytoscape traversal. Task 3.1 added a structural comparison engine. Task 3.2 added two-source comparison and independent path analysis. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. Public distribution is pending.
 
 ## v0.2 · Public release
 
@@ -48,9 +48,10 @@ sequenceDiagram
 - [x] Add CONTRIBUTING, a minimal reproduction template and a starter issue. Ask for sanitized diagrams. Document how to add fixtures and review golden changes.
 - [x] Pin a supported Node version and add CI for npm ci, npm test, npm run typecheck, npm run build and the browser smoke test against dist/index.html.
 - [x] Select Apache-2.0 and embed the license and runtime notices in the standalone HTML. Check current fixture provenance and review repository history for publication risks.
-- [ ] **GATE** Approve the exact source snapshot for [izavdev/flowlens](https://github.com/izavdev/flowlens). Earlier history includes superseded third-party diagrams. Exclude historical revisions, local configuration, private tooling and deployment notes. Review the final file list and run a dedicated secret scan before publishing.
+- [x] **GATE** Publish the reviewed source snapshot for [izavdev/flowlens](https://github.com/izavdev/flowlens). Earlier history includes superseded third-party diagrams. Exclude historical revisions, local configuration, private tooling and deployment notes. Review the final file list and run a dedicated secret scan before publishing.
 - [ ] Connect azure-pipelines.yml in Azure DevOps and verify the first hosted run. Ask an outside developer to trace their own diagram from the README alone.
-- [ ] Publish the repository, static demo, tagged release and downloadable standalone HTML from the verified build.
+- [x] Publish the repository through 3.1 after a Gitleaks scan of both public commits.
+- [ ] Publish a static demo, tagged release and downloadable standalone HTML from the verified build.
 
 **Exit** — An outside developer can start from README and trace their own diagram without help. The dispatch regression and sharing tests pass. The downloaded viewer works offline. No account or license key is part of the local workflow.
 
@@ -67,9 +68,9 @@ Depends on 2.1 for reliable input diagnostics. Scope is two flowcharts in one br
 
 ### 3.2 · Explain path changes
 
-- [ ] Build adjacency from graph edges only. Exclude visual helpers and containment. For a selected node present in both versions, run cycle-safe breadth-first search on each graph, optionally reversing direction. Exclude the start node. Save predecessor maps for deterministic shortest witness paths.
-- [ ] Show newly reachable nodes (after minus before) and lost nodes (before minus after). Reconstruct new paths on the right and lost paths on the left. For added or deleted start nodes show the available side only. Describe graph reachability without inferring runtime behavior.
-- [ ] Render two source panes, one stable union layout and an accessible change list with text markers. Keep added and removed edges visually distinct. Never traverse the union graph. If parsing skipped statements, mark the comparison incomplete and link to the affected lines.
+- [x] Build adjacency from graph edges only. Exclude visual helpers and containment. For a selected node present in both versions, run cycle-safe breadth-first search on each graph, optionally reversing direction. Exclude the start node. Save predecessor maps for deterministic shortest witness paths.
+- [x] Show newly reachable nodes (after minus before) and lost nodes (before minus after). Reconstruct new paths on the right and lost paths on the left. For added or deleted start nodes show the available side only. Describe graph reachability without inferring runtime behavior.
+- [x] Render two source panes, one stable union layout and an accessible change list with text markers. Keep added and removed edges visually distinct. Never traverse the union graph. If parsing skipped statements, mark the comparison incomplete and link to the affected lines.
 
 | Fixture | Expected result |
 | --- | --- |

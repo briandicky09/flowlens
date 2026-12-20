@@ -20,6 +20,12 @@ flowchart LR
 
 Tracing follows arrows. A route in a diagram alone cannot establish a runtime dependency.
 
+## Compare two flowcharts
+
+Choose **Compare** to copy the current diagram into **After** on first use. Add `Queue --> Billing` to After and select Checkout on the canvas or in **Trace from node**. The report shows the added edge and the new route through Orders and Queue. Exit and re-enter comparison to keep working with the same drafts.
+
+Green marks additions, red marks removals and amber marks edits. The canvas overlays both versions for context. Each reachability calculation runs on its own version and shows one shortest path in arrow order. Losing one route while another survives changes the structure without losing reachability. Warnings link to source lines. Ambiguous parallel edge edits are listed separately. Sharing is available in single-diagram mode only.
+
 ## Run locally
 
 Use the Node version in [.nvmrc](.nvmrc). With nvm installed, run these commands from the repository root.
@@ -47,7 +53,7 @@ Edits live in memory. Save the Mermaid text before reloading. PNG export saves a
 | stateDiagram / stateDiagram-v2 | States, transitions and composite states |
 | classDiagram / classDiagram-v2 | Classes, namespaces and relationships |
 
-The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md). Version comparison and DOT import are [planned](flowlens-roadmap.md).
+The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md). DOT import is [planned](flowlens-roadmap.md).
 
 ## Contribute
 

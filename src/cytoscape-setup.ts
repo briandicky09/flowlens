@@ -407,6 +407,18 @@ export function buildStyle(): cytoscape.StylesheetJson {
         "background-image": `data:image/svg+xml;utf8,${encodeURIComponent(datastoreCylinderSvg(C.raise, C.trace))}`,
         "border-width": 0, "background-opacity": 0,
     }},
+    { selector: "edge.added", style: {
+        "line-color": "#58dbb2", "target-arrow-color": "#58dbb2", width: 3,
+    }},
+    { selector: "edge.removed", style: {
+        "line-color": "#ff8990", "target-arrow-color": "#ff8990", "line-style": "dashed", width: 3,
+    }},
+    { selector: "edge.modified", style: {
+        "line-color": C.trace, "target-arrow-color": C.trace, width: 3,
+    }},
+    { selector: "node.added", style: { "underlay-color": "#58dbb2", "underlay-opacity": 0.24 }},
+    { selector: "node.removed", style: { "underlay-color": "#ff8990", "underlay-opacity": 0.24 }},
+    { selector: "node.modified", style: { "underlay-color": C.trace, "underlay-opacity": 0.24 }},
     { selector: ".dimmed", style: { opacity: 0.14 }},
     { selector: ".found", style: {
         "overlay-color": C.paper, "overlay-opacity": 0.18, "overlay-padding": "6px",

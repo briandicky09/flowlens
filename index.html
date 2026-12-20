@@ -18,6 +18,7 @@
     <button data-mode="both" class="active">both</button>
     <button data-mode="down">downstream</button>
   </div>
+  <button id="compare" aria-pressed="false">Compare</button>
   <button id="fit">fit</button>
   <button id="export-png">Export PNG</button>
   <button id="share" aria-haspopup="dialog">Share</button>
@@ -37,16 +38,26 @@
 
 <main>
   <div class="editor-pane">
-    <label for="src">Mermaid source</label>
+    <label id="src-label" for="src">Mermaid source</label>
     <p id="local-note">Local edits are lost on reload. Save the source or use Share.</p>
     <p id="link-error" role="alert" hidden>Invalid diagram link. Ask for a fresh link or paste the source.</p>
     <textarea id="src" spellcheck="false" aria-label="Mermaid source"></textarea>
+    <label for="after" class="compare-only">After</label>
+    <textarea id="after" class="compare-only" spellcheck="false" placeholder="Paste the revised flowchart"></textarea>
+    <div id="issues" class="compare-only" role="alert"></div>
     <div id="warnings-panel" role="log"></div>
   </div>
   <div class="canvas-pane">
     <div id="cy"></div>
     <div id="empty-state">Paste a Mermaid diagram to begin</div>
   </div>
+  <aside class="compare-only" aria-label="Comparison report">
+    <h2>Path changes</h2>
+    <select id="path-node" aria-label="Trace from node"></select>
+    <ul id="paths" aria-live="polite"></ul>
+    <h2>Structural changes</h2>
+    <ul id="changes" aria-live="polite"></ul>
+  </aside>
 </main>
 
 <footer>

@@ -207,3 +207,37 @@ dialog button, #export-png { color: var(--paper); }
   width: 100%; padding: 8px; font: 12px var(--mono); color: var(--paper);
   background: var(--ink-deep); border: 1px solid var(--line-faint); border-radius: 4px;
 }
+
+body:not(.comparing) .compare-only, .comparing #share { display: none; }
+#compare { color: var(--paper); }
+#compare[aria-pressed="true"] { color: var(--trace); border-color: currentColor; }
+.comparing .editor-pane { width: 28%; }
+.comparing textarea { min-height: 0; }
+label[for="after"] { border-top: 1px solid var(--line-faint); }
+#issues { max-height: 28%; overflow: auto; color: var(--warn); font-size: 13px; }
+#issues:not(:empty) { padding: 10px 14px; }
+#issues button {
+  display: block; text-align: left; color: var(--paper); background: transparent;
+  border: 0; text-decoration: underline; padding: 5px 0; cursor: pointer; overflow-wrap: anywhere;
+}
+aside {
+  width: clamp(235px, 24vw, 385px); padding: 16px;
+  background: var(--ink-panel); border-left: 1px solid var(--line-faint);
+  overflow: auto; font: 12px/1.6 var(--mono); overflow-wrap: anywhere;
+}
+aside h2 { font: 600 14px var(--chrome); margin-bottom: 10px; }
+aside select {
+  width: 100%; padding: 8px; border-radius: 4px; color: var(--paper);
+  background: var(--ink-deep); border: 1px solid var(--line-faint); font: inherit;
+}
+aside ul { list-style: none; padding: 0; margin: 5px 0 20px; }
+aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
+.added { color: #58dbb2; }
+.removed { color: #ff8990; }
+.modified { color: var(--trace); }
+@media (max-width: 820px) {
+  .comparing main { flex-direction: column; overflow: auto; }
+  .comparing .editor-pane { width: 100%; min-height: 275px; }
+  .comparing .canvas-pane { min-height: 240px; }
+  aside { width: 100%; overflow: visible; }
+}

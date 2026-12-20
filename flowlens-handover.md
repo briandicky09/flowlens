@@ -79,9 +79,9 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 ## Suggested next session
 
-Task 3.1 is complete. Start 3.2 with cycle-safe reachability on each input separately. Call `compareGraphs(left.doc, right.doc, { left: left.warnings, right: right.warnings })` from `src/graph-diff.ts`. Check `ok` before reading the diff. Show parser warnings and ambiguous groups alongside the result. Ambiguous edges appear as separate additions and removals. Use original side IDs when selecting edges in the input graphs.
+The structural engine and comparison view (3.1 and 3.2) are implemented. See src/graph-diff.ts, src/reachability.ts and src/comparison.ts. Run the browser test after building. Next, validate the comparison workflow with developers and finish outstanding distribution checks in the roadmap.
 
-Publication checks for 2.3 remain open. The intended public repository is [izavdev/flowlens](https://github.com/izavdev/flowlens). Use a reviewed snapshot without the Azure repository history.
+[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 3.1. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
 
 ## Verification commands
 

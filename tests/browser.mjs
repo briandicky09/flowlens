@@ -28,6 +28,34 @@ try {
   for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.txt"]) {
     assert.ok(html.includes(await readFile(new URL("../" + file, import.meta.url), "utf8")), file);
   }
+  await page.click("#compare");
+  assert.equal(await page.isVisible("#share"), false);
+  const after = page.locator("#after");
+  await after.fill(demo + "Queue --> Billing");
+  await page.locator("#changes").getByText(/Queue → Billing/).waitFor();
+  await page.selectOption("#path-node", "Checkout");
+  const paths = page.locator("#paths");
+  await paths.getByText(/Checkout → Orders → Queue → Billing/).waitFor();
+  await after.fill(demo + "Queue --> Billing[Payment service]");
+  await page.locator("#changes").getByText(/Payment service/).waitFor();
+  assert.equal(await page.inputValue("#path-node"), "Checkout");
+  assert.match(await paths.innerText(), /Queue → Billing/);
+  await page.click('[data-mode="up"]');
+  assert.doesNotMatch(await paths.innerText(), /Billing/);
+  await page.click('[data-mode="both"]');
+  await after.fill(demo + "???");
+  await page.locator("#issues button").first().click();
+  assert.equal(await after.evaluate(el => el.value.substring(el.selectionStart, el.selectionEnd)), "???");
+  await after.fill("sequenceDiagram\nA->>B: hello");
+  await page.getByText(/requires two compatible flowcharts/).waitFor();
+  await input.fill("flowchart LR\nA --> B");
+  await after.fill("flowchart LR\nA\nB --> C");
+  await page.locator("#changes").getByText(/B → C/).waitFor();
+  await page.selectOption("#path-node", "A");
+  assert.match(await paths.innerText(), /Lost.*A → B/);
+  assert.doesNotMatch(await paths.innerText(), /→ C/);
+  await page.click("#compare");
+  assert.equal(page.url(), artifact.href);
   await input.fill(source);
   await page.getByText("3 nodes / 2 edges", { exact: true }).waitFor();
   assert.equal(page.url(), artifact.href);
