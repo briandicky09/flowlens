@@ -12,6 +12,7 @@
  *
  * Run: npx tsx src/corpus.test.ts
  */
+import { version } from "../package.json";
 import { strict as assert } from "node:assert";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -98,6 +99,7 @@ for (const [type, parser] of Object.entries(PARSERS)) {
       } catch (e) {
         throw new Error(`parser crashed on ${type}/${file}: ${(e as Error).message}`);
       }
+      assert.ok(result.doc.meta.generator.endsWith("@" + version), file);
       const actual = normalize(result);
       const imported = importGraph(source);
       assert.ok(imported.ok, file);
@@ -111,6 +113,9 @@ for (const [type, parser] of Object.entries(PARSERS)) {
         writeFileSync(goldenPath, JSON.stringify(actual, null, 2) + "\n");
       } else {
         const golden = JSON.parse(readFileSync(goldenPath, "utf8"));
+        // Compare the producer name while checking the release number above.
+        // Old fixtures retain the version with which they were recorded.
+        golden.doc.meta.generator = golden.doc.meta.generator.replace(/@\d+\.\d+\.\d+$/, "@" + version);
         assert.deepEqual(actual, golden, `${type}/${file} no longer matches its golden output`);
       }
 

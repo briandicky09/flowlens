@@ -32,13 +32,14 @@
  * Unknown lines produce warnings, never errors.
  */
 
+import { version } from "../package.json";
 import type { GraphNode, GraphEdge } from "./graph-model";
 import type { ParseResult, ParseWarning } from "./parser-types";
 import { parseFrontmatter } from "./frontmatter";
 
 export type { ParseResult, ParseWarning };
 
-const GENERATOR = "flowlens-sequence-parser@0.1.0";
+const GENERATOR = `flowlens-sequence-parser@${version}`;
 
 const FRAGMENT_OPENERS = /^(loop|alt|opt|par|critical|break|rect)\b\s*(.*)$/i;
 const FRAGMENT_BRANCHES = /^(else|and|option)\b\s*(.*)$/i;

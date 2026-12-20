@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 import type { GraphImporter } from "./importer";
 import type { GraphEdge, GraphNode } from "./graph-model";
 import type { ParseWarning } from "./parser-types";
@@ -179,7 +180,7 @@ function parseDot(text: string, file: string): ReturnType<GraphImporter["parse"]
     }
     return { warnings, doc: {
       schemaVersion: "1.1",
-      meta: { sourceFormat: "dot", generator: "flowlens-dot@0.1.0", createdAt: new Date().toISOString(),
+      meta: { sourceFormat: "dot", generator: `flowlens-dot@${version}`, createdAt: new Date().toISOString(),
         identityStrategy: "source-id", diagramKind: "flow", title },
       nodes: [...nodes.values()], edges,
     } };

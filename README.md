@@ -1,6 +1,12 @@
 # FlowLens
 
-Explore Mermaid, directed DOT and IGM JSON graphs. Select a service to trace incoming and outgoing paths, search a large graph, or export the current view as a PNG.
+Trace a service through a diagram and see which paths change when you edit a connection. FlowLens reads Mermaid, directed Graphviz DOT and IGM JSON, and runs offline in one HTML file.
+
+[GitHub Releases](https://github.com/izavdev/flowlens/releases) · [Build from source](#run-locally) · [v0.4.0 notes](docs/releases/v0.4.0.md)
+
+For the standalone version, choose the HTML asset under Releases and open it in a desktop browser. No server or account is required. If the asset is unavailable, use the local build instructions below.
+
+![Checkout gains a path to Billing and loses the path to the order store](docs/compare.png)
 
 ## Try the Checkout example
 

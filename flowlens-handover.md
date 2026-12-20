@@ -83,7 +83,9 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. 4.4 adds [directed DOT](docs/importers.md#directed-dot) through the same registry. 4.5 adds [shared parity fixtures](docs/importers.md#check-equivalent-inputs), a test-only LINKS importer and a [starter issue](docs/first-issue.md). The v0.4 technical checks are complete. Outstanding user research and distribution checks remain in the roadmap.
 
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.4. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.5. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+
+The v0.4.0 candidate uses the [release checklist](docs/release.md) and [release notes](docs/releases/v0.4.0.md). Package versions feed the UI and first-party generators. The graph schema stays at 1.1. The release command never tags or publishes.
 
 ## Verification commands
 

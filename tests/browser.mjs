@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import LZString from "lz-string";
 
+const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const artifact = new URL("../dist/index.html", import.meta.url);
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
 try {
@@ -21,6 +22,8 @@ try {
   const source = "flowchart LR\n  A[Checkout] --> B[Orders]\n  B --> C[Queue]";
   const input = page.locator("#src");
   await page.goto(artifact.href);
+  assert.ok((await page.title()).startsWith("FlowLens v" + version + " "));
+  assert.equal(await page.textContent(".wordmark small"), "v" + version);
   const demo = await readFile(new URL("../examples/checkout.mmd", import.meta.url), "utf8");
   assert.equal(await input.inputValue(), demo.trimEnd());
   await page.getByText("5 nodes / 4 edges", { exact: true }).waitFor();
@@ -34,6 +37,7 @@ try {
   assert.match(jsonFile.suggestedFilename(), /[.]json$/);
   const json = await readFile(await jsonFile.path(), "utf8");
   const graph = JSON.parse(json);
+  assert.equal(graph.meta.generator, "flowlens-mermaid-parser@" + version);
   assert.equal(graph.nodes.length, 5);
   assert.equal(graph.edges.length, 4);
   assert.equal(graph.meta.diagramKind, "flow");
@@ -47,6 +51,7 @@ try {
   await page.click("#export-json");
   const dotGraph = JSON.parse(await readFile(await (await dotDownload).path(), "utf8"));
   assert.equal(dotGraph.meta.sourceFormat, "dot");
+  assert.equal(dotGraph.meta.generator, "flowlens-dot@" + version);
   assert.equal(dotGraph.edges[0].sourceRef.file, "orders.dot");
   assert.equal(dotGraph.edges[2].label, "notify");
   await input.fill("digraph { A:p -> B; C -> D }");

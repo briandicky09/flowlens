@@ -23,6 +23,7 @@
  * direction-in-subgraph. Unknown lines produce warnings, never errors.
  */
 
+import { version } from "../package.json";
 import type {
   GraphNode,
   GraphEdge,
@@ -35,7 +36,7 @@ import { parseFrontmatter } from "./frontmatter";
 
 export type { ParseResult, ParseWarning };
 
-const GENERATOR = "flowlens-mermaid-parser@0.1.0";
+const GENERATOR = `flowlens-mermaid-parser@${version}`;
 
 /* ------------------------------------------------------------------ */
 /* Shape tables                                                        */

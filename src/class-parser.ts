@@ -46,13 +46,14 @@
  * Unknown lines produce warnings, never errors.
  */
 
+import { version } from "../package.json";
 import type { GraphNode, GraphEdge, NodeKind, EdgeKind } from "./graph-model";
 import type { ParseResult, ParseWarning } from "./parser-types";
 import { parseFrontmatter } from "./frontmatter";
 
 export type { ParseResult, ParseWarning };
 
-const GENERATOR = "flowlens-class-parser@0.1.0";
+const GENERATOR = `flowlens-class-parser@${version}`;
 
 const HEADER = /^classDiagram(?:-v2)?\b/;
 const DIRECTION = /^direction\s+(TB|BT|LR|RL)$/i;

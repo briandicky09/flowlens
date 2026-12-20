@@ -41,6 +41,7 @@ header {
   font-size: 15px;
   letter-spacing: 0.04em;
 }
+.wordmark small { color: var(--paper); font: 11px var(--mono); letter-spacing: 0; }
 .wordmark span { color: var(--trace); }
 .chip {
   font-family: var(--mono);

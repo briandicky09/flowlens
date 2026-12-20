@@ -17,7 +17,7 @@ Weeks start when implementation begins. If capacity is tight, defer DOT first. K
 
 The previous parser phase is complete. Four Mermaid parsers emit IGM 1.1 through [ParseResult](src/parser-types.ts). The [corpus](src/corpus/README.md) documents 111 self-authored examples. The browser supports search, directional tracing, PNG export, parse warnings and compressed URL fragments.
 
-Known boundaries: the viewer currently uses Cytoscape traversal. Task 3.1 added a structural comparison engine. Task 3.2 added two-source comparison and independent path analysis. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. Public distribution is pending.
+Flowchart tracing now uses the headless core. Other diagram types retain Cytoscape traversal. Task 3.1 added a structural comparison engine. Task 3.2 added two-source comparison and independent path analysis. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. Public distribution is pending.
 
 ## v0.2 · Public release
 
@@ -51,6 +51,7 @@ sequenceDiagram
 - [x] **GATE** Publish the reviewed source snapshot for [izavdev/flowlens](https://github.com/izavdev/flowlens). Earlier history includes superseded third-party diagrams. Exclude historical revisions, local configuration, private tooling and deployment notes. Review the final file list and run a dedicated secret scan before publishing.
 - [ ] Connect azure-pipelines.yml in Azure DevOps and verify the first hosted run. Ask an outside developer to trace their own diagram from the README alone.
 - [x] Publish the repository through 3.1 after a Gitleaks scan of both public commits.
+- [x] Prepare v0.4.0 [notes](docs/releases/v0.4.0.md) and a [verified standalone build](docs/release.md) with a SHA-256 checksum.
 - [ ] Publish a static demo, tagged release and downloadable standalone HTML from the verified build.
 
 **Exit** — An outside developer can start from README and trace their own diagram without help. The dispatch regression and sharing tests pass. The downloaded viewer works offline. No account or license key is part of the local workflow.
