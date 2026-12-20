@@ -81,9 +81,9 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 4.1 is implemented. The browser imports the graph API from src/core.ts. The flowchart viewer and comparison use the same directional traversal. Sequence, state and class retain viewer-specific tracing. The Node suite exercises the entry point and structural validation, and tsconfig.core.json checks the dependency tree without DOM libraries.
 
-4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. 4.4 adds [directed DOT](docs/importers.md#directed-dot) through the same registry. Next is 4.5, shared parity fixtures and the contributor starter issue. Outstanding user research and distribution checks remain in the roadmap.
+4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. 4.4 adds [directed DOT](docs/importers.md#directed-dot) through the same registry. 4.5 adds [shared parity fixtures](docs/importers.md#check-equivalent-inputs), a test-only LINKS importer and a [starter issue](docs/first-issue.md). The v0.4 technical checks are complete. Outstanding user research and distribution checks remain in the roadmap.
 
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.3. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.4. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
 
 ## Verification commands
 

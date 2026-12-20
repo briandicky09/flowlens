@@ -9,7 +9,8 @@
     "build": "vite build",
     "test:browser": "node tests/browser.mjs",
     "preview": "vite preview",
-    "test": "tsx src/dot.test.ts && tsx src/igm-json.test.ts && tsx src/importer.test.ts && tsx src/core.test.ts && tsx src/reachability.test.ts && tsx src/graph-diff.test.ts && tsx src/parse-source.test.ts && tsx src/mermaid-parser.test.ts && tsx src/sequence-parser.test.ts && tsx src/state-parser.test.ts && tsx src/class-parser.test.ts && tsx src/frontmatter.test.ts && tsx src/corpus.test.ts && tsx src/cytoscape-setup.test.ts && tsx src/url-hash.test.ts && tsx src/search.test.ts && tsx src/export.test.ts",
+    "test:parity": "tsx src/importer-parity.test.ts",
+    "test": "tsx src/importer-parity.test.ts && tsx src/dot.test.ts && tsx src/igm-json.test.ts && tsx src/importer.test.ts && tsx src/core.test.ts && tsx src/reachability.test.ts && tsx src/graph-diff.test.ts && tsx src/parse-source.test.ts && tsx src/mermaid-parser.test.ts && tsx src/sequence-parser.test.ts && tsx src/state-parser.test.ts && tsx src/class-parser.test.ts && tsx src/frontmatter.test.ts && tsx src/corpus.test.ts && tsx src/cytoscape-setup.test.ts && tsx src/url-hash.test.ts && tsx src/search.test.ts && tsx src/export.test.ts",
     "typecheck": "tsc -p tsconfig.core.json && tsc --strict --noEmit"
   },
   "dependencies": {

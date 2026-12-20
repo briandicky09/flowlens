@@ -86,4 +86,6 @@ See the [importer contract](docs/importers.md) for format selection, source refe
 
 ## Contribute
 
+Try the [equivalent graph examples](docs/importers.md#check-equivalent-inputs) with `npm run test:parity`, then pick up the [starter issue](docs/first-issue.md).
+
 See [CONTRIBUTING](CONTRIBUTING.md) for checks and fixture instructions. FlowLens is licensed under [Apache-2.0](LICENSE). Bundled dependencies retain their [own notices](THIRD_PARTY_NOTICES.txt).

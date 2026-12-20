@@ -1,0 +1,8 @@
+flowchart LR
+  Checkout --> Orders
+  Orders --> Queue
+  Orders --> Audit
+  Queue --> Billing
+  Queue --> Audit
+  Billing -->|retry| Orders
+  Archive

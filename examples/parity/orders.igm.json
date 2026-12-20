@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.1",
+  "meta": {
+    "sourceFormat": "example",
+    "generator": "flowlens-parity",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "identityStrategy": "source-id",
+    "diagramKind": "flow"
+  },
+  "nodes": [
+    { "id": "Archive", "label": "Archive", "kind": "node" },
+    { "id": "Audit", "label": "Audit", "kind": "node" },
+    { "id": "Billing", "label": "Billing", "kind": "node" },
+    { "id": "Checkout", "label": "Checkout", "kind": "node" },
+    { "id": "Orders", "label": "Orders", "kind": "node" },
+    { "id": "Queue", "label": "Queue", "kind": "node" }
+  ],
+  "edges": [
+    { "id": "Orders->Audit#0", "source": "Orders", "target": "Audit", "kind": "flow", "directed": true },
+    { "id": "Queue->Audit#0", "source": "Queue", "target": "Audit", "kind": "flow", "directed": true },
+    { "id": "Checkout->Orders#0", "source": "Checkout", "target": "Orders", "kind": "flow", "directed": true },
+    { "id": "Billing->Orders#0", "source": "Billing", "target": "Orders", "kind": "flow", "directed": true, "label": "retry" },
+    { "id": "Orders->Queue#0", "source": "Orders", "target": "Queue", "kind": "flow", "directed": true },
+    { "id": "Queue->Billing#0", "source": "Queue", "target": "Billing", "kind": "flow", "directed": true }
+  ]
+}

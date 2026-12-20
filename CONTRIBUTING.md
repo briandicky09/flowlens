@@ -2,6 +2,10 @@
 
 Start with the [local setup](README.md#run-locally). A useful first contribution is a small diagram that reproduces a specific parser or tracing issue.
 
+## First contribution
+
+Run `npm run test:parity` to check the same graph in three built-in formats and a local example importer. The [walkthrough](docs/importers.md#try-a-fourth-importer-locally) shows how to register an adapter. The [starter issue](docs/first-issue.md) gives a small fixture change with expected output.
+
 ## Report a problem
 
 Use the [reproduction template](.github/ISSUE_TEMPLATE/bug.md) in your issue tracker. Replace names and private details with invented ones. Remove secrets, URLs and comments. A share link contains the original source, so please paste a minimal synthetic example instead.

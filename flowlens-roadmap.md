@@ -94,9 +94,9 @@ Build on the tested algorithms from 3.1–3.2. Deliver a working JSON example be
 - [x] **4.3 JSON** — Prepare a versioned JSON Schema, minimal document and round-trip example. Validate untrusted input before rendering. Reject duplicate IDs, dangling endpoints and invalid parent cycles. Normalize missing diagramKind to flow for IGM 1.0 only. Preserve unknown extension data and reject unsupported major versions with actionable errors.
 - [x] **GATE** Review public schema and migration fixtures before publishing. Keep experimental fields in ext. Bump the schema minor version for additions and major version for breaking changes.
 - [x] **4.4 DOT** — Start with digraph, explicit and implicit nodes, quoted IDs, directed edges and simple labels. Warn on unsupported constructs such as subgraphs and ports. Never silently flatten unsupported semantics.
-- [ ] **4.5 Contributor path** — Ship equivalent Mermaid, JSON and DOT fixtures with explicit IDs. Document how to register an importer and provide a starter issue with expected output.
+- [x] **4.5 Contributor path** — Ship equivalent Mermaid, JSON and DOT fixtures with explicit IDs. Document how to register an importer and provide a starter issue with expected output.
 
-**Exit** — Equivalent fixtures yield the same normalized node IDs, directed connections and reachable sets in both directions. A contributor can register an importer without editing traversal, comparison or the viewer. If DOT slips, leave this milestone open until cross-format parity passes.
+**Exit** — Equivalent fixtures yield the same normalized node IDs, directed connections and reachable sets in both directions. A contributor can register an importer without editing traversal, comparison or the viewer. Run `npm run test:parity` to verify all three built-in formats and the isolated [example importer](examples/links-importer.ts). See the [starter issue](docs/first-issue.md).
 
 ## After v0.4 · Choose by observed use
 

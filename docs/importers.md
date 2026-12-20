@@ -51,3 +51,45 @@ The registry returns `invalid-graph` with structural issues for empty or duplica
 ## Checks
 
 Run `npm test` for registry selection, failure propagation and parity with the golden parser fixtures. Run `npm run typecheck` for the DOM-free core and application. Build before running `npm run test:browser` to verify errors, recovery and comparison in the standalone viewer.
+
+## Check equivalent inputs
+
+Run `npm run test:parity` after `npm ci`. The [test](../src/importer-parity.test.ts) reads the same six nodes and six directed edges from [Mermaid](../examples/parity/orders.mmd), [DOT](../examples/parity/orders.dot) and [IGM JSON](../examples/parity/orders.igm.json). The files intentionally declare nodes and edges in different orders. The retry edge closes a cycle. Archive is isolated.
+
+| Start | Upstream | Downstream |
+| --- | --- | --- |
+| Archive | none | none |
+| Audit | Billing, Checkout, Orders, Queue | none |
+| Billing | Checkout, Orders, Queue | Audit, Orders, Queue |
+| Checkout | none | Audit, Billing, Orders, Queue |
+| Orders | Billing, Checkout, Queue | Audit, Billing, Queue |
+| Queue | Billing, Checkout, Orders | Audit, Billing, Orders |
+
+These sets exclude the start node. The trace also highlights the selected node. Compare any two built-in samples in the browser to see zero structural changes. The test also checks edge direction, multiplicity, labels and a shortest path independently of input order, timestamps and source positions.
+
+## Try a fourth importer locally
+
+The [LINKS example](../examples/links-importer.ts) implements GraphImporter with an explicit header. Each subsequent line contains a single node ID or a source, target and optional one-word label. It preserves file and line references and numbers parallel edges separately. Invalid lines stop the import.
+
+From the repository root, run the following command to check the example without changing the default registry.
+
+```sh
+node --import tsx --input-type=module <<'JS'
+import { readFileSync } from "node:fs";
+import { createImporter, mermaidImporter, dotImporter, igmJsonImporter, traverse } from "./src/core.ts";
+import { linksImporter } from "./examples/links-importer.ts";
+
+const read = createImporter([mermaidImporter, dotImporter, igmJsonImporter, linksImporter]);
+const fileName = "examples/parity/orders.links";
+const result = read(readFileSync(fileName, "utf8"), { fileName });
+if (!result.ok) throw new Error(result.message);
+const reachable = traverse(result.doc, "Queue", "down");
+console.log(result.format, [...reachable.keys()].sort().join(", "));
+JS
+```
+
+Expected output is `links Audit, Billing, Orders`. The test compares all six pairs of encodings. LINKS stays outside the production bundle.
+
+To add a real adapter, put it in src, export it from [core.ts](../src/core.ts), register it in the default array in [parse-source.ts](../src/parse-source.ts) and extend the parity test with its format ID and fixture. Exercise automatic selection and malformed input. Browser paste and comparison use the registry directly. The file picker has its own extension allowlist.
+
+For a small first contribution, try the [parallel-edge task](first-issue.md).

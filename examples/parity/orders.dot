@@ -1,0 +1,7 @@
+digraph OrdersFlow {
+  Archive;
+  "Billing" -> "Orders" [label="retry"];
+  Checkout -> Orders -> Queue -> Billing;
+  Queue -> Audit;
+  Orders -> Audit;
+}
