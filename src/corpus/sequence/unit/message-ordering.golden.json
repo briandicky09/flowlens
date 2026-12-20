@@ -1,0 +1,92 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "Alice",
+        "label": "Alice",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Bob",
+        "label": "Bob",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Carol",
+        "label": "Carol",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Alice->Bob#0",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "first",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        },
+        "ext": {
+          "seq.order": 0
+        }
+      },
+      {
+        "id": "Bob->Carol#0",
+        "source": "Bob",
+        "target": "Carol",
+        "label": "second",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        },
+        "ext": {
+          "seq.order": 1
+        }
+      },
+      {
+        "id": "Carol->Alice#0",
+        "source": "Carol",
+        "target": "Alice",
+        "label": "third",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        },
+        "ext": {
+          "seq.order": 2
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

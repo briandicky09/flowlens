@@ -1,0 +1,174 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-state",
+      "generator": "flowlens-state-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "state"
+    },
+    "nodes": [
+      {
+        "id": "__root__::start",
+        "label": "*",
+        "kind": "start",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "First",
+        "label": "First",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "First::start",
+        "label": "*",
+        "kind": "start",
+        "parent": "First",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Second",
+        "label": "Second",
+        "kind": "container",
+        "parent": "First",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Second::start",
+        "label": "*",
+        "kind": "start",
+        "parent": "Second",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "Third",
+        "label": "Third",
+        "kind": "state",
+        "parent": "Second",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "Second::end",
+        "label": "*",
+        "kind": "end",
+        "parent": "Second",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "First::end",
+        "label": "*",
+        "kind": "end",
+        "parent": "First",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 14
+        }
+      },
+      {
+        "id": "__root__::end",
+        "label": "*",
+        "kind": "end",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "__root__::start->First#0",
+        "source": "__root__::start",
+        "target": "First",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "First::start->Second#0",
+        "source": "First::start",
+        "target": "Second",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Second::start->Third#0",
+        "source": "Second::start",
+        "target": "Third",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "Third->Second::end#0",
+        "source": "Third",
+        "target": "Second::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "Second->First::end#0",
+        "source": "Second",
+        "target": "First::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 14
+        }
+      },
+      {
+        "id": "First->__root__::end#0",
+        "source": "First",
+        "target": "__root__::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "LR",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

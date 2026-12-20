@@ -1,0 +1,17 @@
+classDiagram-v2
+    direction LR
+    class OrderStatus {
+        <<enumeration>>
+        PENDING
+        SHIPPED
+        DELIVERED
+        CANCELLED
+    }
+    class Order {
+        +OrderStatus status
+        +place()
+    }
+    Order --> OrderStatus : has
+
+    note "Generated from the order domain model"
+    note for Order "Status transitions are one-way"

@@ -1,0 +1,17 @@
+stateDiagram
+    direction TB
+    [*] --> First
+
+    state First {
+        direction LR
+        [*] --> Second
+
+        state Second {
+            [*] --> Third
+            Third --> [*]
+        }
+
+        Second --> [*]
+    }
+
+    First --> [*]

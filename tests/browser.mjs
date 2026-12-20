@@ -1,0 +1,85 @@
+// Run npm run build first. Install Chromium with npx playwright install chromium
+// or set PLAYWRIGHT_CHANNEL=chrome to use an installed Google Chrome.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
+import LZString from "lz-string";
+
+const artifact = new URL("../dist/index.html", import.meta.url);
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+try {
+  const context = await browser.newContext({ offline: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  page.setDefaultTimeout(4000);
+  const errors = [];
+  const requests = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("request", r => {
+    if (!r.url().startsWith("file:") && !r.url().startsWith("data:")) requests.push(r.url());
+  });
+  const source = "flowchart LR\n  A[Checkout] --> B[Orders]\n  B --> C[Queue]";
+  const input = page.locator("#src");
+  await page.goto(artifact.href);
+  const demo = await readFile(new URL("../examples/checkout.mmd", import.meta.url), "utf8");
+  assert.equal(await input.inputValue(), demo.trimEnd());
+  await page.getByText("5 nodes / 4 edges", { exact: true }).waitFor();
+  const html = await readFile(artifact, "utf8");
+  for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.txt"]) {
+    assert.ok(html.includes(await readFile(new URL("../" + file, import.meta.url), "utf8")), file);
+  }
+  await input.fill(source);
+  await page.getByText("3 nodes / 2 edges", { exact: true }).waitFor();
+  assert.equal(page.url(), artifact.href);
+  await page.fill("#search", "Orders");
+  await page.getByText("1 of 1 matches", { exact: true }).waitFor();
+  await page.locator("#cy").click();
+  await page.locator("#status-trace").filter({ hasText: "Orders" }).waitFor();
+  await page.locator("#cy").click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.textContent("#status-trace"), "");
+  await page.press("#search", "Escape");
+  const download = page.waitForEvent("download");
+  await page.click("#export-png");
+  const png = await readFile(await (await download).path());
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+
+  await page.click("#share");
+  const fragment = "#" + LZString.compressToEncodedURIComponent(source);
+  assert.equal(await page.inputValue("#share-link"), fragment);
+  assert.equal(page.url(), artifact.href);
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.click("#copy-link");
+  await page.getByText(/Clipboard unavailable/).waitFor();
+  await page.keyboard.press("Escape");
+  await page.goto("about:blank");
+  await page.goto(artifact.href + fragment);
+  assert.equal(await input.inputValue(), source);
+  assert.equal(page.url(), artifact.href);
+  await page.goto("about:blank");
+  await page.goto(artifact.href + "#invalid!");
+  await page.locator("#link-error").waitFor();
+  assert.equal(await input.inputValue(), "");
+  assert.equal(page.url(), artifact.href);
+  assert.deepEqual(requests, []);
+
+  // Serve the exact same build from memory, with no external network access.
+  const url = "https://flowlens.test/view/";
+  await page.route(url + "**", route => route.fulfill({ path: fileURLToPath(artifact) }));
+  await page.goto(url + "?private=1");
+  await input.fill(source);
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async text => { window.copied = text; } },
+  }));
+  await page.click("#share");
+  assert.equal(await page.evaluate(() => window.copied), undefined);
+  await page.click("#copy-link");
+  assert.equal(await page.evaluate(() => window.copied), url + fragment);
+  await page.goto("about:blank");
+  await page.goto(url + fragment);
+  assert.equal(await input.inputValue(), source);
+  assert.equal(page.url(), url);
+  assert.deepEqual(errors, []);
+  console.log("Offline exploration, PNG, explicit sharing and legacy links passed");
+} finally {
+  await browser.close();
+}

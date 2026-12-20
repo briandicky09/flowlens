@@ -1,0 +1,46 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Shape",
+        "label": "Shape",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Drawable",
+        "label": "Drawable",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      }
+    ],
+    "edges": [],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": [
+    {
+      "line": 2,
+      "message": "Skipped unparseable line \"class Container~T~\""
+    },
+    {
+      "line": 5,
+      "message": "Skipped unparseable line \"Shape --() Drawable\""
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-state",
+      "generator": "flowlens-state-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "state",
+      "entityBinding": {
+        "entityId": "Recording Device"
+      }
+    },
+    "nodes": [
+      {
+        "id": "__root__::start",
+        "label": "*",
+        "kind": "start",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Idle",
+        "label": "Idle",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Active",
+        "label": "Active",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Video",
+        "label": "Video",
+        "kind": "container",
+        "parent": "Active",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      },
+      {
+        "id": "Video::start",
+        "label": "*",
+        "kind": "start",
+        "parent": "Video",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        }
+      },
+      {
+        "id": "Capturing",
+        "label": "Capturing",
+        "kind": "state",
+        "parent": "Video",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        }
+      },
+      {
+        "id": "Audio",
+        "label": "Audio",
+        "kind": "container",
+        "parent": "Active",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 16
+        }
+      },
+      {
+        "id": "Audio::start",
+        "label": "*",
+        "kind": "start",
+        "parent": "Audio",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        }
+      },
+      {
+        "id": "Listening",
+        "label": "Listening",
+        "kind": "state",
+        "parent": "Audio",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        }
+      },
+      {
+        "id": "__root__::end",
+        "label": "*",
+        "kind": "end",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 22
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "__root__::start->Idle#0",
+        "source": "__root__::start",
+        "target": "Idle",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Idle->Active#0",
+        "source": "Idle",
+        "target": "Active",
+        "label": "power on",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Video::start->Capturing#0",
+        "source": "Video::start",
+        "target": "Capturing",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        }
+      },
+      {
+        "id": "Audio::start->Listening#0",
+        "source": "Audio::start",
+        "target": "Listening",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        }
+      },
+      {
+        "id": "Active->Idle#0",
+        "source": "Active",
+        "target": "Idle",
+        "label": "power off",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 21
+        }
+      },
+      {
+        "id": "Active->__root__::end#0",
+        "source": "Active",
+        "target": "__root__::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 22
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "LR",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

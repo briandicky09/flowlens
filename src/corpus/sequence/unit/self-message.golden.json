@@ -1,0 +1,44 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "Alice",
+        "label": "Alice",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Alice->Alice#0",
+        "source": "Alice",
+        "target": "Alice",
+        "label": "reminder to self",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        },
+        "ext": {
+          "seq.order": 0
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

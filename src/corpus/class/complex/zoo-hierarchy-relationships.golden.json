@@ -1,0 +1,195 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Animal",
+        "label": "Animal",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        },
+        "ext": {
+          "class.members": [
+            "+String name",
+            "+makeSound()"
+          ]
+        }
+      },
+      {
+        "id": "Dog",
+        "label": "Dog",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Cat",
+        "label": "Cat",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Bird",
+        "label": "Bird",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      },
+      {
+        "id": "Flyable",
+        "label": "Flyable",
+        "kind": "interface",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 9
+        },
+        "ext": {
+          "class.members": [
+            "+fly()"
+          ]
+        }
+      },
+      {
+        "id": "Zoo",
+        "label": "Zoo",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        }
+      },
+      {
+        "id": "Zookeeper",
+        "label": "Zookeeper",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 14
+        }
+      },
+      {
+        "id": "Vet",
+        "label": "Vet",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 15
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Dog->Animal#0",
+        "source": "Dog",
+        "target": "Animal",
+        "kind": "inheritance",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        }
+      },
+      {
+        "id": "Cat->Animal#0",
+        "source": "Cat",
+        "target": "Animal",
+        "kind": "inheritance",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 18
+        }
+      },
+      {
+        "id": "Flyable->Bird#0",
+        "source": "Flyable",
+        "target": "Bird",
+        "kind": "inheritance",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 19
+        }
+      },
+      {
+        "id": "Zoo->Animal#0",
+        "source": "Zoo",
+        "target": "Animal",
+        "label": "houses",
+        "kind": "composition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 20
+        }
+      },
+      {
+        "id": "Zookeeper->Zoo#0",
+        "source": "Zookeeper",
+        "target": "Zoo",
+        "label": "works at",
+        "kind": "aggregation",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 21
+        }
+      },
+      {
+        "id": "Zookeeper->Animal#0",
+        "source": "Zookeeper",
+        "target": "Animal",
+        "label": "feeds",
+        "kind": "association",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 22
+        }
+      },
+      {
+        "id": "Zookeeper->Vet#0",
+        "source": "Zookeeper",
+        "target": "Vet",
+        "label": "consults",
+        "kind": "dependency",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 23
+        }
+      },
+      {
+        "id": "Zookeeper->Vet#1",
+        "source": "Zookeeper",
+        "target": "Vet",
+        "kind": "association",
+        "directed": false,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 24
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

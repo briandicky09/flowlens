@@ -1,0 +1,25 @@
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    persistCredentials: false
+  - task: NodeTool@0
+    inputs:
+      versionSource: fromFile
+      versionFilePath: .nvmrc
+  - script: npm ci
+    displayName: Install locked dependencies
+  - script: npm test && npm run typecheck && npm run build
+    displayName: Test, typecheck and build
+  - script: npx playwright install --with-deps chromium
+    displayName: Install Chromium
+  - script: npm run test:browser
+    displayName: Exercise the offline HTML
+  - publish: dist/index.html
+    artifact: flowlens-html
+    displayName: Save verified standalone explorer

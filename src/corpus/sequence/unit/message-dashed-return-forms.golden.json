@@ -1,0 +1,98 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "Alice",
+        "label": "Alice",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Bob",
+        "label": "Bob",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Alice->Bob#0",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "sync return",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        },
+        "ext": {
+          "seq.order": 0
+        }
+      },
+      {
+        "id": "Alice->Bob#1",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "async return",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        },
+        "ext": {
+          "seq.order": 1
+        }
+      },
+      {
+        "id": "Alice->Bob#2",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "lost return",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        },
+        "ext": {
+          "seq.order": 2
+        }
+      },
+      {
+        "id": "Alice->Bob#3",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "fire and forget return",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        },
+        "ext": {
+          "seq.order": 3
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,110 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-flowchart",
+      "generator": "flowlens-mermaid-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "flow"
+    },
+    "nodes": [
+      {
+        "id": "Received",
+        "label": "Order received",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "Packed",
+        "label": "Order packed",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "Shipped",
+        "label": "Order shipped",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Cancelled",
+        "label": "Shipment cancelled",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Delivered",
+        "label": "Order delivered",
+        "kind": "node",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Received->Packed#0",
+        "source": "Received",
+        "target": "Packed",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "Packed->Shipped#0",
+        "source": "Packed",
+        "target": "Shipped",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Shipped->Cancelled#0",
+        "source": "Shipped",
+        "target": "Cancelled",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Shipped->Delivered#0",
+        "source": "Shipped",
+        "target": "Delivered",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "RL",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

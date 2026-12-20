@@ -1,0 +1,25 @@
+stateDiagram-v2
+    title Recording Device
+    accTitle: Recording device state machine
+    accDescr: Shows idle, recording, and concurrent subsystems
+
+    [*] --> Idle
+    Idle --> Active: power on
+    note right of Idle: device is asleep
+
+    state Active {
+        direction LR
+        state Video {
+            [*] --> Capturing
+        }
+        --
+        state Audio {
+            [*] --> Listening
+        }
+    }
+
+    Active --> Idle: power off
+    Active:::running --> [*]
+
+    classDef running fill:#9f9
+    class Active running

@@ -1,0 +1,78 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Animal",
+        "label": "Animal",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Dog",
+        "label": "Dog",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Shape",
+        "label": "Shape",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Circle",
+        "label": "Circle",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Dog->Animal#0",
+        "source": "Dog",
+        "target": "Animal",
+        "kind": "inheritance",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Circle->Shape#0",
+        "source": "Circle",
+        "target": "Shape",
+        "kind": "inheritance",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

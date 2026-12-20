@@ -1,0 +1,134 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "Alice",
+        "label": "Alice",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Bob",
+        "label": "Bob",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Alice->Bob#0",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "path A",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        },
+        "ext": {
+          "seq.order": 0,
+          "seq.fragment": "alt: condition A"
+        }
+      },
+      {
+        "id": "Alice->Bob#1",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "path B",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        },
+        "ext": {
+          "seq.order": 1,
+          "seq.fragment": "alt: condition B"
+        }
+      },
+      {
+        "id": "Alice->Bob#2",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "task 1",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        },
+        "ext": {
+          "seq.order": 2,
+          "seq.fragment": "par: first task"
+        }
+      },
+      {
+        "id": "Alice->Bob#3",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "task 2",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        },
+        "ext": {
+          "seq.order": 3,
+          "seq.fragment": "par: second task"
+        }
+      },
+      {
+        "id": "Alice->Bob#4",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "try",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        },
+        "ext": {
+          "seq.order": 4,
+          "seq.fragment": "critical: attempt"
+        }
+      },
+      {
+        "id": "Alice->Bob#5",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "fallback",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 15
+        },
+        "ext": {
+          "seq.order": 5,
+          "seq.fragment": "critical: fallback"
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

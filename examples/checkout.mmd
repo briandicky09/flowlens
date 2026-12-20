@@ -1,0 +1,5 @@
+flowchart LR
+  Checkout --> Orders
+  Orders --> Queue
+  Orders --> DB[(Order store)]
+  Queue --> Notifications

@@ -1,0 +1,24 @@
+classDiagram
+    class Animal {
+        +String name
+        +makeSound()
+    }
+    class Dog
+    class Cat
+    class Bird
+    class Flyable {
+        <<interface>>
+        +fly()
+    }
+    class Zoo
+    class Zookeeper
+    class Vet
+
+    Animal <|-- Dog
+    Animal <|-- Cat
+    Bird <|.. Flyable
+    Zoo *-- Animal : houses
+    Zookeeper o-- Zoo : works at
+    Zookeeper --> Animal : feeds
+    Zookeeper ..> Vet : consults
+    Zookeeper -- Vet

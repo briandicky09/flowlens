@@ -1,0 +1,16 @@
+sequenceDiagram
+    alt condition A
+        Alice->>Bob: path A
+    else condition B
+        Alice->>Bob: path B
+    end
+    par first task
+        Alice->>Bob: task 1
+    and second task
+        Alice->>Bob: task 2
+    end
+    critical attempt
+        Alice->>Bob: try
+    option fallback
+        Alice->>Bob: fallback
+    end

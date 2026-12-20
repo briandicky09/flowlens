@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph Pipeline
+        Intake@{ shape: rounded, label: "Intake" }
+        Review@{ shape: diamond, label: "Review" }
+        Archive@{ shape: cyl, label: "Archive" }
+    end
+    Notify@{ shape: hex, label: "Notify" }
+    Escalate@{ shape: stadium, label: "Escalate" }
+
+    Intake --> Review
+    Review --> Archive
+    Review --> Notify
+    Notify --> Escalate
+
+    Pipeline@{ view: collapsed }

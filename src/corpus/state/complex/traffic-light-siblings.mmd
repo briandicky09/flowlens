@@ -1,0 +1,21 @@
+stateDiagram-v2
+    [*] --> Red
+
+    state Red {
+        [*] --> RedSolid
+        RedSolid --> [*]
+    }
+
+    state Yellow {
+        [*] --> YellowSolid
+        YellowSolid --> [*]
+    }
+
+    state Green {
+        [*] --> GreenSolid
+        GreenSolid --> [*]
+    }
+
+    Red --> Green
+    Green --> Yellow
+    Yellow --> Red

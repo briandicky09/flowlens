@@ -1,0 +1,14 @@
+---
+title: CI Pipeline
+---
+stateDiagram-v2
+    direction LR
+    [*] --> Queued
+    Queued --> Running: dequeued
+    Running --> Decision
+    state Decision <<choice>>
+    Decision --> Passed: tests ok
+    Decision --> Failed: tests failed
+    Passed --> [*]
+    Failed --> [*]
+    Running : compiling and testing

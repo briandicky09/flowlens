@@ -1,0 +1,49 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Client",
+        "label": "Client",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Service",
+        "label": "Service",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Client->Service#0",
+        "source": "Client",
+        "target": "Service",
+        "kind": "dependency",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

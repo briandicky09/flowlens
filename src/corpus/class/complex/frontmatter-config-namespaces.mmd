@@ -1,0 +1,28 @@
+---
+title: Inventory System
+config:
+  class:
+    hierarchicalNamespaces: false
+---
+classDiagram
+    namespace Web {
+        class Controller
+    }
+
+    namespace Api {
+        class Endpoint
+    }
+
+    namespace Domain {
+        namespace Models {
+            class Product
+        }
+        class Repository
+    }
+
+    Controller --> Endpoint
+    Endpoint --> Repository
+    Repository --> Product
+
+    class Controller:::entrypoint
+    classDef entrypoint fill:#bbf

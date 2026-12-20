@@ -1,0 +1,130 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Web",
+        "label": "Web",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      },
+      {
+        "id": "Controller",
+        "label": "Controller",
+        "kind": "class",
+        "parent": "Web",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 9
+        }
+      },
+      {
+        "id": "Api",
+        "label": "Api",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      },
+      {
+        "id": "Endpoint",
+        "label": "Endpoint",
+        "kind": "class",
+        "parent": "Api",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        }
+      },
+      {
+        "id": "Domain",
+        "label": "Domain",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 16
+        }
+      },
+      {
+        "id": "Models",
+        "label": "Models",
+        "kind": "container",
+        "parent": "Domain",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        }
+      },
+      {
+        "id": "Product",
+        "label": "Product",
+        "kind": "class",
+        "parent": "Models",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 18
+        }
+      },
+      {
+        "id": "Repository",
+        "label": "Repository",
+        "kind": "class",
+        "parent": "Domain",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 20
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Controller->Endpoint#0",
+        "source": "Controller",
+        "target": "Endpoint",
+        "kind": "association",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 23
+        }
+      },
+      {
+        "id": "Endpoint->Repository#0",
+        "source": "Endpoint",
+        "target": "Repository",
+        "kind": "association",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 24
+        }
+      },
+      {
+        "id": "Repository->Product#0",
+        "source": "Repository",
+        "target": "Product",
+        "kind": "association",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 25
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

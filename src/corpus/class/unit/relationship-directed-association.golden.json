@@ -1,0 +1,49 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Customer",
+        "label": "Customer",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Order",
+        "label": "Order",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Customer->Order#0",
+        "source": "Customer",
+        "target": "Order",
+        "kind": "association",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

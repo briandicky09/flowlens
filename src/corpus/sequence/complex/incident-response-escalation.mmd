@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    box Purple Response Team
+        participant OnCall
+        participant Lead
+    end
+    box Grey External
+        participant Vendor
+    end
+
+    Note over OnCall,Lead: Page received for prod outage
+    activate OnCall
+    OnCall->>Lead: paging you in
+    par Notify all channels
+        rect rgb(220, 235, 255)
+            OnCall->>Vendor: open support ticket
+        end
+    and notify via email
+        rect rgb(255, 230, 220)
+            OnCall->>Lead: send status email
+        end
+    end
+    Lead-->>OnCall: on it
+    deactivate OnCall

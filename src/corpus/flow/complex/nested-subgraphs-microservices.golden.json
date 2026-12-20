@@ -1,0 +1,183 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-flowchart",
+      "generator": "flowlens-mermaid-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "flow"
+    },
+    "nodes": [
+      {
+        "id": "Client",
+        "label": "Client app",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Gateway",
+        "label": "API gateway",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Backend",
+        "label": "Backend services",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      },
+      {
+        "id": "Auth",
+        "label": "Auth service",
+        "kind": "container",
+        "parent": "Backend",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "AuthAPI",
+        "label": "Auth API",
+        "kind": "process",
+        "parent": "Auth",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      },
+      {
+        "id": "AuthDB",
+        "label": "Auth DB",
+        "kind": "datastore",
+        "parent": "Auth",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      },
+      {
+        "id": "Orders",
+        "label": "Orders service",
+        "kind": "container",
+        "parent": "Backend",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "OrdersAPI",
+        "label": "Orders API",
+        "kind": "process",
+        "parent": "Orders",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      },
+      {
+        "id": "OrdersDB",
+        "label": "Orders DB",
+        "kind": "datastore",
+        "parent": "Orders",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      },
+      {
+        "id": "Cache",
+        "label": "Shared cache",
+        "kind": "datastore",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 19
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Client->Gateway#0",
+        "source": "Client",
+        "target": "Gateway",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "AuthAPI->AuthDB#0",
+        "source": "AuthAPI",
+        "target": "AuthDB",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      },
+      {
+        "id": "OrdersAPI->OrdersDB#0",
+        "source": "OrdersAPI",
+        "target": "OrdersDB",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      },
+      {
+        "id": "AuthAPI->OrdersAPI#0",
+        "source": "AuthAPI",
+        "target": "OrdersAPI",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 15
+        }
+      },
+      {
+        "id": "Gateway->Backend#0",
+        "source": "Gateway",
+        "target": "Backend",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 18
+        }
+      },
+      {
+        "id": "Backend->Cache#0",
+        "source": "Backend",
+        "target": "Cache",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 19
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "TB",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

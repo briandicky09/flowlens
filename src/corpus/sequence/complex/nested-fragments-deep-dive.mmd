@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Alice
+    participant John
+
+    rect rgb(191, 223, 255)
+        note right of Alice: Alice starts a support call
+        Alice->>+John: are you available now?
+        rect rgb(200, 150, 255)
+            Alice->>+John: can you hop on a call?
+            John-->>-Alice: sure, dialing in
+        end
+        John-->>-Alice: all set, let's begin
+    end
+
+    par Alice to Bob
+        Alice->>Bob: please assist John
+    and Alice to John
+        Alice->>John: this needs to ship today
+        par John to Charlie
+            John->>Charlie: can you review this today?
+        and John to Diana
+            John->>Diana: can you test this today?
+        end
+    end

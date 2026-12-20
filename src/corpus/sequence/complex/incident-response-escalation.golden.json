@@ -1,0 +1,109 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "OnCall",
+        "label": "OnCall",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      },
+      {
+        "id": "Lead",
+        "label": "Lead",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "Vendor",
+        "label": "Vendor",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "OnCall->Lead#0",
+        "source": "OnCall",
+        "target": "Lead",
+        "label": "paging you in",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        },
+        "ext": {
+          "seq.order": 0
+        }
+      },
+      {
+        "id": "OnCall->Vendor#0",
+        "source": "OnCall",
+        "target": "Vendor",
+        "label": "open support ticket",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 16
+        },
+        "ext": {
+          "seq.order": 1,
+          "seq.fragment": "rect: rgb(220, 235, 255)"
+        }
+      },
+      {
+        "id": "OnCall->Lead#1",
+        "source": "OnCall",
+        "target": "Lead",
+        "label": "send status email",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 20
+        },
+        "ext": {
+          "seq.order": 2,
+          "seq.fragment": "rect: rgb(255, 230, 220)"
+        }
+      },
+      {
+        "id": "Lead->OnCall#0",
+        "source": "Lead",
+        "target": "OnCall",
+        "label": "on it",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 23
+        },
+        "ext": {
+          "seq.order": 3
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

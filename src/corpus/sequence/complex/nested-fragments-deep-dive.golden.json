@@ -1,0 +1,193 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "Alice",
+        "label": "Alice",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "John",
+        "label": "John",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Bob",
+        "label": "Bob",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 16
+        }
+      },
+      {
+        "id": "Charlie",
+        "label": "Charlie",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 20
+        }
+      },
+      {
+        "id": "Diana",
+        "label": "Diana",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 22
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Alice->John#0",
+        "source": "Alice",
+        "target": "John",
+        "label": "are you available now?",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        },
+        "ext": {
+          "seq.order": 0,
+          "seq.fragment": "rect: rgb(191, 223, 255)"
+        }
+      },
+      {
+        "id": "Alice->John#1",
+        "source": "Alice",
+        "target": "John",
+        "label": "can you hop on a call?",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 9
+        },
+        "ext": {
+          "seq.order": 1,
+          "seq.fragment": "rect: rgb(200, 150, 255)"
+        }
+      },
+      {
+        "id": "John->Alice#0",
+        "source": "John",
+        "target": "Alice",
+        "label": "sure, dialing in",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        },
+        "ext": {
+          "seq.order": 2,
+          "seq.fragment": "rect: rgb(200, 150, 255)"
+        }
+      },
+      {
+        "id": "John->Alice#1",
+        "source": "John",
+        "target": "Alice",
+        "label": "all set, let's begin",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        },
+        "ext": {
+          "seq.order": 3,
+          "seq.fragment": "rect: rgb(191, 223, 255)"
+        }
+      },
+      {
+        "id": "Alice->Bob#0",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "please assist John",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 16
+        },
+        "ext": {
+          "seq.order": 4,
+          "seq.fragment": "par: Alice to Bob"
+        }
+      },
+      {
+        "id": "Alice->John#2",
+        "source": "Alice",
+        "target": "John",
+        "label": "this needs to ship today",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 18
+        },
+        "ext": {
+          "seq.order": 5,
+          "seq.fragment": "par: Alice to John"
+        }
+      },
+      {
+        "id": "John->Charlie#0",
+        "source": "John",
+        "target": "Charlie",
+        "label": "can you review this today?",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 20
+        },
+        "ext": {
+          "seq.order": 6,
+          "seq.fragment": "par: John to Charlie"
+        }
+      },
+      {
+        "id": "John->Diana#0",
+        "source": "John",
+        "target": "Diana",
+        "label": "can you test this today?",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 22
+        },
+        "ext": {
+          "seq.order": 7,
+          "seq.fragment": "par: John to Diana"
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

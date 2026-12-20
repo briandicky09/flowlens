@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowLens - trace your architecture</title>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">Flow<span>Lens</span></div>
+  <div class="chip" id="dir-chip">LR</div>
+  <button class="chip warn hidden" id="warn-chip" aria-expanded="false">0 warnings</button>
+  <div class="spacer"></div>
+  <input id="search" class="chip" type="search" placeholder="search" aria-label="Search nodes">
+  <div class="trace-modes" role="group" aria-label="Trace direction">
+    <button data-mode="up">upstream</button>
+    <button data-mode="both" class="active">both</button>
+    <button data-mode="down">downstream</button>
+  </div>
+  <button id="fit">fit</button>
+  <button id="export-png">Export PNG</button>
+  <button id="share" aria-haspopup="dialog">Share</button>
+</header>
+
+<dialog id="share-dialog" aria-labelledby="share-title" aria-describedby="share-warning">
+  <h2 id="share-title">Share diagram</h2>
+  <p id="share-warning">Anyone with this link can read the full Mermaid source, including comments.</p>
+  <p id="file-help" hidden>For local files, append this fragment to the address of your own copy of FlowLens and press Enter. Reload if the file is already open.</p>
+  <input id="share-link" aria-label="Share link or fragment" readonly>
+  <p id="copy-status" role="status"></p>
+  <form method="dialog">
+    <button>Close</button>
+    <button id="copy-link" type="button" autofocus>Copy link</button>
+  </form>
+</dialog>
+
+<main>
+  <div class="editor-pane">
+    <label for="src">Mermaid source</label>
+    <p id="local-note">Local edits are lost on reload. Save the source or use Share.</p>
+    <p id="link-error" role="alert" hidden>Invalid diagram link. Ask for a fresh link or paste the source.</p>
+    <textarea id="src" spellcheck="false" aria-label="Mermaid source"></textarea>
+    <div id="warnings-panel" role="log"></div>
+  </div>
+  <div class="canvas-pane">
+    <div id="cy"></div>
+    <div id="empty-state">Paste a Mermaid diagram to begin</div>
+  </div>
+</main>
+
+<footer>
+  <span id="status-counts"></span>
+  <span id="status-trace"></span>
+  <span id="status-search"></span>
+  <span id="status-hover">Click a node to trace its flows. Click the canvas to clear.</span>
+</footer>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

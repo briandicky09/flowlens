@@ -1,0 +1,55 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Shape",
+        "label": "Shape",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        },
+        "tags": [
+          "abstract"
+        ],
+        "ext": {
+          "class.members": [
+            "+area()"
+          ]
+        }
+      },
+      {
+        "id": "Color",
+        "label": "Color",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        },
+        "tags": [
+          "enumeration"
+        ],
+        "ext": {
+          "class.members": [
+            "RED",
+            "GREEN",
+            "BLUE"
+          ]
+        }
+      }
+    ],
+    "edges": [],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

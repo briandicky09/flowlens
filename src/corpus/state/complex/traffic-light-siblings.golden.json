@@ -1,0 +1,256 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-state",
+      "generator": "flowlens-state-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "state"
+    },
+    "nodes": [
+      {
+        "id": "__root__::start",
+        "label": "*",
+        "kind": "start",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Red",
+        "label": "Red",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Red::start",
+        "label": "*",
+        "kind": "start",
+        "parent": "Red",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "RedSolid",
+        "label": "RedSolid",
+        "kind": "state",
+        "parent": "Red",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "Red::end",
+        "label": "*",
+        "kind": "end",
+        "parent": "Red",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Yellow",
+        "label": "Yellow",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 9
+        }
+      },
+      {
+        "id": "Yellow::start",
+        "label": "*",
+        "kind": "start",
+        "parent": "Yellow",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "YellowSolid",
+        "label": "YellowSolid",
+        "kind": "state",
+        "parent": "Yellow",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "Yellow::end",
+        "label": "*",
+        "kind": "end",
+        "parent": "Yellow",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "Green",
+        "label": "Green",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 14
+        }
+      },
+      {
+        "id": "Green::start",
+        "label": "*",
+        "kind": "start",
+        "parent": "Green",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 15
+        }
+      },
+      {
+        "id": "GreenSolid",
+        "label": "GreenSolid",
+        "kind": "state",
+        "parent": "Green",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 15
+        }
+      },
+      {
+        "id": "Green::end",
+        "label": "*",
+        "kind": "end",
+        "parent": "Green",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 16
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "__root__::start->Red#0",
+        "source": "__root__::start",
+        "target": "Red",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Red::start->RedSolid#0",
+        "source": "Red::start",
+        "target": "RedSolid",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "RedSolid->Red::end#0",
+        "source": "RedSolid",
+        "target": "Red::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Yellow::start->YellowSolid#0",
+        "source": "Yellow::start",
+        "target": "YellowSolid",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "YellowSolid->Yellow::end#0",
+        "source": "YellowSolid",
+        "target": "Yellow::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "Green::start->GreenSolid#0",
+        "source": "Green::start",
+        "target": "GreenSolid",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 15
+        }
+      },
+      {
+        "id": "GreenSolid->Green::end#0",
+        "source": "GreenSolid",
+        "target": "Green::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 16
+        }
+      },
+      {
+        "id": "Red->Green#0",
+        "source": "Red",
+        "target": "Green",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 19
+        }
+      },
+      {
+        "id": "Green->Yellow#0",
+        "source": "Green",
+        "target": "Yellow",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 20
+        }
+      },
+      {
+        "id": "Yellow->Red#0",
+        "source": "Yellow",
+        "target": "Red",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 21
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

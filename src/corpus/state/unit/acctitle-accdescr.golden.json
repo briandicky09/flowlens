@@ -1,0 +1,49 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-state",
+      "generator": "flowlens-state-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "state"
+    },
+    "nodes": [
+      {
+        "id": "Idle",
+        "label": "Idle",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      },
+      {
+        "id": "Running",
+        "label": "Running",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Idle->Running#0",
+        "source": "Idle",
+        "target": "Running",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

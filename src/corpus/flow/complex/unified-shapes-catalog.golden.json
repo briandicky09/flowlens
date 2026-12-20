@@ -1,0 +1,122 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-flowchart",
+      "generator": "flowlens-mermaid-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "flow"
+    },
+    "nodes": [
+      {
+        "id": "Pipeline",
+        "label": "Pipeline",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Intake",
+        "label": "Intake",
+        "kind": "node",
+        "parent": "Pipeline",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Review",
+        "label": "Review",
+        "kind": "node",
+        "parent": "Pipeline",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      },
+      {
+        "id": "Archive",
+        "label": "Archive",
+        "kind": "node",
+        "parent": "Pipeline",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "Notify",
+        "label": "Notify",
+        "kind": "node",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Escalate",
+        "label": "Escalate",
+        "kind": "node",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Intake->Review#0",
+        "source": "Intake",
+        "target": "Review",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "Review->Archive#0",
+        "source": "Review",
+        "target": "Archive",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "Review->Notify#0",
+        "source": "Review",
+        "target": "Notify",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      },
+      {
+        "id": "Notify->Escalate#0",
+        "source": "Notify",
+        "target": "Escalate",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "LR",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

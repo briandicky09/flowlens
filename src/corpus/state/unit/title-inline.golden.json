@@ -1,0 +1,52 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-state",
+      "generator": "flowlens-state-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "state",
+      "entityBinding": {
+        "entityId": "Order Lifecycle"
+      }
+    },
+    "nodes": [
+      {
+        "id": "Idle",
+        "label": "Idle",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Running",
+        "label": "Running",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Idle->Running#0",
+        "source": "Idle",
+        "target": "Running",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

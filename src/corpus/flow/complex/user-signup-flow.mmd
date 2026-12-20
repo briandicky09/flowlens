@@ -1,0 +1,8 @@
+flowchart LR
+    Start([User visits signup page]) --> Form[Fill signup form]
+    Form --> Validate{Is input valid?}
+    Validate -- yes --> CreateAccount[Create account record]
+    Validate -- no --> Form
+    CreateAccount --> Users[(Users database)]
+    CreateAccount --> Welcome([Send welcome email])
+    Welcome --> End([Signup complete])

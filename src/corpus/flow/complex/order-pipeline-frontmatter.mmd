@@ -1,0 +1,8 @@
+---
+title: Order Fulfillment Pipeline
+---
+flowchart RL
+    Received[Order received] ==> Packed[Order packed]
+    Packed --o Shipped[Order shipped]
+    Shipped --x Cancelled[Shipment cancelled]
+    Shipped --> Delivered([Order delivered])

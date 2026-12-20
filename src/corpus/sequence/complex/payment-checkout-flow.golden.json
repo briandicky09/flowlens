@@ -1,0 +1,173 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "Customer",
+        "label": "Customer",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Checkout",
+        "label": "Checkout",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "PaymentGateway",
+        "label": "PaymentGateway",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Customer->Checkout#0",
+        "source": "Customer",
+        "target": "Checkout",
+        "label": "submit order",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        },
+        "ext": {
+          "seq.order": 0
+        }
+      },
+      {
+        "id": "Checkout->PaymentGateway#0",
+        "source": "Checkout",
+        "target": "PaymentGateway",
+        "label": "charge card",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 9
+        },
+        "ext": {
+          "seq.order": 1,
+          "seq.fragment": "loop: retry until confirmed"
+        }
+      },
+      {
+        "id": "PaymentGateway->Checkout#0",
+        "source": "PaymentGateway",
+        "target": "Checkout",
+        "label": "approved",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        },
+        "ext": {
+          "seq.order": 2,
+          "seq.fragment": "alt: payment approved"
+        }
+      },
+      {
+        "id": "PaymentGateway->Checkout#1",
+        "source": "PaymentGateway",
+        "target": "Checkout",
+        "label": "declined",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        },
+        "ext": {
+          "seq.order": 3,
+          "seq.fragment": "alt: payment declined"
+        }
+      },
+      {
+        "id": "Checkout->Checkout#0",
+        "source": "Checkout",
+        "target": "Checkout",
+        "label": "apply gift wrap",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 17
+        },
+        "ext": {
+          "seq.order": 4,
+          "seq.fragment": "opt: gift wrap requested"
+        }
+      },
+      {
+        "id": "Checkout->Checkout#1",
+        "source": "Checkout",
+        "target": "Checkout",
+        "label": "lock stock",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 20
+        },
+        "ext": {
+          "seq.order": 5,
+          "seq.fragment": "critical: reserve inventory"
+        }
+      },
+      {
+        "id": "Checkout->Customer#0",
+        "source": "Checkout",
+        "target": "Customer",
+        "label": "out of stock",
+        "kind": "return",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 22
+        },
+        "ext": {
+          "seq.order": 6,
+          "seq.fragment": "critical: inventory unavailable"
+        }
+      },
+      {
+        "id": "Checkout->Customer#1",
+        "source": "Checkout",
+        "target": "Customer",
+        "label": "order confirmation email",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 24
+        },
+        "ext": {
+          "seq.order": 7
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

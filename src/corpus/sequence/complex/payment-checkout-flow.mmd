@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant Customer
+    participant Checkout
+    participant PaymentGateway
+
+    Customer->>Checkout: submit order
+    activate Checkout
+    loop retry until confirmed
+        Checkout->>+PaymentGateway: charge card
+        alt payment approved
+            PaymentGateway-->>-Checkout: approved
+        else payment declined
+            PaymentGateway-->>-Checkout: declined
+        end
+    end
+    opt gift wrap requested
+        Checkout->>Checkout: apply gift wrap
+    end
+    critical reserve inventory
+        Checkout->>Checkout: lock stock
+    option inventory unavailable
+        Checkout-->>Customer: out of stock
+    end
+    Checkout-)Customer: order confirmation email
+    deactivate Checkout

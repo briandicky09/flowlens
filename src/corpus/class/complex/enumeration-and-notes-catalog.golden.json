@@ -1,0 +1,68 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "OrderStatus",
+        "label": "OrderStatus",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        },
+        "tags": [
+          "enumeration"
+        ],
+        "ext": {
+          "class.members": [
+            "PENDING",
+            "SHIPPED",
+            "DELIVERED",
+            "CANCELLED"
+          ]
+        }
+      },
+      {
+        "id": "Order",
+        "label": "Order",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        },
+        "ext": {
+          "class.members": [
+            "+OrderStatus status",
+            "+place()"
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Order->OrderStatus#0",
+        "source": "Order",
+        "target": "OrderStatus",
+        "label": "has",
+        "kind": "association",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 14
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "LR",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

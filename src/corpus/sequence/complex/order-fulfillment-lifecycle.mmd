@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Alice
+    participant Bob
+
+    Alice->>Bob: place order
+    create participant Carrier
+    Bob->>Carrier: dispatch shipment
+    create actor D as Driver
+    Carrier->>D: assign driver
+    destroy Carrier
+    Bob-xCarrier: shipment cancelled, too many carriers
+    destroy Bob
+    Bob->>Alice: confirmation sent

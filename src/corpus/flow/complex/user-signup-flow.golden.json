@@ -1,0 +1,163 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-flowchart",
+      "generator": "flowlens-mermaid-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "flow"
+    },
+    "nodes": [
+      {
+        "id": "Start",
+        "label": "User visits signup page",
+        "kind": "node",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Form",
+        "label": "Fill signup form",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Validate",
+        "label": "Is input valid?",
+        "kind": "decision",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "CreateAccount",
+        "label": "Create account record",
+        "kind": "process",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      },
+      {
+        "id": "Users",
+        "label": "Users database",
+        "kind": "datastore",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Welcome",
+        "label": "Send welcome email",
+        "kind": "node",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "End",
+        "label": "Signup complete",
+        "kind": "node",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Start->Form#0",
+        "source": "Start",
+        "target": "Form",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Form->Validate#0",
+        "source": "Form",
+        "target": "Validate",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Validate->CreateAccount#0",
+        "source": "Validate",
+        "target": "CreateAccount",
+        "label": "yes",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      },
+      {
+        "id": "Validate->Form#0",
+        "source": "Validate",
+        "target": "Form",
+        "label": "no",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        }
+      },
+      {
+        "id": "CreateAccount->Users#0",
+        "source": "CreateAccount",
+        "target": "Users",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "CreateAccount->Welcome#0",
+        "source": "CreateAccount",
+        "target": "Welcome",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Welcome->End#0",
+        "source": "Welcome",
+        "target": "End",
+        "kind": "flow",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "LR",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,48 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Outer",
+        "label": "Outer",
+        "kind": "container",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Inner",
+        "label": "Inner",
+        "kind": "container",
+        "parent": "Outer",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Leaf",
+        "label": "Leaf",
+        "kind": "class",
+        "parent": "Inner",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 4
+        }
+      }
+    ],
+    "edges": [],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

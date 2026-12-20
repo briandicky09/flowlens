@@ -1,0 +1,170 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-state",
+      "generator": "flowlens-state-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "state",
+      "entityBinding": {
+        "entityId": "CI Pipeline"
+      }
+    },
+    "nodes": [
+      {
+        "id": "__root__::start",
+        "label": "*",
+        "kind": "start",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Queued",
+        "label": "Queued",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Running",
+        "label": "compiling and testing",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Decision",
+        "label": "Decision",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        },
+        "tags": [
+          "choice"
+        ]
+      },
+      {
+        "id": "Passed",
+        "label": "Passed",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "Failed",
+        "label": "Failed",
+        "kind": "state",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "__root__::end",
+        "label": "*",
+        "kind": "end",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "__root__::start->Queued#0",
+        "source": "__root__::start",
+        "target": "Queued",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "Queued->Running#0",
+        "source": "Queued",
+        "target": "Running",
+        "label": "dequeued",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        }
+      },
+      {
+        "id": "Running->Decision#0",
+        "source": "Running",
+        "target": "Decision",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      },
+      {
+        "id": "Decision->Passed#0",
+        "source": "Decision",
+        "target": "Passed",
+        "label": "tests ok",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 10
+        }
+      },
+      {
+        "id": "Decision->Failed#0",
+        "source": "Decision",
+        "target": "Failed",
+        "label": "tests failed",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        }
+      },
+      {
+        "id": "Passed->__root__::end#0",
+        "source": "Passed",
+        "target": "__root__::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 12
+        }
+      },
+      {
+        "id": "Failed->__root__::end#0",
+        "source": "Failed",
+        "target": "__root__::end",
+        "kind": "transition",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        }
+      }
+    ],
+    "layoutHints": {
+      "direction": "LR",
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

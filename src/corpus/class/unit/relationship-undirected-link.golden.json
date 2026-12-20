@@ -1,0 +1,78 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "A",
+        "label": "A",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "C",
+        "label": "C",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "D",
+        "label": "D",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "A->B#0",
+        "source": "A",
+        "target": "B",
+        "kind": "association",
+        "directed": false,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "C->D#0",
+        "source": "C",
+        "target": "D",
+        "kind": "association",
+        "directed": false,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

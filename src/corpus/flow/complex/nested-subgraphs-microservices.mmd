@@ -1,0 +1,19 @@
+flowchart TB
+    Client[Client app] --> Gateway[API gateway]
+
+    subgraph Backend[Backend services]
+        direction LR
+
+        subgraph Auth[Auth service]
+            AuthAPI[Auth API] --> AuthDB[(Auth DB)]
+        end
+
+        subgraph Orders[Orders service]
+            OrdersAPI[Orders API] --> OrdersDB[(Orders DB)]
+        end
+
+        AuthAPI --> OrdersAPI
+    end
+
+    Gateway --> Backend
+    Backend --> Cache[(Shared cache)]

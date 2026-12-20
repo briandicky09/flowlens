@@ -1,0 +1,131 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-sequence",
+      "generator": "flowlens-sequence-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "sequence"
+    },
+    "nodes": [
+      {
+        "id": "Alice",
+        "label": "Alice",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Bob",
+        "label": "Bob",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      },
+      {
+        "id": "Carrier",
+        "label": "Carrier",
+        "kind": "participant",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 6
+        }
+      },
+      {
+        "id": "D",
+        "label": "Driver",
+        "kind": "actor",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 8
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "Alice->Bob#0",
+        "source": "Alice",
+        "target": "Bob",
+        "label": "place order",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 5
+        },
+        "ext": {
+          "seq.order": 0
+        }
+      },
+      {
+        "id": "Bob->Carrier#0",
+        "source": "Bob",
+        "target": "Carrier",
+        "label": "dispatch shipment",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 7
+        },
+        "ext": {
+          "seq.order": 1
+        }
+      },
+      {
+        "id": "Carrier->D#0",
+        "source": "Carrier",
+        "target": "D",
+        "label": "assign driver",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 9
+        },
+        "ext": {
+          "seq.order": 2
+        }
+      },
+      {
+        "id": "Bob->Carrier#1",
+        "source": "Bob",
+        "target": "Carrier",
+        "label": "shipment cancelled, too many carriers",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 11
+        },
+        "ext": {
+          "seq.order": 3
+        }
+      },
+      {
+        "id": "Bob->Alice#0",
+        "source": "Bob",
+        "target": "Alice",
+        "label": "confirmation sent",
+        "kind": "message",
+        "directed": true,
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 13
+        },
+        "ext": {
+          "seq.order": 4
+        }
+      }
+    ],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": []
+}

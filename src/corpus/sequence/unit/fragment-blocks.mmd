@@ -1,0 +1,23 @@
+sequenceDiagram
+    Alice->>Bob: request
+    loop every minute
+        Bob->>Alice: heartbeat
+    end
+    alt success
+        Bob->>Alice: ok
+    end
+    opt optional check
+        Bob->>Alice: check
+    end
+    par parallel work
+        Bob->>Alice: task A
+    end
+    critical must succeed
+        Bob->>Alice: important
+    end
+    break on failure
+        Bob->>Alice: abort
+    end
+    rect rgb(200, 200, 250)
+        Bob->>Alice: highlighted
+    end

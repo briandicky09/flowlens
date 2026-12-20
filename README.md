@@ -1,0 +1,54 @@
+# FlowLens
+
+Explore Mermaid diagrams like code. Select a service to trace incoming and outgoing paths, search a large graph, or export the current view as a PNG.
+
+## Try the Checkout example
+
+The editor starts with [this diagram](examples/checkout.mmd).
+
+```mermaid
+flowchart LR
+  Checkout --> Orders
+  Orders --> Queue
+  Orders --> DB[(Order store)]
+  Queue --> Notifications
+```
+
+1. Search for **Queue** and click the matching node on the canvas.
+2. Select **upstream**. Follow the path back through Orders to Checkout. Order store stays dim because it sits on another branch.
+3. Switch to **downstream** to see Notifications. Click the background to clear the trace. Press Escape in the search field to clear search.
+
+Tracing follows arrows. A route in a diagram alone cannot establish a runtime dependency.
+
+## Run locally
+
+Use the Node version in [.nvmrc](.nvmrc). With nvm installed, run these commands from the repository root.
+
+```sh
+nvm install
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. To make a standalone copy, run `npm run build` and open `dist/index.html` directly in a browser. That single file contains the viewer and license notices and works offline. Installing dependencies requires network access or a populated npm cache.
+
+## Save and share
+
+Edits live in memory. Save the Mermaid text before reloading. PNG export saves a picture only.
+
+**Share** prepares a compressed copy of the complete source, including comments. Anyone with the link can recover the text. Review it before copying. A local HTML file produces only a fragment starting with `#` so your local path stays private. Append it to the address of another copy of FlowLens and open the combined address in a new tab. The viewer removes the fragment from the address bar on load. Long diagrams may exceed link limits, so share a source file instead when needed.
+
+## What parses
+
+| Mermaid family | Explorer behavior |
+| --- | --- |
+| flowchart / graph | Directed paths, labeled edges and nested subgraphs |
+| sequenceDiagram | Participants and ordered messages. Tracing may span alternative branches |
+| stateDiagram / stateDiagram-v2 | States, transitions and composite states |
+| classDiagram / classDiagram-v2 | Classes, namespaces and relationships |
+
+The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md). Version comparison and DOT import are [planned](flowlens-roadmap.md).
+
+## Contribute
+
+See [CONTRIBUTING](CONTRIBUTING.md) for checks and fixture instructions. FlowLens is licensed under [Apache-2.0](LICENSE). Bundled dependencies retain their [own notices](THIRD_PARTY_NOTICES.txt).

@@ -1,0 +1,42 @@
+{
+  "doc": {
+    "schemaVersion": "1.1",
+    "meta": {
+      "sourceFormat": "mermaid-class",
+      "generator": "flowlens-class-parser@0.1.0",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "identityStrategy": "source-id",
+      "diagramKind": "class"
+    },
+    "nodes": [
+      {
+        "id": "Animal",
+        "label": "Animal",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 2
+        }
+      },
+      {
+        "id": "Flyable",
+        "label": "Flyable",
+        "kind": "class",
+        "sourceRef": {
+          "file": "inline",
+          "startLine": 3
+        }
+      }
+    ],
+    "edges": [],
+    "layoutHints": {
+      "preferredLayout": "layered"
+    }
+  },
+  "warnings": [
+    {
+      "line": 4,
+      "message": "Skipped unparseable line \"Animal --() Flyable\""
+    }
+  ]
+}
