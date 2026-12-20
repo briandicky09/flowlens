@@ -28,7 +28,7 @@ Real Vite + TypeScript project now (the assembly-hack `flowlens.html` is gone, p
 
 | File | Status |
 |---|---|
-| `src/graph-model.ts` | IGM v1.1 schema: GraphDocument, GraphNode, GraphEdge, SourceRef, ExtBag, DiagramKind, plus GraphDiff/DiffEntry (diff model defined, engine NOT implemented). 1.1 added `meta.diagramKind`/`meta.entityBinding`, sequence/state/class NodeKind+EdgeKind values, and the reserved `ext` vocabulary (`seq.order`, `seq.fragment`, `class.members`) - see the migration note in the file header |
+| `src/graph-model.ts` | IGM v1.1 schema: GraphDocument, GraphNode, GraphEdge, SourceRef, ExtBag, DiagramKind, plus GraphDiff/DiffEntry (see src/graph-diff.ts for the flowchart engine). 1.1 added `meta.diagramKind`/`meta.entityBinding`, sequence/state/class NodeKind+EdgeKind values, and the reserved `ext` vocabulary (`seq.order`, `seq.fragment`, `class.members`) - see the migration note in the file header |
 | `src/parser-types.ts` | Shared `ParseResult`/`ParseWarning` used by all four parsers |
 | `src/frontmatter.ts` | Shared YAML frontmatter (`--- ... ---`) stripper, feeds `title:` to state-parser's entityBinding. 5 tests |
 | `src/mermaid-parser.ts` | Mermaid flowchart -> IGM. Zero deps, strict-mode clean. Supports: header/direction, all common shapes, edge styles (--> --- -.-> ==>) with pipe and inline labels, chains, & fan-out/in, nested subgraphs -> compound containers, comments, semicolons, quoted labels, shape-upgrade semantics, frontmatter, the newer `id@{shape:x, label:"y"}` syntax (label only, shape name discarded - see corpus/README.md). 17 tests |
@@ -79,7 +79,9 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 ## Suggested next session
 
-Tasks 2.1 and 2.2 are complete. Task 2.3 has a Checkout demo, contributor documentation, Apache-2.0, embedded notices and an Azure Pipelines definition. See the roadmap for remaining release checks. Use a reviewed source snapshot without the existing Git history.
+Task 3.1 is complete. Start 3.2 with cycle-safe reachability on each input separately. Call `compareGraphs(left.doc, right.doc, { left: left.warnings, right: right.warnings })` from `src/graph-diff.ts`. Check `ok` before reading the diff. Show parser warnings and ambiguous groups alongside the result. Ambiguous edges appear as separate additions and removals. Use original side IDs when selecting edges in the input graphs.
+
+Publication checks for 2.3 remain open. The intended public repository is [izavdev/flowlens](https://github.com/izavdev/flowlens). Use a reviewed snapshot without the Azure repository history.
 
 ## Verification commands
 

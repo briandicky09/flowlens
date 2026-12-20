@@ -215,6 +215,7 @@ export interface GraphDiff {
 }
 
 export interface DiffEntry<T> {
+  /** Unique within the result collection. Use left.id and right.id for original IDs. */
   id: string;
   status: "added" | "removed" | "modified" | "unchanged";
   /** Present unless status is "added" */
@@ -226,7 +227,7 @@ export interface DiffEntry<T> {
 }
 
 /**
- * Diff engine note (engine itself not yet implemented): comparisons
+ * Diff engine contract: comparisons
  * must ignore ext["seq.order"] by default when deciding "modified"
  * status, and must not compare ext keys at all unless a rule
  * explicitly opts in. Otherwise every sequence diagram reorder - which

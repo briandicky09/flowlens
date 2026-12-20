@@ -17,7 +17,7 @@ Weeks start when implementation begins. If capacity is tight, defer DOT first. K
 
 The previous parser phase is complete. Four Mermaid parsers emit IGM 1.1 through [ParseResult](src/parser-types.ts). The [corpus](src/corpus/README.md) documents 111 self-authored examples. The browser supports search, directional tracing, PNG export, parse warnings and compressed URL fragments.
 
-Known boundaries: the viewer currently uses Cytoscape traversal. GraphDiff and DiffEntry are types only. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. Public distribution is pending.
+Known boundaries: the viewer currently uses Cytoscape traversal. Task 3.1 added a structural comparison engine. The viewer still displays one document. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. Public distribution is pending.
 
 ## v0.2 · Public release
 
@@ -48,7 +48,7 @@ sequenceDiagram
 - [x] Add CONTRIBUTING, a minimal reproduction template and a starter issue. Ask for sanitized diagrams. Document how to add fixtures and review golden changes.
 - [x] Pin a supported Node version and add CI for npm ci, npm test, npm run typecheck, npm run build and the browser smoke test against dist/index.html.
 - [x] Select Apache-2.0 and embed the license and runtime notices in the standalone HTML. Check current fixture provenance and review repository history for publication risks.
-- [ ] **GATE** Confirm the public destination and approve the exact source snapshot. Earlier history includes superseded third-party diagrams. Exclude historical revisions, local configuration, private tooling and deployment notes. Review the final file list and run a dedicated secret scan before publishing.
+- [ ] **GATE** Approve the exact source snapshot for [izavdev/flowlens](https://github.com/izavdev/flowlens). Earlier history includes superseded third-party diagrams. Exclude historical revisions, local configuration, private tooling and deployment notes. Review the final file list and run a dedicated secret scan before publishing.
 - [ ] Connect azure-pipelines.yml in Azure DevOps and verify the first hosted run. Ask an outside developer to trace their own diagram from the README alone.
 - [ ] Publish the repository, static demo, tagged release and downloadable standalone HTML from the verified build.
 
@@ -60,10 +60,10 @@ Depends on 2.1 for reliable input diagnostics. Scope is two flowcharts in one br
 
 ### 3.1 · Pure structural comparison
 
-- [ ] Implement a DOM-free comparison over two GraphDocuments using GraphDiff. Validate schema compatibility, flow kind and matching identity strategies. Show unsupported pairs explicitly. Keep warnings and ambiguity diagnostics alongside the result.
-- [ ] Match nodes by stable source ID. Compare label, kind and parent. A label edit preserves identity. Treat a changed ID as removal plus addition unless a future explicit mapping exists. Ignore source positions, layout, generator timestamps and extension keys by default.
-- [ ] Group directed edges by ordered endpoints. Match identical semantic signatures (kind and label) as a multiset before pairing a single residual edge on each side as modified. Preserve multiplicity. Ordinal IDs alone cannot establish identity across revisions. Report ambiguous residual groups without guessing pairings.
-- [ ] Test identity mismatch, insertion, deletion, reversal, relabeling, reparenting, duplicate edges, parallel-edge reorder and whitespace-only edits. Verify deterministic output without mutating either input.
+- [x] Implement a DOM-free comparison over two GraphDocuments using GraphDiff. Validate schema compatibility, flow kind and matching identity strategies. Show unsupported pairs explicitly. Keep warnings and ambiguity diagnostics alongside the result.
+- [x] Match nodes by stable source ID. Compare label, kind and parent. A label edit preserves identity. Treat a changed ID as removal plus addition unless a future explicit mapping exists. Ignore source positions, layout, generator timestamps and extension keys by default.
+- [x] Group directed edges by ordered endpoints. Match identical semantic signatures (kind and label) as a multiset before pairing a single residual edge on each side as modified. Preserve multiplicity. Ordinal IDs alone cannot establish identity across revisions. Report ambiguous residual groups without guessing pairings.
+- [x] Test identity mismatch, insertion, deletion, reversal, relabeling, reparenting, duplicate edges, parallel-edge reorder and whitespace-only edits. Verify deterministic output without mutating either input.
 
 ### 3.2 · Explain path changes
 
