@@ -2,7 +2,7 @@ import { prepareComparison, showPaths } from "./comparison";
 import sample from "../examples/checkout.mmd?raw";
 import cytoscape from "cytoscape";
 import "./style.css";
-import { parseSource, traceFlow, type GraphDocument, type GraphNode } from "./core";
+import { importGraph, traceFlow, type GraphDocument, type GraphNode } from "./core";
 import { igmToCy, layoutOptions, sequenceFitBounds, buildStyle } from "./cytoscape-setup";
 import { initSharing } from "./sharing";
 import { findMatches } from "./search";
@@ -53,20 +53,25 @@ function render() {
   const previous = pair;
   pair = comparing ? prepareComparison(els.src, after) : null;
   const text = els.src.value;
-  if (!text.trim() || (comparing && !pair)) {
+  const imported = !comparing && text.trim() ? importGraph(text) : null;
+  const failure = imported && !imported.ok ? imported : null;
+  const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
+  if (!input) {
     clearTrace();
-    els.empty.textContent = comparing ? "Paste two Mermaid flowcharts to compare" : "Paste a Mermaid diagram to begin";
+    els.empty.textContent = failure
+      ? (failure.line ? `Line ${failure.line} · ` : "") + failure.message
+      : comparing ? "Paste two Mermaid flowcharts to compare" : "Paste a diagram to begin";
     cy.elements().remove();
     els.empty.classList.remove("hidden");
     els.counts.textContent = "";
-    setWarnings([]);
+    setWarnings(failure?.warnings ?? []);
     lastDoc = null;
     clearSearch();
     return;
   }
   els.empty.classList.add("hidden");
 
-  const { doc, warnings } = pair ? { doc: pair.union, warnings: [] } : parseSource(text);
+  const { doc, warnings } = input;
   lastDoc = doc;
   setWarnings(warnings);
   els.dirChip.textContent = doc.meta.diagramKind === "sequence" ? "LR" : (doc.layoutHints?.direction ?? "TB");

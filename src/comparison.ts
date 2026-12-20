@@ -1,5 +1,5 @@
 import {
-  compareGraphs, parseSource, pathChanges, witness,
+  compareGraphs, importGraph, pathChanges, witness,
   type GraphDocument, type GraphNode, type GraphEdge, type DiffEntry, type Direction,
 } from "./core";
 
@@ -44,9 +44,8 @@ function warn(editor: HTMLTextAreaElement, side: string, line: number, message: 
 }
 
 export function prepareComparison(before: HTMLTextAreaElement, after: HTMLTextAreaElement) {
-  const left = parseSource(before.value);
-  const right = parseSource(after.value);
-  const result = compareGraphs(left.doc, right.doc, { left: left.warnings, right: right.warnings });
+  const left = importGraph(before.value);
+  const right = importGraph(after.value);
   issues.replaceChildren();
   report.replaceChildren();
   paths.replaceChildren();
@@ -56,6 +55,16 @@ export function prepareComparison(before: HTMLTextAreaElement, after: HTMLTextAr
     for (const w of left.warnings) warn(before, "Before", w.line, w.message);
     for (const w of right.warnings) warn(after, "After", w.line, w.message);
   }
+  if (!left.ok || !right.ok) {
+    for (const [result, editor, side] of [[left, before, "Before"], [right, after, "After"]] as const) {
+      if (result.ok) continue;
+      if (result.line) warn(editor, side, result.line, result.message);
+      else row(report, side + " · " + result.message);
+    }
+    row(report, "Comparison stopped. Fix the input and retry.");
+    return null;
+  }
+  const result = compareGraphs(left.doc, right.doc, { left: left.warnings, right: right.warnings });
   if (!result.ok || !before.value.trim() || !after.value.trim() ||
       !left.doc.nodes.length || !right.doc.nodes.length) {
     row(report, result.ok ? "Enter two non-empty flowcharts." : "Comparison requires two compatible flowcharts.");

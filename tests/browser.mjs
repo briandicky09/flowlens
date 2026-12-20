@@ -46,6 +46,11 @@ try {
   await after.fill(demo + "???");
   await page.locator("#issues button").first().click();
   assert.equal(await after.evaluate(el => el.value.substring(el.selectionStart, el.selectionEnd)), "???");
+  await after.fill("%% comment\nerDiagram");
+  await page.getByText(/Comparison stopped/).waitFor();
+  await page.locator("#issues button").getByText(/After · line 2/).click();
+  assert.equal(await after.evaluate(el => el.value.substring(el.selectionStart, el.selectionEnd)), "erDiagram");
+  assert.equal(await paths.innerText(), "");
   await after.fill("sequenceDiagram\nA->>B: hello");
   await page.getByText(/requires two compatible flowcharts/).waitFor();
   await input.fill("flowchart LR\nA --> B");
@@ -56,6 +61,9 @@ try {
   assert.doesNotMatch(await paths.innerText(), /→ C/);
   await page.click("#compare");
   assert.equal(page.url(), artifact.href);
+  await input.fill("gantt");
+  await page.locator("#empty-state").filter({ hasText: /Unsupported Mermaid diagram/ }).waitFor();
+  assert.equal(await page.textContent("#status-counts"), "");
   // Exercise the three non-flow renderers before returning to the flow trace.
   for (const [text, name, count] of [
     ["sequenceDiagram\nClient->>Server: request\nServer->>Server: check", "Server", "2 nodes / 2 edges"],

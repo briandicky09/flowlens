@@ -1,3 +1,4 @@
+import { createImporter, type GraphImporter } from "./importer";
 import { parseFrontmatter } from "./frontmatter";
 import { parseMermaid } from "./mermaid-parser";
 import { parseSequence } from "./sequence-parser";
@@ -20,21 +21,46 @@ function isUnsupported(header: string): boolean {
     || /^(?:architecture|block|kanban|packet|radar|sankey|treemap|xychart)(?:-beta)?$/.test(declaration);
 }
 
-/** Inspect the first statement, but keep the original text for source positions. */
-export function parseSource(text: string): ParseResult {
+function firstStatement(text: string) {
   const lines = text.split(/\r?\n/);
   const start = parseFrontmatter(lines)?.endLine ?? 0;
   for (let i = start; i < lines.length; i++) {
     const header = lines[i].split("%%", 1)[0].trim();
-    if (!header) continue;
-    if (/^sequenceDiagram\b/.test(header)) return parseSequence(text);
-    if (/^stateDiagram(?:-v2)?\b/.test(header)) return parseState(text);
-    if (/^classDiagram(?:-v2)?\b/.test(header)) return parseClass(text);
-    if (isUnsupported(header)) {
-      const { doc } = parseMermaid("");
-      return { doc, warnings: [{ line: i + 1, message: `Unsupported Mermaid diagram: ${header}` }] };
-    }
-    break;
+    if (header) return { header, line: i + 1 };
   }
-  return parseMermaid(text);
+  return { header: "", line: 1 };
+}
+
+function selectParser(header: string) {
+  if (/^sequenceDiagram\b/.test(header)) return parseSequence;
+  if (/^stateDiagram(?:-v2)?\b/.test(header)) return parseState;
+  if (/^classDiagram(?:-v2)?\b/.test(header)) return parseClass;
+  if (/^(?:flowchart|graph)\b/.test(header)) return parseMermaid;
+}
+
+export const mermaidImporter: GraphImporter = {
+  id: "mermaid",
+  detect(text) {
+    const { header } = firstStatement(text);
+    return !!selectParser(header) || isUnsupported(header);
+  },
+  parse(text, fileName) {
+    const { header, line } = firstStatement(text);
+    if (isUnsupported(header)) {
+      return { ok: false, code: "unsupported-input", line, warnings: [],
+        message: `Unsupported Mermaid diagram: ${header}` };
+    }
+    // Keep the full source so offsets and frontmatter survive dispatch.
+    const parser = selectParser(header) ?? parseMermaid;
+    return parser(text, fileName);
+  },
+};
+
+export const importGraph = createImporter([mermaidImporter], "mermaid");
+
+/** Compatibility for Mermaid-only callers using the original warnings-only API. */
+export function parseSource(text: string): ParseResult {
+  const parsed = mermaidImporter.parse(text, "inline");
+  if (!("ok" in parsed)) return parsed;
+  return { doc: parseMermaid("").doc, warnings: [{ line: parsed.line ?? 1, message: parsed.message }] };
 }

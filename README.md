@@ -60,15 +60,19 @@ The parsers implement subsets of Mermaid. Open the warning count to inspect skip
 The source entry point [src/core.ts](src/core.ts) works in Node without a browser or Cytoscape. From a TypeScript file at the repository root, try the following with tsx.
 
 ```ts
-import { parseSource, validateGraph, traceFlow } from "./src/core";
+import { importGraph, traceFlow } from "./src/core";
 
-const { doc, warnings } = parseSource("flowchart LR\nCheckout --> Orders --> Queue");
-const issues = validateGraph(doc);
-if (warnings.length || issues.length) console.warn(warnings, issues);
-else console.log(traceFlow(doc, "Checkout", "down")?.nodeIds);
+const result = importGraph("flowchart LR\nCheckout --> Orders --> Queue");
+if (result.ok) {
+  console.log(traceFlow(result.doc, "Checkout", "down")?.nodeIds, result.warnings);
+} else {
+  console.error(result.message);
+}
 ```
 
 Use `traceFlow` for all highlighted nodes and edges, or `traverse` and `witness` for a shortest path. The starting node appears in the highlight set and is excluded from the reachable destinations. `validateGraph` checks IDs, references and containment cycles in an already typed document. It does not validate arbitrary JSON.
+
+See the [importer contract](docs/importers.md) for format selection, source references and error handling. Mermaid is the only built-in importer today.
 
 ## Contribute
 

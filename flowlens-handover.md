@@ -38,7 +38,7 @@ Real Vite + TypeScript project now (the assembly-hack `flowlens.html` is gone, p
 | `src/corpus/` + `src/corpus.test.ts` | 111 self-authored diagrams (30 flow, 27 sequence, 24 state, 30 class), golden-JSON pinned. `npx tsx src/corpus.test.ts --update` regenerates after an intentional change. See `src/corpus/README.md` for provenance and documented gaps. 79 tests |
 | `src/url-hash.ts` | lz-string encode/decode for the shareable URL hash, 6 tests in `src/url-hash.test.ts` |
 | `src/cytoscape-setup.ts` | IGM -> Cytoscape elements, diagramKind-aware `layoutOptions()` (dagre for flow/state/class, fixed-row preset for sequence), the stylesheet (kind-driven visuals: class relationship arrowheads, state start/end pseudostate glyphs, sequence per-edge fan-out curves). 5 tests for the pure position/label/curve logic in `cytoscape-setup.test.ts` |
-| `src/main.ts` | DOM wiring: render/trace loop, event listeners and sharing initialization. `parseSource()` dispatches to the right parser by sniffing the header line (flowchart/sequenceDiagram/stateDiagram/classDiagram) |
+| `src/main.ts` | DOM wiring, render/trace loop, sharing and validated import through the core |
 | `src/export.ts` | PNG export: `timestampedFilename`, `downloadDataUrl`, `exportPng`. 3 passing tests in `src/export.test.ts` |
 | `src/style.css` | Blueprint theme, extracted from the old inline `<style>` block |
 | `index.html` | Vite entry point |
@@ -81,9 +81,9 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 4.1 is implemented. The browser imports the graph API from src/core.ts. The flowchart viewer and comparison use the same directional traversal. Sequence, state and class retain viewer-specific tracing. The Node suite exercises the entry point and structural validation, and tsconfig.core.json checks the dependency tree without DOM libraries.
 
-Next is 4.2, defining an importer contract and adapting Mermaid dispatch. Keep recognition and parsing outside the viewer. Outstanding user research and distribution checks remain in the roadmap.
+4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. Next is 4.3, the IGM JSON schema, runtime validation and migration fixtures. Outstanding user research and distribution checks remain in the roadmap.
 
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 3.2. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.1. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
 
 ## Verification commands
 

@@ -20,7 +20,7 @@ import { parseMermaid } from "./mermaid-parser";
 import { parseSequence } from "./sequence-parser";
 import { parseState } from "./state-parser";
 import { parseClass } from "./class-parser";
-import { validateGraph, type ParseResult } from "./core";
+import { importGraph, type ParseResult } from "./core";
 
 const UPDATE = process.argv.includes("--update");
 const CORPUS_ROOT = join(dirname(fileURLToPath(import.meta.url)), "corpus");
@@ -98,8 +98,10 @@ for (const [type, parser] of Object.entries(PARSERS)) {
       } catch (e) {
         throw new Error(`parser crashed on ${type}/${file}: ${(e as Error).message}`);
       }
-      assert.deepEqual(validateGraph(result.doc), [], file);
       const actual = normalize(result);
+      const imported = importGraph(source);
+      assert.ok(imported.ok, file);
+      assert.deepEqual(normalize({ doc: imported.doc, warnings: imported.warnings }), actual, file);
 
       if (UPDATE) {
         writeFileSync(goldenPath, JSON.stringify(actual, null, 2) + "\n");
