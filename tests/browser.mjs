@@ -37,10 +37,22 @@ try {
   assert.equal(graph.nodes.length, 5);
   assert.equal(graph.edges.length, 4);
   assert.equal(graph.meta.diagramKind, "flow");
-  const picker = page.locator("#json-file");
+  const picker = page.locator("#source-file");
   await picker.setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
   await page.locator("#file-error").waitFor();
   assert.equal(await input.inputValue(), demo.trimEnd());
+  await picker.setInputFiles(fileURLToPath(new URL("../examples/orders.dot", import.meta.url)));
+  await page.getByText("4 nodes / 3 edges", { exact: true }).waitFor();
+  const dotDownload = page.waitForEvent("download");
+  await page.click("#export-json");
+  const dotGraph = JSON.parse(await readFile(await (await dotDownload).path(), "utf8"));
+  assert.equal(dotGraph.meta.sourceFormat, "dot");
+  assert.equal(dotGraph.edges[0].sourceRef.file, "orders.dot");
+  assert.equal(dotGraph.edges[2].label, "notify");
+  await input.fill("digraph { A:p -> B; C -> D }");
+  await page.click("#warn-chip");
+  await page.locator("#warnings-panel").filter({ hasText: /port/ }).waitFor();
+  assert.ok(await page.isDisabled("#export-json"));
   await picker.setInputFiles({ name: "graph.json", mimeType: "application/json", buffer: Buffer.from(json) });
   await page.waitForFunction(() => document.querySelector("#src").value.startsWith("{"));
   await page.locator("#export-json:enabled").waitFor();
@@ -74,6 +86,8 @@ try {
   await after.fill(demo + "???");
   await page.locator("#issues button").first().click();
   assert.equal(await after.evaluate(el => el.value.substring(el.selectionStart, el.selectionEnd)), "???");
+  await after.fill("digraph { Checkout -> Orders -> Queue -> Billing }");
+  await paths.getByText(/Checkout → Orders → Queue → Billing/).waitFor();
   await after.fill("%% comment\nerDiagram");
   await page.getByText(/Comparison stopped/).waitFor();
   await page.locator("#issues button").getByText(/After · line 2/).click();
@@ -157,7 +171,7 @@ try {
   assert.equal(await input.inputValue(), source);
   assert.equal(page.url(), url);
   assert.deepEqual(errors, []);
-  console.log("Offline exploration, IGM JSON, mixed comparison, PNG and sharing passed");
+  console.log("Offline exploration, DOT, IGM JSON, mixed comparison, PNG and sharing passed");
 } finally {
   await browser.close();
 }

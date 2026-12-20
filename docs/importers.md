@@ -18,7 +18,17 @@ if (result.ok) {
 }
 ```
 
-The built-in formats are `mermaid` and [`igm-json`](igm-json.md). JSON detection precedes the headerless Mermaid fallback. A Mermaid document retains the more specific `meta.sourceFormat` of `mermaid-flowchart`, `mermaid-sequence`, `mermaid-state` or `mermaid-class`. File names are provenance only. No file is opened. The default is `inline`.
+The built-in formats are `mermaid`, `dot` and [`igm-json`](igm-json.md). Detection runs before the headerless Mermaid fallback. A Mermaid document retains the more specific `meta.sourceFormat` of `mermaid-flowchart`, `mermaid-sequence`, `mermaid-state` or `mermaid-class`. File names are provenance only. No file is opened. The default is `inline`.
+
+## Directed DOT
+
+Use `importGraph(text, { format: "dot", fileName: "services.dot" })` to select [the adapter](../src/dot.ts) explicitly. It reads a subset of the [Graphviz DOT language](https://graphviz.org/doc/info/lang.html) locally. The viewer computes its own layout.
+
+- A named or anonymous `digraph` produces a flow document. IDs are case-sensitive. Unquoted keywords are case-insensitive. Quoted IDs may include whitespace, punctuation and escaped quotes.
+- Standalone declarations create nodes. Arrow chains create any missing nodes and one directed edge per step. A later declaration can change a node label without changing its ID. Nodes retain their first source line.
+- A simple label on a chain applies to every edge. Parallel edges keep separate ordinals. In a `strict digraph`, repeated pairs update the same edge. Comments, optional semicolons and numeric IDs are supported.
+- Subgraphs, brace groups and ports cause the entire affected statement to be skipped with a line warning. Defaults, assignments and attributes other than label generate warnings. Check warnings before using a partial graph.
+- Undirected graphs, HTML labels, concatenated strings, node lists and multiple graphs per input are outside this subset. Convert these constructs before importing. An undirected DOT declaration receives an explicit error while Mermaid `graph LR` still uses its original parser.
 
 ## Register an adapter
 

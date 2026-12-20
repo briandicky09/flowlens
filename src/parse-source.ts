@@ -1,3 +1,4 @@
+import { dotImporter } from "./dot";
 import { igmJsonImporter } from "./igm-json";
 import { createImporter, type GraphImporter } from "./importer";
 import { parseFrontmatter } from "./frontmatter";
@@ -43,6 +44,9 @@ export const mermaidImporter: GraphImporter = {
   id: "mermaid",
   detect(text) {
     const { header } = firstStatement(text);
+    // Both languages use "graph". A braced DOT declaration must not
+    // be interpreted as a headerless or partially parsed Mermaid diagram.
+    if (/^graph\b/.test(header) && dotImporter.detect(text)) return false;
     return !!selectParser(header) || isUnsupported(header);
   },
   parse(text, fileName) {
@@ -57,7 +61,7 @@ export const mermaidImporter: GraphImporter = {
   },
 };
 
-export const importGraph = createImporter([mermaidImporter, igmJsonImporter], "mermaid");
+export const importGraph = createImporter([mermaidImporter, igmJsonImporter, dotImporter], "mermaid");
 
 /** Compatibility for Mermaid-only callers using the original warnings-only API. */
 export function parseSource(text: string): ParseResult {

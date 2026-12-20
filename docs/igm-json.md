@@ -6,7 +6,7 @@ An IGM file contains a single GraphDocument. It carries the graph, provenance an
 
 ## Try a round trip
 
-Open the Checkout demo and choose **Export JSON**. Use **Open JSON** to replace the editor with that file. An invalid file leaves the editor unchanged. For comparison, paste the JSON into Before and the original Mermaid into After. Both must be flowcharts with matching identity strategies. The report should show no structural changes.
+Open the Checkout demo and choose **Export JSON**. Use **Open file** to replace the editor with that file. An invalid file leaves the editor unchanged. For comparison, paste the JSON into Before and the original Mermaid into After. Both must be flowcharts with matching identity strategies. The report should show no structural changes.
 
 The browser disables JSON export while editing, on empty input or unresolved parser warnings, and hides it in comparison mode. This prevents accidentally saving partial input or a synthetic graph that merges two versions.
 

@@ -20,8 +20,8 @@
   </div>
   <button id="compare" aria-pressed="false">Compare</button>
   <button id="fit">fit</button>
-  <button id="open-json" title="Replace the current source with an IGM JSON file">Open JSON</button>
-  <input id="json-file" type="file" accept=".json,application/json" hidden>
+  <button id="open-file" title="Replace the current source with a DOT or IGM JSON file">Open file</button>
+  <input id="source-file" type="file" accept=".json,.dot,.gv,application/json,text/vnd.graphviz" hidden>
   <button id="export-json" disabled>Export JSON</button>
   <button id="export-png">Export PNG</button>
   <button id="share" aria-haspopup="dialog">Share</button>
@@ -41,19 +41,19 @@
 
 <main>
   <div class="editor-pane">
-    <label id="src-label" for="src">Mermaid or IGM JSON</label>
+    <label id="src-label" for="src">Mermaid, DOT or IGM JSON</label>
     <p id="local-note">Local edits are lost on reload. Save the source or use Share.</p>
     <p id="file-error" role="alert" hidden></p>
     <p id="link-error" role="alert" hidden>Invalid diagram link. Ask for a fresh link or paste the source.</p>
-    <textarea id="src" spellcheck="false" aria-label="Mermaid or IGM JSON"></textarea>
+    <textarea id="src" spellcheck="false" aria-label="Mermaid, DOT or IGM JSON"></textarea>
     <label for="after" class="compare-only">After</label>
-    <textarea id="after" class="compare-only" spellcheck="false" placeholder="Paste the revised flowchart or IGM JSON"></textarea>
+    <textarea id="after" class="compare-only" spellcheck="false" placeholder="Paste Mermaid, DOT or IGM JSON"></textarea>
     <div id="issues" class="compare-only" role="alert"></div>
     <div id="warnings-panel" role="log"></div>
   </div>
   <div class="canvas-pane">
     <div id="cy"></div>
-    <div id="empty-state">Paste Mermaid or IGM JSON to begin</div>
+    <div id="empty-state">Paste Mermaid, DOT or IGM JSON to begin</div>
   </div>
   <aside class="compare-only" aria-label="Comparison report">
     <h2>Path changes</h2>

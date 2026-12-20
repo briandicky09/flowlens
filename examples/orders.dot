@@ -1,0 +1,5 @@
+digraph "Order processing" {
+  Checkout -> Orders -> Queue;
+  Queue -> Notifications [label="notify"];
+  Notifications [label="Notification service"];
+}

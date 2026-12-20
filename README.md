@@ -1,6 +1,6 @@
 # FlowLens
 
-Explore Mermaid diagrams like code. Select a service to trace incoming and outgoing paths, search a large graph, or export the current view as a PNG.
+Explore Mermaid, directed DOT and IGM JSON graphs. Select a service to trace incoming and outgoing paths, search a large graph, or export the current view as a PNG.
 
 ## Try the Checkout example
 
@@ -38,9 +38,15 @@ npm run dev
 
 Open the local URL printed by Vite. To make a standalone copy, run `npm run build` and open `dist/index.html` directly in a browser. That single file contains the viewer and license notices and works offline. Installing dependencies requires network access or a populated npm cache.
 
+## Explore a Graphviz digraph
+
+Paste the [Orders example](examples/orders.dot) or select **Open file** and choose a .dot or .gv file. Select Checkout, then **downstream**. In **Compare**, add `Queue -> Billing;` before the closing brace in After to see a new route from Checkout.
+
+The [DOT importer](docs/importers.md#directed-dot) reads directed graphs, quoted IDs, edge chains and simple labels. It warns about unsupported constructs. Check the warning lines before drawing conclusions about reachability.
+
 ## Open and export IGM JSON
 
-Choose **Export JSON** to save the graph, or **Open JSON** to replace the editor with a saved graph. You can also paste JSON into either comparison pane. Try the [minimal example](examples/checkout.igm.json) and [round-trip guide](docs/igm-json.md). The [versioned schema](schemas/igm-1.1.schema.json) ships inside the offline viewer.
+Choose **Export JSON** to save the graph, or **Open file** to replace the editor with a saved graph. You can also paste JSON into either comparison pane. Try the [minimal example](examples/checkout.igm.json) and [round-trip guide](docs/igm-json.md). The [versioned schema](schemas/igm-1.1.schema.json) ships inside the offline viewer.
 
 ## Save and share
 
@@ -57,7 +63,7 @@ Edits live in memory. Save the source text before reloading. PNG export saves a 
 | stateDiagram / stateDiagram-v2 | States, transitions and composite states |
 | classDiagram / classDiagram-v2 | Classes, namespaces and relationships |
 
-The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md). DOT import is [planned](flowlens-roadmap.md).
+The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md).
 
 ## Use the graph core from TypeScript
 
@@ -76,7 +82,7 @@ if (result.ok) {
 
 Use `traceFlow` for all highlighted nodes and edges, or `traverse` and `witness` for a shortest path. The starting node appears in the highlight set and is excluded from the reachable destinations. `validateGraph` checks IDs, references and containment cycles in an already typed document. It does not validate arbitrary JSON.
 
-See the [importer contract](docs/importers.md) for format selection, source references and error handling. The built-in format IDs are `mermaid` and `igm-json`.
+See the [importer contract](docs/importers.md) for format selection, source references and error handling. The built-in format IDs are `mermaid`, `dot` and `igm-json`.
 
 ## Contribute
 

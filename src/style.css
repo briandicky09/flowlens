@@ -202,13 +202,13 @@ dialog::backdrop { background: rgb(0 0 0 / 55%); }
 dialog h2 { font-size: 18px; }
 dialog p { margin: 10px 0; }
 dialog form { display: flex; justify-content: flex-end; gap: 10px; }
-dialog button, #open-json, #export-json, #export-png { color: var(--paper); }
+dialog button, #open-file, #export-json, #export-png { color: var(--paper); }
 #share-link {
   width: 100%; padding: 8px; font: 12px var(--mono); color: var(--paper);
   background: var(--ink-deep); border: 1px solid var(--line-faint); border-radius: 4px;
 }
 
-body:not(.comparing) .compare-only, .comparing #share, .comparing #open-json, .comparing #export-json { display: none; }
+body:not(.comparing) .compare-only, .comparing #share, .comparing #open-file, .comparing #export-json { display: none; }
 #compare { color: var(--paper); }
 #compare[aria-pressed="true"] { color: var(--trace); border-color: currentColor; }
 .comparing .editor-pane { width: 28%; }

@@ -4,7 +4,7 @@ You are continuing work on FlowLens, an interactive architecture diagram explore
 
 ## What FlowLens is
 
-FlowLens is a Mermaid-first graph explorer preparing for an open-source release. Developers can search a diagram and trace incoming and outgoing paths locally. Explicit sharing and offline exploration are implemented for v0.2. Flowchart comparison follows in v0.3, then a public IGM JSON contract and directed DOT import in v0.4.
+FlowLens is a Mermaid-first graph explorer preparing for an open-source release. Developers can search a diagram and trace incoming and outgoing paths locally. Explicit sharing and offline exploration are implemented for v0.2. Flowchart comparison, IGM JSON and directed DOT import are available in the working tree.
 
 ## Architecture: the one rule that matters
 
@@ -12,7 +12,7 @@ FlowLens is a Mermaid-first graph explorer preparing for an open-source release.
 parser(s)  -->  Intermediate Graph Model (IGM)  -->  viewer / diff engine
 ```
 
-The IGM (graph-model.ts) is a versioned contract. Producers know nothing about rendering; consumers know nothing about source syntax. Every future feature (DOT import, Roslyn analyzer, diff) plugs into this boundary. Do not let rendering concerns leak into the parser or parsing concerns leak into the viewer.
+The IGM (graph-model.ts) is a versioned contract. Producers know nothing about rendering; consumers know nothing about source syntax. New producers such as a Roslyn analyzer plug into this boundary. Do not let rendering concerns leak into the parser or parsing concerns leak into the viewer.
 
 ### Settled design decisions (do not relitigate casually)
 
@@ -81,9 +81,9 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 4.1 is implemented. The browser imports the graph API from src/core.ts. The flowchart viewer and comparison use the same directional traversal. Sequence, state and class retain viewer-specific tracing. The Node suite exercises the entry point and structural validation, and tsconfig.core.json checks the dependency tree without DOM libraries.
 
-4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. Review schema 1.1 and the migration example before publication. Next is 4.4, directed DOT. Outstanding user research and distribution checks remain in the roadmap.
+4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. 4.4 adds [directed DOT](docs/importers.md#directed-dot) through the same registry. Next is 4.5, shared parity fixtures and the contributor starter issue. Outstanding user research and distribution checks remain in the roadmap.
 
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.2. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.3. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
 
 ## Verification commands
 

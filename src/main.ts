@@ -33,12 +33,13 @@ let lastDoc: GraphDocument | null = null;
 let searchMatches: GraphNode[] = [];
 let searchIndex = 0;
 
-const jsonFile = document.querySelector<HTMLInputElement>("#json-file")!;
+const sourceFile = document.querySelector<HTMLInputElement>("#source-file")!;
 const jsonExport = document.querySelector<HTMLButtonElement>("#export-json")!;
 const fileError = document.querySelector<HTMLElement>("#file-error")!;
 const compare = document.querySelector<HTMLButtonElement>("#compare")!;
 const after = document.querySelector<HTMLTextAreaElement>("#after")!;
 const selector = document.querySelector<HTMLSelectElement>("#path-node")!;
+let sourceName: string | undefined;
 let comparing = false;
 let initialized = false;
 let pair: ReturnType<typeof prepareComparison> = null;
@@ -56,7 +57,7 @@ function render() {
   const previous = pair;
   pair = comparing ? prepareComparison(els.src, after) : null;
   const text = els.src.value;
-  const imported = !comparing && text.trim() ? importGraph(text) : null;
+  const imported = !comparing && text.trim() ? importGraph(text, { fileName: sourceName }) : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
   jsonExport.disabled = !input || comparing || !input.doc.nodes.length || input.warnings.length > 0;
@@ -222,14 +223,15 @@ els.warnChip.addEventListener("click", () => {
 els.fit.addEventListener("click", () =>
   cy.fit((lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)
 );
-document.querySelector("#open-json")!.addEventListener("click", () => jsonFile.click());
-jsonFile.addEventListener("change", async () => {
-  const file = jsonFile.files?.[0];
-  jsonFile.value = "";
+document.querySelector("#open-file")!.addEventListener("click", () => sourceFile.click());
+sourceFile.addEventListener("change", async () => {
+  const file = sourceFile.files?.[0];
+  sourceFile.value = "";
   if (!file) return;
   try {
     const source = await file.text();
-    const result = importGraph(source, { format: "igm-json" });
+    const format = /\.(dot|gv)$/i.test(file.name) ? "dot" : "igm-json";
+    const result = importGraph(source, { format, fileName: file.name });
     if (!result.ok) {
       fileError.textContent = result.message;
       fileError.hidden = false;
@@ -237,6 +239,7 @@ jsonFile.addEventListener("change", async () => {
     }
     els.src.value = source;
     els.src.dispatchEvent(new Event("input"));
+    sourceName = file.name;
   } catch {
     fileError.textContent = "Could not read the selected file.";
     fileError.hidden = false;
@@ -278,7 +281,7 @@ compare.addEventListener("click", () => {
   document.body.classList.toggle("comparing", comparing);
   compare.setAttribute("aria-pressed", String(comparing));
   compare.textContent = comparing ? "Exit compare" : "Compare";
-  const label = comparing ? "Before" : "Mermaid or IGM JSON";
+  const label = comparing ? "Before" : "Mermaid, DOT or IGM JSON";
   document.getElementById("src-label")!.textContent = label;
   els.src.setAttribute("aria-label", label);
   document.getElementById("local-note")!.textContent = comparing
@@ -289,6 +292,7 @@ compare.addEventListener("click", () => {
 });
 selector.addEventListener("change", () => selector.value ? applyTrace(selector.value) : clearTrace());
 for (const editor of [els.src, after]) editor.addEventListener("input", () => {
+  if (editor === els.src) sourceName = undefined;
   fileError.hidden = true;
   jsonExport.disabled = true;
   clearTimeout(debounce);
