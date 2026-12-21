@@ -187,6 +187,13 @@ test("sourceRef line numbers survive", () => {
   assert.equal(doc.edges[0].sourceRef?.file, "demo.mmd");
 });
 
+test("skipped chains cannot change labels, add nodes or consume edge IDs", () => {
+  const { doc, warnings } = parseMermaid("flowchart LR\nA[Original]\nA[Changed] --> B --> C -->\nA --> B");
+  assert.equal(warnings.length, 1);
+  assert.deepEqual(doc.nodes.map(n => n.label), ["Original", "B"]);
+  assert.deepEqual(doc.edges.map(e => e.id), ["A->B#0"]);
+});
+
 test("garbage lines produce warnings, not crashes", () => {
   const { doc, warnings } = parseMermaid(`
 flowchart LR

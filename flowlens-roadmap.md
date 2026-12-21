@@ -251,9 +251,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.2 · Analyze CLI
 
-- [ ] Add a Node executable with help, version and `flowlens analyze <file|->`. Read UTF-8 files or stdin, allow explicit format selection, use analyzeSource and separate stdout from diagnostics.
+- [x] Add a Node executable with help, version and `flowlens analyze <file|->`. Read UTF-8 files or stdin, allow explicit format selection, use analyzeSource and separate stdout from diagnostics.
 
-**Exit** — Spawn the executable from a temporary directory. File and stdin produce equivalent metrics. Missing, malformed and empty inputs return actionable errors. Proposed exit codes are 0 for success, 1 for policy violations and 2 for invocation or input errors.
+**Exit** — Run `npm run test:cli` to [spawn the standalone executable](tests/cli.mjs) from a temporary directory. File and stdin produce equivalent metrics. Missing, malformed and empty inputs return actionable errors. Exit codes are 0 for success (including partial results with warnings) and 2 for invocation or input errors. Reserve 1 for policy violations in 7.5.
 
 ### 7.3 · Diff CLI
 

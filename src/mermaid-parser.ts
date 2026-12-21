@@ -215,8 +215,10 @@ export function parseMermaid(
 
   function parseStatement(stmt: string, lineNo: number): void {
     const s = new Scanner(stmt);
-    let left = parseNodeGroup(s, lineNo);
-    if (left.length === 0) throw new Error("expected node");
+    // Validate the entire statement before changing labels, nodes or edge ordinals.
+    const groups = [parseNodeGroup(s)];
+    const links: ScannedEdge[] = [];
+    if (groups[0].length === 0) throw new Error("expected node");
 
     while (!s.eof()) {
       const edge = s.matchEdge();
@@ -224,27 +226,34 @@ export function parseMermaid(
         if (s.rest().trim()) throw new Error(`unexpected input at "${s.rest()}"`);
         break;
       }
-      const right = parseNodeGroup(s, lineNo);
+      const right = parseNodeGroup(s);
       if (right.length === 0) throw new Error("edge without target node");
 
-      for (const src of left) {
-        for (const dst of right) {
-          addEdge(src, dst, edge, lineNo);
-        }
-      }
-      left = right; // chains: A --> B --> C
+      groups.push(right);
+      links.push(edge);
     }
+    for (const group of groups) {
+      for (const node of group) upsertNode(node, lineNo);
+    }
+    links.forEach((edge, i) => {
+      for (const src of groups[i]) {
+        for (const dst of groups[i + 1]) addEdge(src.id, dst.id, edge, lineNo);
+      }
+    });
   }
 
-  function parseNodeGroup(s: Scanner, lineNo: number): string[] {
-    const ids: string[] = [];
+  function parseNodeGroup(s: Scanner) {
+    const nodes = [];
     for (;;) {
       const node = s.matchNode();
-      if (!node) break;
-      ids.push(upsertNode(node, lineNo));
+      if (!node) {
+        if (nodes.length) throw new Error("expected node after &");
+        break;
+      }
+      nodes.push(node);
       if (!s.matchAmp()) break;
     }
-    return ids;
+    return nodes;
   }
 
   function upsertNode(

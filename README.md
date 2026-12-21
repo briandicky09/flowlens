@@ -193,6 +193,23 @@ Use workspace export for all source files. PNG export saves a picture only.
 
 The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md).
 
+## Analyze a diagram from the terminal
+
+The development branch includes a preview CLI. With Node.js 24 and dependencies installed, run the following commands.
+
+```sh
+npm run build:cli
+node dist/cli/flowlens.mjs --help
+node dist/cli/flowlens.mjs analyze examples/parity/orders.mmd
+node dist/cli/flowlens.mjs analyze --input-format dot - < examples/parity/orders.dot
+```
+
+The generated file runs on its own. On macOS or Linux you can copy it to a directory on your PATH as an executable named `flowlens`. Rebuild the CLI after `npm run build`, which replaces dist. The version flag reports the repository package version. The public v0.6.0 browser release does not include this CLI.
+
+`flowlens analyze <file|->` reads UTF-8 from a file or stdin. Detection uses the content. To override it, use `--input-format mermaid`, `dot` or `igm-json`. The orders example has six nodes, six edges, two weak components, one isolated node (Archive) and one cyclic group (Billing, Orders, Queue). The group lists member IDs in sorted order.
+
+Metrics go to stdout. Warnings go to stderr with the source and line number. A partial graph returns 0 with warnings, so check diagnostics before trusting the counts. Invalid arguments, unreadable files, failed imports and inputs without nodes return 2 and no report. Run `npm run test:cli` to verify the standalone executable.
+
 ## Run FlowLens Core in Node.js
 
 On the development branch, run `npm run test:core` after installing dependencies. This builds and tests a standalone ES module. Run `npm run build:core` to rebuild it after a viewer build, which replaces dist. From the repository root run `node --input-type=module` with the following input via stdin.
