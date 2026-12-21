@@ -2,7 +2,7 @@ import { prepareComparison, showPaths } from "./comparison";
 import sample from "../examples/checkout.mmd?raw";
 import cytoscape from "cytoscape";
 import "./style.css";
-import { importGraph, traceFlow, type GraphDocument, type GraphNode } from "./core";
+import { importGraph, indexGraph, traceFlow, type GraphIndex, type GraphDocument, type GraphNode } from "./core";
 import { igmToCy, layoutOptions, sequenceFitBounds, buildStyle } from "./cytoscape-setup";
 import { initSharing } from "./sharing";
 import { findMatches } from "./search";
@@ -29,6 +29,7 @@ type TraceMode = "up" | "both" | "down";
 let traceMode: TraceMode = "both";
 let tracedId: string | null = null;
 
+let traceIndex: GraphIndex | null = null;
 let lastDoc: GraphDocument | null = null;
 let searchMatches: GraphNode[] = [];
 let searchIndex = 0;
@@ -54,6 +55,7 @@ function layoutKey(doc: GraphDocument) {
 }
 
 function render() {
+  traceIndex = null;
   const previous = pair;
   pair = comparing ? prepareComparison(els.src, after) : null;
   const text = els.src.value;
@@ -132,7 +134,8 @@ function applyTrace(id: string) {
   }
   let flow = node;
   if (lastDoc?.meta.diagramKind === "flow") {
-    const trace = traceFlow(lastDoc, id, traceMode);
+    traceIndex ??= indexGraph(lastDoc);
+    const trace = traceFlow(traceIndex, id, traceMode);
     if (!trace) return clearTrace();
     flow = cy.elements().filter(el => el.isNode() ? trace.nodeIds.has(el.id()) : trace.edgeIds.has(el.id()));
   } else {

@@ -1,5 +1,5 @@
 import {
-  compareGraphs, importGraph, pathChanges, witness,
+  compareGraphs, importGraph, indexGraph, pathChanges, witness,
   type GraphDocument, type GraphNode, type GraphEdge, type DiffEntry, type Direction,
 } from "./core";
 
@@ -91,7 +91,7 @@ export function prepareComparison(before: HTMLTextAreaElement, after: HTMLTextAr
   for (const node of union.nodes) {
     if (node.kind !== "container") focus.add(new Option(node.label === node.id ? node.id : node.label + " (" + node.id + ")", node.id));
   }
-  return { union, statuses, left: left.doc, right: right.doc };
+  return { union, statuses, left: indexGraph(left.doc), right: indexGraph(right.doc) };
 }
 
 export function showPaths(pair: NonNullable<ReturnType<typeof prepareComparison>>, id: string, mode: Direction | "both") {

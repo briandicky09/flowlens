@@ -1,6 +1,6 @@
 # FlowLens technical roadmap
 
-FlowLens is a Mermaid-first, open-source graph explorer. A developer should be able to paste a diagram, select a node and explain a path. The next question is which paths changed between two versions.
+FlowLens is a Mermaid-first, open-source graph explorer. The [v0.4.0 release](https://github.com/izavdev/flowlens/releases/tag/v0.4.0) supports exploration and comparison. Active work targets [v0.5](#v05--graph-analysis--navigation).
 
 This file defines implementation order and release criteria. See [handover](flowlens-handover.md) for implementation notes. Release numbers describe the application. The [Intermediate Graph Model (IGM)](src/graph-model.ts) has its own version.
 
@@ -9,15 +9,16 @@ This file defines implementation order and release criteria. See [handover](flow
 | v0.1 | Existing baseline | Explore a single Mermaid diagram |
 | v0.2 | Weeks 1–3 | Run the open-source explorer locally and share a diagram intentionally |
 | v0.3 | Weeks 4–7 | Compare two Mermaid flowcharts and explain changes in reachability |
-| v0.4 | Weeks 8–12 | Explore equivalent graphs from Mermaid, IGM JSON and directed DOT |
+| v0.4 | Released | Explore equivalent graphs from Mermaid, IGM JSON and directed DOT |
+| v0.5 | In development | Find paths, focus a neighborhood, inspect cycles and explain reachability |
 
-Weeks start when implementation begins. If capacity is tight, defer DOT first. Keep the importer contract and JSON examples usable independently. A **GATE** records a decision for the maintainer. Unchecked items are planned work.
+Earlier windows are historical planning estimates. The active milestone uses numbered tasks and acceptance checks. A **GATE** records a decision for the maintainer. Unchecked items are planned work.
 
 ## v0.1 · Existing baseline
 
 The previous parser phase is complete. Four Mermaid parsers emit IGM 1.1 through [ParseResult](src/parser-types.ts). The [corpus](src/corpus/README.md) documents 111 self-authored examples. The browser supports search, directional tracing, PNG export, parse warnings and compressed URL fragments.
 
-Flowchart tracing now uses the headless core. Other diagram types retain Cytoscape traversal. Task 3.1 added a structural comparison engine. Task 3.2 added two-source comparison and independent path analysis. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. Public distribution is pending.
+Flowchart tracing now uses the headless core. Other diagram types retain Cytoscape traversal. Task 3.1 added a structural comparison engine. Task 3.2 added two-source comparison and independent path analysis. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. The [demo](https://izavdev.github.io/flowlens/) and standalone v0.4.0 are public.
 
 ## v0.2 · Public release
 
@@ -52,7 +53,7 @@ sequenceDiagram
 - [ ] Connect azure-pipelines.yml in Azure DevOps and verify the first hosted run. Ask an outside developer to trace their own diagram from the README alone.
 - [x] Publish the repository through 3.1 after a Gitleaks scan of both public commits.
 - [x] Prepare v0.4.0 [notes](docs/releases/v0.4.0.md) and a [verified standalone build](docs/release.md) with a SHA-256 checksum.
-- [ ] Publish a static demo, tagged release and downloadable standalone HTML from the verified build.
+- [x] Publish a static demo, tagged release and downloadable standalone HTML from the verified build.
 
 **Exit** — An outside developer can start from README and trace their own diagram without help. The dispatch regression and sharing tests pass. The downloaded viewer works offline. No account or license key is part of the local workflow.
 
@@ -99,9 +100,70 @@ Build on the tested algorithms from 3.1–3.2. Deliver a working JSON example be
 
 **Exit** — Equivalent fixtures yield the same normalized node IDs, directed connections and reachable sets in both directions. A contributor can register an importer without editing traversal, comparison or the viewer. Run `npm run test:parity` to verify all three built-in formats and the isolated [example importer](examples/links-importer.ts). See the [starter issue](docs/first-issue.md).
 
-## After v0.4 · Choose by observed use
+## v0.5 · Graph Analysis & Navigation
 
-These tracks preserve the useful parts of the former workspace, team and analyzer phases. No fixed release order or paid tier is assumed.
+The main task is to follow a path, narrow a large graph to the relevant neighborhood and inspect cycles and reachability. Analyze validated flow documents from Mermaid, directed DOT and IGM JSON. Keep the existing sequence, state and class viewers intact. Research runs alongside implementation. No release date is set.
+
+### 5.1 · Graph Analysis Core
+
+- [x] Expose a DOM-free [index](src/graph-index.ts) and [analysis functions](src/graph-analysis.ts) through src/core.ts. Build from semantic nodes and edges. Exclude containers and their incident edges. Preserve parallel edge IDs. Reuse a snapshot for selection changes and replace it after edits.
+- [x] Share deterministic BFS between trace, comparison and point-to-point queries. Support direction, an inclusive hop limit and allowed edge kinds. Sort outgoing choices by destination ID then edge ID. A route to self has zero hops. Distinguish unknown endpoints from unreachable targets.
+- [x] Compute weak components, isolates and directed cyclic groups with iterative traversal. Undirected links work both ways for navigation and weak connectivity. Only directed arcs count for cycle detection. Count a directed self-loop as one cyclic group.
+- [x] Split direct and indirect reachability by shortest distance. Deduplicate parallel neighbors, exclude the selected node and divide by the number of other semantic nodes. Return zero for a singleton.
+- [x] Keep original document-based APIs working. The viewer indexes the active flow graph lazily. Comparison indexes each revision separately and never traverses its display union.
+
+**Checks** — Run `npm run test:analysis`, `npm test`, `npm run typecheck`, `npm run build` and `npm run test:browser`. Cover all three built-in formats, input immutability, depth zero, filters, cycles, self-loops, disconnected components, parallel edges, all 512 three-node directed graphs and a 12,000-node chain. The chain verifies stack safety only.
+
+### 5.2 · Path Finder
+
+- [ ] Add searchable From and To controls with stable IDs, swap and reset. Use `shortestPath(index, from, to)`. Highlight the exact returned edge IDs, display hops and copy the labeled path with a manual fallback.
+- [ ] Distinguish missing endpoints, unreachable destinations and a zero-hop route. Clear stale paths after an edit and explain active filters. Keep selection keyboard-accessible.
+- [ ] After the shortest-path workflow works, offer up to three additional loopless routes with a search budget and explicit truncation. Avoid exhaustive enumeration.
+
+**Exit** — Checkout → Audit highlights two hops on the parity graph. Checkout → Archive reports no route. The user can recover by changing endpoints.
+
+### 5.3 · Focus Mode
+
+- [ ] Bind direction, edge-kind allowlist and depth to `traceFlow`. Depth 0 selects the root. Empty kind selection includes no edges. Retain parallel and back edges inside each selected neighborhood.
+- [ ] Hide unrelated elements while retaining needed ancestors. Reset restores the complete drawing, positions and viewport. Preserve the source. Keep an incomplete-input indication visible.
+
+**Exit** — From Checkout, one downstream hop reaches Orders. A second adds Queue and Audit. A reset restores Archive.
+
+### 5.4 · Collapse and expand
+
+- [ ] Store collapsed container IDs in view state. Project edges onto visible ancestors and retain a mapping to member IDs, direction and counts. Keep synthetic elements out of IGM, comparison, JSON and analysis.
+- [ ] Test nested groups, boundary edges in both directions and path highlighting through a collapsed group. Expand restores selection and positions.
+
+### 5.5 · Cycle Detection
+
+- [ ] List directed strongly connected components containing a cycle. Show member IDs and reconstruct one real closed route per group using original edge IDs. Highlight that route on selection. Label groups separately from cycle counts.
+- [ ] Test overlapping cycles, self-loops, acyclic graphs and an undirected-only pair. The parity graph has one cyclic group containing Billing, Orders and Queue.
+
+### 5.6 · Graph Insights
+
+- [ ] Use `graphInsights` for counts, weak components, isolates and cyclic groups. Add degree rankings with deterministic ties and explicit parallel-edge counting. Use topological dynamic programming for longest path only on directed acyclic graphs.
+- [ ] Provide links from the panel to affected nodes. Identify whether metrics refer to the full document or a filtered view. The parity fixture has six nodes, six edges, two weak components and one isolate.
+
+### 5.7 · Impact Analysis
+
+- [ ] Show upstream and downstream summaries separately with direct and indirect lists, a fraction and a shortest witness for each destination. State the denominator and avoid inferring runtime failures. Defer removal simulation.
+- [ ] Check Queue downstream on the parity graph. Audit and Billing are direct, Orders is indirect and the total is 3 of 5 (60%). Never count the starting node via a cycle.
+
+### 5.8 · Interaction and performance
+
+- [ ] Check keyboard navigation, focus order, reduced motion, contrast, small screens and warning recovery. Exercise mode changes and edits while filters are active.
+- [ ] Measure import, indexing, repeated queries, layout and paint separately on documented sparse, dense and cyclic samples. Record device, graph sizes and baseline before setting budgets. Verify that switching selection does not rebuild the index.
+
+### 5.9 · Release v0.5.0
+
+- [ ] Update the built-in example, README, screenshots and release notes. Run the [release checklist](docs/release.md) and verify the downloaded file and hosted demo against the tested HTML. Preserve IGM 1.1 compatibility and local-only editing.
+- [ ] Record how often a newcomer found a route and explained a cycle without help. Track repeat use separately from downloads. Publish the tag, assets and demo only after release approval.
+
+**Order** — Start 5.2 after 5.1. Cycle inspection can proceed independently of group projection. If necessary, defer additional routes and advanced statistics. Keep the core path, focus and cycle workflows in the release.
+
+## After v0.5 · Candidate directions
+
+Provisional sequence: v0.6 Workspace and Entity Lens, v0.7 CLI and GitHub integration, v0.8 MCP, v0.9 source analysis, v1.0 stable API and migration policy. Validate each against real usage before committing to it.
 
 | Signal | First implementation | Acceptance check |
 | --- | --- | --- |
@@ -114,7 +176,7 @@ These tracks preserve the useful parts of the former workspace, team and analyze
 
 **GATE** Review candidate matching, confirmation and rejection UX before persisting entity links. Test Entity Lens navigation on real diagrams. Review one cross-document path manually and tune rule defaults against false positives before enabling findings. Validate analyzer depth on a representative solution before choosing defaults.
 
-Keep PlantUML, Structurizr DSL, MCP and a desktop shell in reserve until each has a concrete use case and fixtures. Client-side license activation and premium-only analyzer work are retired from the previous plan.
+Keep PlantUML, Structurizr DSL and a desktop shell in reserve until each has a concrete use case and fixtures. Client-side license activation and premium-only analyzer work are retired from the previous plan.
 
 ## Release review
 

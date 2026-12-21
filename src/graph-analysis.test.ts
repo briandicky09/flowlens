@@ -1,0 +1,90 @@
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import {
+  cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
+  shortestPath, traceFlow, walk, type GraphDocument,
+} from "./core";
+
+for (const ext of ["mmd", "dot", "igm.json"]) {
+  const result = importGraph(readFileSync(new URL("../examples/parity/orders." + ext, import.meta.url), "utf8"));
+  assert.ok(result.ok);
+  const snapshot = structuredClone(result.doc);
+  const index = indexGraph(result.doc);
+  assert.equal(indexGraph(index), index);
+  assert.deepEqual(graphInsights(index), {
+    nodeCount: 6, edgeCount: 6, isolated: ["Archive"],
+    components: [["Archive"], ["Audit", "Billing", "Checkout", "Orders", "Queue"]],
+    cyclicGroups: [["Billing", "Orders", "Queue"]],
+  });
+  assert.deepEqual(shortestPath(index, "Checkout", "Audit"), {
+    status: "found", nodeIds: ["Checkout", "Orders", "Audit"],
+    edgeIds: ["Checkout->Orders#0", "Orders->Audit#0"], hops: 2,
+  });
+  assert.deepEqual(impact(index, "Queue", "down"), {
+    direct: ["Audit", "Billing"], indirect: ["Orders"], reachable: 3, possible: 5, fraction: 0.6,
+  });
+  assert.deepEqual(impact(index, "Queue", "up")?.direct, ["Orders"]);
+  assert.deepEqual(traceFlow(index, "Checkout", "down", { maxDepth: 1 })?.nodeIds, new Set(["Checkout", "Orders"]));
+  assert.deepEqual(traceFlow(index, "Checkout", "down", { maxDepth: 2 })?.nodeIds,
+    new Set(["Checkout", "Orders", "Queue", "Audit"]));
+  assert.equal(shortestPath(index, "Checkout", "Audit", { maxDepth: 1 }).status, "unreachable");
+  assert.equal(shortestPath(index, "Checkout", "Archive").status, "unreachable");
+  assert.equal(shortestPath(index, "missing", "Archive").status, "unknown-node");
+  assert.deepEqual(shortestPath(index, "Archive", "Archive"),
+    { status: "found", nodeIds: ["Archive"], edgeIds: [], hops: 0 });
+  assert.deepEqual(result.doc, snapshot);
+}
+
+const flow = (text: string) => parseSource("flowchart LR\n" + text).doc;
+const mixed = flow("subgraph Group\nA --- B\nB --> C\nC --> C\nend\nD --> E --> D");
+assert.deepEqual(graphInsights(mixed), {
+  nodeCount: 5, edgeCount: 5, isolated: [],
+  components: [["A", "B", "C"], ["D", "E"]], cyclicGroups: [["C"], ["D", "E"]],
+});
+assert.equal(shortestPath(mixed, "B", "A").status, "found");
+assert.equal(impact(mixed, "Group", "down"), null);
+assert.equal(impact(flow("A"), "A", "up")?.fraction, 0);
+assert.deepEqual(graphInsights(flow("")), { nodeCount: 0, edgeCount: 0, isolated: [], components: [], cyclicGroups: [] });
+for (const maxDepth of [-1, NaN, 1.5, Infinity]) {
+  assert.throws(() => walk(mixed, "A", "down", { maxDepth }), RangeError);
+}
+const parallel = flow("A --> B\nA -.-> B\nB --> C");
+const cached = indexGraph(parallel);
+assert.deepEqual(traceFlow(cached, "A", "both", { maxDepth: 0 })?.nodeIds, new Set(["A"]));
+assert.deepEqual(traceFlow(cached, "A", "down", { kinds: new Set(["async"]) })?.edgeIds, new Set(["A->B#1"]));
+assert.equal(shortestPath(cached, "A", "B", { kinds: new Set() }).status, "unreachable");
+assert.equal(impact(cached, "A", "down")?.direct.length, 1);
+const path = shortestPath(cached, "A", "C");
+parallel.edges.reverse();
+assert.deepEqual(shortestPath(parallel, "A", "C"), path);
+parallel.edges.length = 0;
+assert.equal(shortestPath(parallel, "A", "C").status, "unreachable");
+assert.equal(shortestPath(cached, "A", "C").status, "found");
+
+// Exhaust all directed graphs on three vertices. Independent transitive closure
+// checks SCC membership, including self-loops and one-way links between groups.
+const ids = ["A", "B", "C"];
+for (let mask = 0; mask < 512; mask++) {
+  const doc = flow("A\nB\nC");
+  const reach = ids.map((source, i) => ids.map((target, j) => {
+    if (!(mask & (1 << (3 * i + j)))) return false;
+    doc.edges.push({ id: source + target, source, target, directed: true, kind: "flow" });
+    return true;
+  }));
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    reach[i][j] ||= reach[i][k] && reach[k][j];
+  }
+  const groups = ids.map((_, i) => ids.filter((_, j) => reach[i][j] && reach[j][i]));
+  assert.deepEqual(cyclicGroups(doc), groups.filter((group, i) => group[0] === ids[i]), String(mask));
+}
+const size = 12000;
+const long: GraphDocument = {
+  ...flow("A"),
+  nodes: Array.from({ length: size }, (_, i) => ({ id: String(i), label: String(i), kind: "node" })),
+  edges: Array.from({ length: size - 1 }, (_, i) => ({
+    id: "e" + i, source: String(i), target: String(i + 1), directed: true, kind: "flow",
+  })),
+};
+assert.deepEqual(cyclicGroups(long), []);
+assert.equal(walk(long, "0", "down")?.distances.get(String(size - 1)), size - 1);
+console.log("  ok - graph analysis, 512 tiny graphs, 12k chain and three input formats");

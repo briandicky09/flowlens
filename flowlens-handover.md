@@ -4,7 +4,7 @@ You are continuing work on FlowLens, an interactive architecture diagram explore
 
 ## What FlowLens is
 
-FlowLens is a Mermaid-first graph explorer preparing for an open-source release. Developers can search a diagram and trace incoming and outgoing paths locally. Explicit sharing and offline exploration are implemented for v0.2. Flowchart comparison, IGM JSON and directed DOT import are available in the working tree.
+FlowLens is an open-source, Mermaid-first graph explorer. Developers can search a diagram and trace incoming and outgoing paths locally. Explicit sharing and offline exploration are implemented for v0.2. Flowchart comparison, IGM JSON and directed DOT import are available in the working tree.
 
 ## Architecture: the one rule that matters
 
@@ -79,17 +79,14 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 ## Suggested next session
 
-4.1 is implemented. The browser imports the graph API from src/core.ts. The flowchart viewer and comparison use the same directional traversal. Sequence, state and class retain viewer-specific tracing. The Node suite exercises the entry point and structural validation, and tsconfig.core.json checks the dependency tree without DOM libraries.
+Start **5.2 Path Finder** in the [technical roadmap](flowlens-roadmap.md). Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
 
-4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. 4.4 adds [directed DOT](docs/importers.md#directed-dot) through the same registry. 4.5 adds [shared parity fixtures](docs/importers.md#check-equivalent-inputs), a test-only LINKS importer and a [starter issue](docs/first-issue.md). The v0.4 technical checks are complete. Outstanding user research and distribution checks remain in the roadmap.
-
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.5. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
-
-The v0.4.0 candidate uses the [release checklist](docs/release.md) and [release notes](docs/releases/v0.4.0.md). Package versions feed the UI and first-party generators. The graph schema stays at 1.1. The release command never tags or publishes.
+[v0.4.0](https://github.com/izavdev/flowlens/releases/tag/v0.4.0) and the [demo](https://izavdev.github.io/flowlens/) are public. Keep IGM at 1.1. The public Git repository uses SHA-256, the original Azure checkout SHA-1. Transfer reviewed changes without private history.
 
 ## Verification commands
 
 ```bash
+npm run test:analysis # focused headless analysis checks
 npm test              # parser, corpus and viewer helper suites
 
 npm run typecheck     # tsc --strict --noEmit across src/
