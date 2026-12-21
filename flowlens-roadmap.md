@@ -177,10 +177,10 @@ A developer can find one service in several diagrams, decide which occurrences r
 
 ### 6.2 · Multi-document UI
 
-- [ ] Connect Workspace to a file list, tabs, multi-file drop and create, rename, close and delete actions. Closing a tab keeps the document. Make deletion recoverable or confirm it.
-- [ ] Key selection, drafts, positions and camera by document ID. Cancel stale debounces on tab changes. Keep Compare inputs explicit and Share scoped to one source.
+- [x] Connect Workspace to a file list, tabs, multi-file drop and create, rename, close and delete actions. Closing a tab keeps the document. Make deletion recoverable or confirm it.
+- [x] Key selection, drafts, positions and camera by document ID. Cancel stale debounces on tab changes. Keep Compare inputs explicit and Share scoped to one source.
 
-**Exit** — Switch rapidly between two same-named files and an invalid draft. Verify edits, errors and camera state stay in the correct tab.
+**Exit** — Switch rapidly between two same-named files and an invalid draft. Verify edits, errors and camera state stay in the correct tab. Run the [offline workspace tests](tests/workspace.mjs) via `npm run test:browser` after building.
 
 ### 6.3 · Workspace Persistence
 

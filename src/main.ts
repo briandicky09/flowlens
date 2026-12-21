@@ -1,3 +1,4 @@
+import { initWorkspace } from "./workspace-ui";
 import { initImpact } from "./impact-panel";
 import { initInsights } from "./insights";
 import { initCycles } from "./cycles";
@@ -8,7 +9,7 @@ import { prepareComparison, showPaths } from "./comparison";
 import sample from "../examples/checkout.mmd?raw";
 import cytoscape from "cytoscape";
 import "./style.css";
-import { importGraph, indexGraph, traceFlow, type GraphIndex, type GraphDocument, type GraphNode } from "./core";
+import { indexGraph, traceFlow, type GraphIndex, type GraphDocument, type GraphNode } from "./core";
 import { igmToCy, layoutOptions, sequenceFitBounds, buildStyle } from "./cytoscape-setup";
 import { initSharing } from "./sharing";
 import { findMatches } from "./search";
@@ -40,13 +41,13 @@ let lastDoc: GraphDocument | null = null;
 let searchMatches: GraphNode[] = [];
 let searchIndex = 0;
 
-const sourceFile = document.querySelector<HTMLInputElement>("#source-file")!;
+
 const jsonExport = document.querySelector<HTMLButtonElement>("#export-json")!;
 const fileError = document.querySelector<HTMLElement>("#file-error")!;
 const compare = document.querySelector<HTMLButtonElement>("#compare")!;
 const after = document.querySelector<HTMLTextAreaElement>("#after")!;
 const selector = document.querySelector<HTMLSelectElement>("#path-node")!;
-let sourceName: string | undefined;
+
 let comparing = false;
 let initialized = false;
 let pair: ReturnType<typeof prepareComparison> = null;
@@ -134,7 +135,8 @@ function render() {
   const previous = pair;
   pair = comparing ? prepareComparison(els.src, after) : null;
   const text = els.src.value;
-  const imported = !comparing && text.trim() ? importGraph(text, { fileName: sourceName }) : null;
+  const entry = workspace.save();
+  const imported = !comparing && text.trim() ? entry?.result : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
   const singleFlow = !comparing && input?.doc.meta.diagramKind === "flow";
@@ -147,10 +149,11 @@ function render() {
   jsonExport.disabled = !input || comparing || !input.doc.nodes.length || input.warnings.length > 0;
   jsonExport.title = input?.warnings.length ? "Resolve import warnings before exporting JSON" : "";
   if (!input) {
+    els.dirChip.textContent = "—";
     clearTrace();
     els.empty.textContent = failure
       ? (failure.line ? `Line ${failure.line} · ` : "") + failure.message
-      : comparing ? "Paste two flowcharts to compare" : "Paste a diagram to begin";
+      : comparing ? "Paste two flowcharts to compare" : workspace.active ? "Paste a diagram to begin" : "Open a workspace file or create a document";
     cy.elements().remove();
     els.empty.classList.remove("hidden");
     els.counts.textContent = "";
@@ -353,28 +356,6 @@ els.warnChip.addEventListener("click", () => {
 els.fit.addEventListener("click", () =>
   cy.fit(focus.panel.open || groups.active ? cy.elements(":visible") : (lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)
 );
-document.querySelector("#open-file")!.addEventListener("click", () => sourceFile.click());
-sourceFile.addEventListener("change", async () => {
-  const file = sourceFile.files?.[0];
-  sourceFile.value = "";
-  if (!file) return;
-  try {
-    const source = await file.text();
-    const format = /\.(dot|gv)$/i.test(file.name) ? "dot" : "igm-json";
-    const result = importGraph(source, { format, fileName: file.name });
-    if (!result.ok) {
-      fileError.textContent = result.message;
-      fileError.hidden = false;
-      return;
-    }
-    els.src.value = source;
-    els.src.dispatchEvent(new Event("input"));
-    sourceName = file.name;
-  } catch {
-    fileError.textContent = "Could not read the selected file.";
-    fileError.hidden = false;
-  }
-});
 jsonExport.addEventListener("click", () => {
   if (lastDoc && !comparing) exportJson(lastDoc);
 });
@@ -399,16 +380,83 @@ els.search.addEventListener("keydown", (ev) => {
   }
 });
 
+const shared = !!location.hash;
 initSharing(els.src, sample.trimEnd());
 let debounce: ReturnType<typeof setTimeout>;
-compare.addEventListener("click", () => {
+
+interface View {
+  key: string;
+  positions: Map<string, cytoscape.Position>;
+  zoom: number;
+  pan: cytoscape.Position;
+  selected: string[];
+  trace: string | null;
+  mode: TraceMode;
+  search: string;
+  cursor: [number, number];
+  scroll: number;
+}
+const views = new Map<string, View>();
+const drafts = new Map<string, string>();
+
+function saveView(id: string) {
   focus.reset();
-  comparing = !comparing;
-  if (comparing && !initialized) {
-    after.value = els.src.value;
-    initialized = true;
-  }
+  groups.reset();
+  cy.stop(true);
+  const positions = new Map<string, cytoscape.Position>();
+  cy.nodes().not(":parent").forEach(n => { positions.set(n.id(), { ...n.position() }); });
+  views.set(id, {
+    key: lastDoc ? layoutKey(lastDoc) : "", positions, zoom: cy.zoom(), pan: { ...cy.pan() },
+    selected: cy.elements(":selected").map(el => el.id()), trace: tracedId, mode: traceMode,
+    search: els.search.value, cursor: [els.src.selectionStart, els.src.selectionEnd], scroll: els.src.scrollTop,
+  });
+}
+
+function restoreView(id: string | null) {
+  const view = id ? views.get(id) : undefined;
+  tracedId = view?.trace ?? null;
+  traceMode = view?.mode ?? "both";
+  document.querySelectorAll<HTMLButtonElement>(".trace-modes button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === traceMode);
+    btn.setAttribute("aria-pressed", String(btn.dataset.mode === traceMode));
+  });
+  els.search.value = view?.search ?? "";
+  clearSearch();
+  render();
+  if (!view) { els.src.scrollTop = 0; return; }
+  els.src.setSelectionRange(...view.cursor);
+  els.src.scrollTop = view.scroll;
+  if (!lastDoc || layoutKey(lastDoc) !== view.key) return;
+  cy.stop(true);
+  cy.nodes().not(":parent").positions(n => view.positions.get(n.id()) ?? n.position());
+  for (const selected of view.selected) cy.getElementById(selected).select();
+  cy.viewport({ zoom: view.zoom, pan: view.pan });
+}
+
+function leave(id: string) {
+  clearTimeout(debounce);
+  clearTimeout(searchDebounce);
+  if (initialized) drafts.set(id, after.value);
+  if (!comparing) saveView(id);
+  if (comparing) setComparison(false);
+  pair = null;
   clearTrace();
+  els.warnPanel.classList.remove("open");
+  els.warnChip.setAttribute("aria-expanded", "false");
+  finderPanel.open = false;
+}
+
+const workspace = initWorkspace(els.src.value, shared, els.src, leave, id => {
+  initialized = !!id && drafts.has(id);
+  after.value = id ? drafts.get(id) ?? "" : "";
+  restoreView(id);
+}, id => {
+  views.delete(id);
+  drafts.delete(id);
+});
+
+function setComparison(enabled: boolean) {
+  comparing = enabled;
   document.body.classList.toggle("comparing", comparing);
   compare.setAttribute("aria-pressed", String(comparing));
   compare.textContent = comparing ? "Exit compare" : "Compare";
@@ -419,11 +467,28 @@ compare.addEventListener("click", () => {
     ? "Edit After to compare. Both drafts are lost on reload."
     : "Local edits are lost on reload. Save the source or use Share.";
   cy.resize();
-  render();
+}
+
+compare.addEventListener("click", () => {
+  const id = workspace.active;
+  if (!id) return;
+  clearTimeout(debounce);
+  clearTimeout(searchDebounce);
+  workspace.save();
+  if (!comparing) {
+    saveView(id);
+    if (!initialized) {
+      after.value = els.src.value;
+      initialized = true;
+    }
+  }
+  clearTrace();
+  setComparison(!comparing);
+  if (comparing) render();
+  else restoreView(id);
 });
 selector.addEventListener("change", () => selector.value ? applyTrace(selector.value) : clearTrace());
 for (const editor of [els.src, after]) editor.addEventListener("input", () => {
-  if (editor === els.src) sourceName = undefined;
   fileError.hidden = true;
   jsonExport.disabled = true;
   impactPanel.load(false);

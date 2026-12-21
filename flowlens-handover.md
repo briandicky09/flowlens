@@ -79,7 +79,7 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 ## Suggested next session
 
-Start **6.2 Multi-document UI** in the [technical roadmap](flowlens-roadmap.md). Workspace Core (6.1) is available via src/core.ts. Use Workspace.add, update, get and remove. Keep view state keyed by document.id. snapshot() contains inputs only. Restore and storage belong to 6.3. The current viewer still edits one source. Newcomer feedback on v0.5 remains open.
+Start **6.3 Workspace Persistence** in the [technical roadmap](flowlens-roadmap.md). The in-memory [file list and tabs](src/workspace-ui.ts) use Workspace via src/core.ts. main.ts keeps per-document view state and comparison drafts. snapshot() contains only project metadata, source documents and the allocation counter. Define a validated restore boundary before adding IndexedDB, session recovery and file export. Keep incoming share links isolated from saved projects. Newcomer feedback on v0.5 remains open.
 
 See the [performance baseline](docs/performance.md) for benchmark conditions. Path Finder uses the full graph. Focus Mode restores the original positions and viewport on exit. Cycle Detection highlights one directed route per group via cycleExamples. Graph Insights uses graphInsights, degreeRanking and longestDagPath on the full active index. Its subset selector only filters the table. Impact Analysis keeps one BFS tree per direction and reconstructs individual routes on demand. Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
 

@@ -325,3 +325,29 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   #insights :is(th, td) { padding: 2px; }
   #insights td:first-child { max-width: 26vw; }
 }
+
+#workspace, #tabs, #tabs span, #documents > div { display: flex; align-items: center; }
+#workspace { flex: none; background: var(--ink-panel); border-bottom: 1px solid var(--line-faint); }
+#workspace button { background: transparent; color: var(--paper); border: 0; font: 12px var(--mono); padding: 10px; cursor: pointer; white-space: nowrap; }
+#workspace button:hover, #documents button:hover { color: var(--trace); }
+#file-count { color: var(--data); }
+#tabs { flex: 1; overflow-x: auto; }
+#tabs span { border-left: 1px solid var(--line-faint); }
+#tabs span:has([aria-current=true]) { background: var(--ink-raise); box-shadow: inset 0 -2px var(--trace); }
+#tabs button:first-child { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+#tabs button:last-child { color: var(--muted); }
+#files { width: min(480px, 95vw); margin: 0; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+#files form { float: right; }
+#files p { margin: 16px 0; }
+#documents { margin-top: 16px; }
+#documents > div { gap: 5px; padding: 6px 0; border-top: 1px solid var(--line-faint); }
+#documents button:first-child { text-align: left; flex: 1; overflow-wrap: anywhere; border: 0; color: var(--paper); }
+#documents button[aria-current=true] { color: var(--trace); }
+#copy-from { max-width: 60%; background: var(--ink-raise); color: var(--paper); border: 1px solid var(--line-faint); padding: 4px; }
+.dropping main, .dropping #files { outline: 2px dashed var(--data); outline-offset: -4px; }
+
+@media (max-width: 720px) {
+  header > button:not(.chip) { padding-inline: 7px; }
+  #tabs button:first-child { max-width: 16ch; }
+  #files { padding: 14px; }
+}

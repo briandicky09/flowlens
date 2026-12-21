@@ -174,7 +174,10 @@ try {
   assert.equal(graph.meta.diagramKind, "flow");
   const picker = page.locator("#source-file");
   await picker.setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
-  await page.locator("#file-error").waitFor();
+  await page.locator("#tabs [aria-current=true]").filter({ hasText: "bad.json" }).waitFor();
+  assert.equal(await input.inputValue(), "{}");
+  assert.ok(await page.isVisible("#empty-state"));
+  await page.locator("#tabs").getByText("checkout.mmd").click();
   assert.equal(await input.inputValue(), demo.trimEnd());
   await picker.setInputFiles(fileURLToPath(new URL("../examples/orders.dot", import.meta.url)));
   await page.getByText("4 nodes / 3 edges", { exact: true }).waitFor();

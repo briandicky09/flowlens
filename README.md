@@ -8,6 +8,14 @@ Download **FlowLens-v0.5.0.html** from the release assets and open it in a deskt
 
 ![Path Finder highlights an alternative delivery route through Retry](docs/path-finder.png)
 
+## Work with several documents (v0.6 preview)
+
+Build from source to try the in-memory workspace. Select **Open files** or drop multiple Mermaid (.mmd, .mermaid, .txt), directed DOT (.dot, .gv) and IGM JSON files onto the page. Each opens in its own tab. Invalid diagrams stay editable. **+ New** creates a blank document. **Files** lists open and closed documents and lets you rename or delete them. Closing a tab keeps its draft. Deletion requires confirmation.
+
+Switch tabs to return to a selection, search, node positions and camera. Changing the graph structure can trigger a fresh layout. **Compare** uses the active source as Before. **Copy from…** copies another document into the separate After draft. Editing After leaves that file unchanged. Switching documents exits comparison and keeps each document’s After draft.
+
+**Reloading discards all workspace drafts.** Keep a separate copy of your sources. Share includes only the active source. This preview has no session restore or workspace export.
+
 ## Try the Checkout example
 
 The editor starts with [this diagram](examples/checkout.mmd).
@@ -97,13 +105,13 @@ Open the local URL printed by Vite. To make a standalone copy, run `npm run buil
 
 ## Explore a Graphviz digraph
 
-Paste the [Orders example](examples/orders.dot) or select **Open file** and choose a .dot or .gv file. Select Checkout, then **downstream**. In **Compare**, add `Queue -> Billing;` before the closing brace in After to see a new route from Checkout.
+Paste the [Orders example](examples/orders.dot) or select **Open files** and choose a .dot or .gv file. Select Checkout, then **downstream**. In **Compare**, add `Queue -> Billing;` before the closing brace in After to see a new route from Checkout.
 
 The [DOT importer](docs/importers.md#directed-dot) reads directed graphs, quoted IDs, edge chains and simple labels. It warns about unsupported constructs. Check the warning lines before drawing conclusions about reachability.
 
 ## Open and export IGM JSON
 
-Choose **Export JSON** to save the graph, or **Open file** to replace the editor with a saved graph. You can also paste JSON into either comparison pane. Try the [minimal example](examples/checkout.igm.json) and [round-trip guide](docs/igm-json.md). The [versioned schema](schemas/igm-1.1.schema.json) ships inside the offline viewer.
+Choose **Export JSON** to save the graph, or **Open files** to add a saved graph in a new tab. You can also paste JSON into either comparison pane. Try the [minimal example](examples/checkout.igm.json) and [round-trip guide](docs/igm-json.md). The [versioned schema](schemas/igm-1.1.schema.json) ships inside the offline viewer.
 
 ## Save and share
 
