@@ -10,13 +10,13 @@
 <header>
   <div class="wordmark">Flow<span>Lens</span> <small>v%FLOWLENS_VERSION%</small></div>
   <div class="chip" id="dir-chip">LR</div>
-  <button class="chip warn hidden" id="warn-chip" aria-expanded="false">0 warnings</button>
+  <button class="chip warn hidden" id="warn-chip" aria-controls="warnings-panel" aria-expanded="false">0 warnings</button>
   <div class="spacer"></div>
   <input id="search" class="chip" type="search" placeholder="search" aria-label="Search nodes">
   <div class="trace-modes" role="group" aria-label="Trace direction">
-    <button data-mode="up">upstream</button>
-    <button data-mode="both" class="active">both</button>
-    <button data-mode="down">downstream</button>
+    <button data-mode="up" aria-pressed="false">upstream</button>
+    <button data-mode="both" aria-pressed="true" class="active">both</button>
+    <button data-mode="down" aria-pressed="false">downstream</button>
   </div>
   <button id="compare" aria-pressed="false">Compare</button>
   <button id="fit">fit</button>
@@ -49,9 +49,10 @@
     <label for="after" class="compare-only">After</label>
     <textarea id="after" class="compare-only" spellcheck="false" placeholder="Paste Mermaid, DOT or IGM JSON"></textarea>
     <div id="issues" class="compare-only" role="alert"></div>
-    <div id="warnings-panel" role="log"></div>
+    <div id="warnings-panel" tabindex="0" aria-label="Import warnings" role="log"></div>
   </div>
   <div class="canvas-pane">
+    <div class="tools">
     <div id="groups" hidden>
       <label>Group <select aria-label="Group"></select></label>
       <button>Collapse</button>
@@ -72,7 +73,7 @@
         <select id="route-choice" aria-label="Choose route"></select>
         <button id="copy-route">Copy path</button>
         <div id="route-text" tabindex="0"></div>
-        <small id="copy-status" role="status"></small>
+        <small id="route-copy-status" role="status"></small>
       </div>
     </details>
     <details id="focus" hidden>
@@ -111,8 +112,9 @@
       <div id="impact-route" role="status"></div>
       <div id="impact-results"></div>
     </details>
+    </div>
     <div id="cy"></div>
-    <div id="empty-state">Paste Mermaid, DOT or IGM JSON to begin</div>
+    <div id="empty-state" role="status">Paste Mermaid, DOT or IGM JSON to begin</div>
   </div>
   <aside class="compare-only" aria-label="Comparison report">
     <h2>Path changes</h2>
@@ -125,8 +127,8 @@
 
 <footer>
   <span id="status-counts"></span>
-  <span id="status-trace"></span>
-  <span id="status-search"></span>
+  <span id="status-trace" role="status"></span>
+  <span id="status-search" role="status"></span>
   <span id="status-hover">Click a node to trace its flows. Click the canvas to clear.</span>
 </footer>
 

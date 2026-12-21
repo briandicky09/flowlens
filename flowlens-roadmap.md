@@ -151,8 +151,10 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.8 · Interaction and performance
 
-- [ ] Check keyboard navigation, focus order, reduced motion, contrast, small screens and warning recovery. Exercise mode changes and edits while filters are active.
-- [ ] Measure import, indexing, repeated queries, layout and paint separately on documented sparse, dense and cyclic samples. Record device, graph sizes and baseline before setting budgets. Verify that switching selection does not rebuild the index.
+- [x] Check keyboard navigation, focus order, reduced motion, contrast, small screens and warning recovery. Exercise mode changes and edits while filters are active.
+- [x] Measure import, indexing, repeated queries, layout and paint separately on documented sparse, dense and cyclic samples. Record device, graph sizes and baseline before setting budgets. Verify that switching selection does not rebuild the index.
+
+[Baseline measurements and interaction checks](docs/performance.md) · Run `npm run benchmark` with Playwright Chromium or set `PLAYWRIGHT_CHANNEL=chrome`.
 
 ### 5.9 · Release v0.5.0
 

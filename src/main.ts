@@ -182,6 +182,7 @@ function render() {
     for (const [id, status] of pair.statuses) cy.getElementById(id).addClass(status);
   }
   if (!preserve) {
+    cy.resize();
     cy.layout(layoutOptions(doc)).run();
     cy.fit(sequenceFitBounds(doc) as unknown as cytoscape.CollectionArgument, 40);
   }
@@ -196,6 +197,8 @@ function setWarnings(warnings: { line: number; message: string }[]) {
   if (!warnings.length) {
     els.warnChip.classList.add("hidden");
     els.warnPanel.classList.remove("open");
+    els.warnPanel.textContent = "";
+    els.warnChip.setAttribute("aria-expanded", "false");
     return;
   }
   els.warnChip.classList.remove("hidden");
@@ -218,8 +221,7 @@ function applyTrace(id: string) {
   }
   let flow = node;
   if (lastDoc?.meta.diagramKind === "flow") {
-    traceIndex ??= indexGraph(lastDoc);
-    const trace = traceFlow(traceIndex, id, traceMode);
+    const trace = traceFlow(activeIndex(), id, traceMode);
     if (!trace) return clearTrace();
     flow = cy.elements().filter(el => el.isNode() ? trace.nodeIds.has(el.id()) : trace.edgeIds.has(el.id()));
   } else {
@@ -264,7 +266,9 @@ function centerNode(id: string) {
   const ele = cy.getElementById(groups.target(id));
   if (!ele.length) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  cy.animate({ center: { eles: ele }, duration: reduced ? 0 : 200 });
+  cy.stop(true);
+  if (reduced) cy.center(ele);
+  else cy.animate({ center: { eles: ele }, duration: 200 });
 }
 
 function runSearch(move = true) {
@@ -317,17 +321,34 @@ cy.on("mouseout", "node, edge", () => {
 
 document.querySelectorAll<HTMLButtonElement>(".trace-modes button").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".trace-modes button").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
+    document.querySelectorAll(".trace-modes button").forEach(b => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
     traceMode = btn.dataset.mode as TraceMode;
     if (focus.panel.open) focus.update();
     else if (tracedId) applyTrace(tracedId);
   });
 });
 
+for (const panel of document.querySelectorAll<HTMLDetailsElement>(".canvas-pane details")) {
+  panel.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !panel.open) return;
+    event.preventDefault();
+    panel.open = false;
+    panel.querySelector("summary")!.focus();
+  });
+}
+els.warnPanel.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    els.warnChip.click();
+    els.warnChip.focus();
+  }
+});
 els.warnChip.addEventListener("click", () => {
   const open = els.warnPanel.classList.toggle("open");
   els.warnChip.setAttribute("aria-expanded", String(open));
+  if (open) els.warnPanel.focus();
 });
 els.fit.addEventListener("click", () =>
   cy.fit(focus.panel.open || groups.active ? cy.elements(":visible") : (lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)

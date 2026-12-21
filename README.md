@@ -62,6 +62,12 @@ Open **Impact Analysis** and select Queue in [the orders example](examples/parit
 
 Each direction counts unique reachable nodes among all other non-container nodes in the full graph. A cycle never adds the starting node. A node reachable both ways can appear in both lists. Direct means one hop, indirect means the shortest path takes at least two. A lone node shows 0 of 0 (0%). The diagram describes possible paths. It cannot predict failures or simulate removing a service.
 
+## Keyboard navigation and small screens
+
+Use Tab to move between tools and Enter or Space to open a panel. Escape closes a panel and returns focus to its heading. Use the node selectors in Focus Mode and Impact Analysis to explore without clicking the canvas. Open import warnings to read the affected lines and press Escape to return to the warning button.
+
+On narrow screens the tools use two columns. Scroll the workspace to reach the canvas below an open panel. See [performance measurements](docs/performance.md) for the benchmark and test conditions.
+
 ## Compare two flowcharts
 
 Choose **Compare** to copy the current diagram into **After** on first use. Add `Queue --> Billing` to After and select Checkout on the canvas or in **Trace from node**. The report shows the added edge and the new route through Orders and Queue. Exit and re-enter comparison to keep working with the same drafts.

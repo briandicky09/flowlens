@@ -83,7 +83,7 @@ export function initFocus(cy: Core, index: () => GraphIndex, direction: () => Di
   panel.ontoggle = () => {
     if (!panel.open) return reset();
     document.querySelector<HTMLDetailsElement>("#finder")!.open = false;
-    root.value = selected() ?? "";
+    if (!root.value) root.value = selected() ?? "";
     clear();
     update();
   };
@@ -91,6 +91,9 @@ export function initFocus(cy: Core, index: () => GraphIndex, direction: () => Di
     if (e.target === root && !root.value) reset();
     else update();
   };
-  panel.querySelector("button")!.onclick = reset;
+  panel.querySelector("button")!.onclick = () => {
+    reset();
+    panel.querySelector("summary")!.focus();
+  };
   return { load, reset, update, panel, pick(id: string) { root.value = id; update(); } };
 }

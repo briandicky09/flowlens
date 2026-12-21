@@ -40,7 +40,7 @@ try {
     configurable: true, value: { writeText: async () => { throw Error("denied"); } }
   }));
   await page.click("#copy-route");
-  await page.locator("#copy-status").getByText(/selected path/).waitFor();
+  await page.locator("#route-copy-status").getByText(/selected path/).waitFor();
   await page.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
   await page.click("#swap-route");
   assert.match(await page.textContent("#route-status"), /No path/);
@@ -130,7 +130,7 @@ try {
   assert.equal(await focusStatus.textContent(), "4 of 6 nodes · 4 edges");
   await page.fill("#search", "Archive");
   await page.locator("#status-search").getByText("no matches").waitFor();
-  await page.uncheck("#edge-kinds input");
+  await page.locator("#edge-kinds input").press("Space");
   assert.match(await focusStatus.textContent(), /1 of 6 nodes · 0 edges/);
   await page.check("#edge-kinds input");
   await page.click('[data-mode="up"]');
@@ -175,11 +175,17 @@ try {
   await input.fill("digraph { A:p -> B; C -> D }");
   await page.click("#warn-chip");
   await page.locator("#warnings-panel").filter({ hasText: /port/ }).waitFor();
+  assert.ok(await page.locator("#warnings-panel:focus").count());
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#warn-chip:focus").count());
+  await page.keyboard.press("Enter");
   assert.ok(await page.isDisabled("#export-json"));
   await picker.setInputFiles({ name: "graph.json", mimeType: "application/json", buffer: Buffer.from(json) });
   await page.waitForFunction(() => document.querySelector("#src").value.startsWith("{"));
   await page.locator("#export-json:enabled").waitFor();
   assert.equal(await input.inputValue(), json);
+  assert.equal(await page.getAttribute("#warn-chip", "aria-expanded"), "false");
+  assert.equal(await page.textContent("#warnings-panel"), "");
   await page.click("#compare");
   assert.equal(await page.isVisible("#export-json"), false);
   await page.fill("#after", demo.replace("flowchart LR", "flowchart TB"));
@@ -293,6 +299,33 @@ try {
   await page.goto(url + fragment);
   assert.equal(await input.inputValue(), source);
   assert.equal(page.url(), url);
+  // Narrow-screen keyboard flow with reduced motion and an active filter during edits.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.locator("#focus summary").focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  assert.ok(await page.locator("#focus-node:focus-visible").count());
+  await page.selectOption("#focus-node", "A");
+  await page.locator("#edge-kinds input").press("Space");
+  assert.match(await focusStatus.textContent(), /1 of 3/);
+  await input.fill(parity);
+  await page.locator("#focus").waitFor();
+  assert.equal(await page.locator("#focus").evaluate(el => el.open), false);
+  assert.ok(await page.isChecked("#edge-kinds input"));
+  await page.locator('[data-mode="down"]').press("Space");
+  assert.equal(await page.getAttribute('[data-mode="down"]', "aria-pressed"), "true");
+  assert.equal(await page.locator('.trace-modes [aria-pressed="true"]').count(), 1);
+  await page.locator("#insights summary").press("Enter");
+  await page.locator("#insights tbody button").first().waitFor();
+  assert.ok((await page.locator("#cy").boundingBox()).height >= 200);
+  assert.ok(await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map(el => el.id);
+    return new Set(ids).size === ids.length && matchMedia("(prefers-reduced-motion: reduce)").matches
+      && [document.documentElement, document.querySelector("main"), document.querySelector("#insights")]
+        .every(el => el.scrollWidth <= el.clientWidth + 1);
+  }));
+  await page.locator("#insights select").press("Escape");
+  assert.ok(await page.locator("#insights summary:focus").count());
   assert.deepEqual(errors, []);
   console.log("Offline exploration, DOT, IGM JSON, mixed comparison, PNG and sharing passed");
 } finally {

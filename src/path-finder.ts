@@ -9,7 +9,7 @@ export function initFinder(index: () => GraphIndex, highlight: (route?: Route) =
   const results = panel.querySelector<HTMLElement>("#route-results")!;
   const choice = panel.querySelector("select")!;
   const text = panel.querySelector<HTMLElement>("#route-text")!;
-  const feedback = panel.querySelector<HTMLElement>("#copy-status")!;
+  const feedback = panel.querySelector<HTMLElement>("#route-copy-status")!;
   const labels = new Map<string, string>();
   const aliases = new Map<string, string | null>();
   let routes: Route[] = [];
@@ -65,9 +65,6 @@ export function initFinder(index: () => GraphIndex, highlight: (route?: Route) =
 
   from.oninput = to.oninput = update;
   choice.onchange = display;
-  panel.querySelector("summary")!.addEventListener("keydown", e => {
-    if (e.key === "Escape") panel.open = false;
-  });
   panel.ontoggle = () => { if (!panel.open && !results.hidden) { reset(); highlight(); } };
   panel.querySelector<HTMLButtonElement>("#swap-route")!.onclick = () => {
     [from.value, to.value] = [to.value, from.value];

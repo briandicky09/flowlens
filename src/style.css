@@ -4,9 +4,9 @@
   --ink-raise: #1D2536;
   --line-faint: #2A3349;
   --paper: #C9D4E8;
-  --muted: #66748F;
+  --muted: #A1AFC9;
   --trace: #FFB454;
-  --async: #8B7EC8;
+  --async: #B3A2ED;
   --data: #4FB8A8;
   --warn: #E8895B;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -76,9 +76,10 @@ header {
 }
 .trace-modes button + button { border-left: 1px solid var(--line-faint); }
 .trace-modes button.active { background: var(--ink-raise); color: var(--trace); }
-.trace-modes button:focus-visible,
-.chip:focus-visible,
-#fit:focus-visible { outline: 1px solid var(--trace); outline-offset: 1px; }
+body :focus-visible, #fit:focus-visible, #warnings-panel:focus-visible {
+  outline: 2px solid var(--trace);
+  outline-offset: -2px;
+}
 header > button:not(.chip), dialog button {
   font-family: var(--mono); font-size: 11px; padding: 4px 10px;
   background: transparent; color: var(--muted);
@@ -106,6 +107,7 @@ main { display: flex; flex: 1; min-height: 0; }
   padding: 10px 14px 6px;
 }
 textarea {
+  min-height: 0;
   flex: 1;
   resize: none;
   border: none;
@@ -121,8 +123,8 @@ textarea {
 textarea::selection { background: color-mix(in srgb, var(--trace) 30%, transparent); }
 
 #warnings-panel {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
   max-height: 40%;
   overflow-y: auto;
   background: var(--ink-raise);
@@ -296,3 +298,30 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
 #impact-results button { margin: 2px; padding: 2px 6px; max-width: 100%; overflow-wrap: anywhere; }
 #impact-results button[aria-pressed="true"] { border-color: var(--trace); }
 #impact-route { color: var(--trace); overflow-wrap: anywhere; margin: 5px 0; }
+
+.tools { display: contents; }
+/* Keep room for a usable canvas even with an analysis panel open. */
+@media (max-width: 720px), (max-height: 640px) {
+  main { overflow: auto; }
+  header { gap: 6px; padding: 6px 10px; max-height: 32vh; overflow-y: auto; }
+  :is(header, .canvas-pane) :is(button, summary, input:not([type=checkbox]), select) { min-height: 30px; }
+  .canvas-pane { min-height: 550px; }
+  .canvas-pane details { max-height: 35%; }
+  .canvas-pane select { max-width: 100%; }
+  footer { overflow-x: auto; gap: 8px; padding: 0 8px; }
+  #status-hover { display: none; }
+}
+@media (max-width: 720px) {
+  .editor-pane { flex: none; height: 164px; }
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #focus, #cycles, #finder, #impact, #insights { padding: 3px 8px; max-height: none; }
+  .tools summary { line-height: 30px; }
+  .tools #groups, .tools details[open]:is(#focus, #cycles, #finder, #impact, #insights) { grid-column: 1 / -1; max-height: 225px; }
+  .tools details:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .canvas-pane { flex: 1 0 370px; min-height: 370px; }
+  .canvas-pane:has(details[open]) { flex-basis: 610px; }
+  .comparing .canvas-pane { flex: 1 0 320px; }
+  #insights table { font-size: 11px; }
+  #insights :is(th, td) { padding: 2px; }
+  #insights td:first-child { max-width: 26vw; }
+}
