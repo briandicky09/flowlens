@@ -75,17 +75,20 @@ Blueprint aesthetic: indigo ink background (#10141F), dot-grid drafting canvas, 
 
 ## Roadmap
 
-The [technical roadmap](flowlens-roadmap.md) defines release order, decisions and acceptance tests. The previous multi-grammar parser phase is the v0.1 baseline. Workspace, Entity Lens, CI integrations and Roslyn are follow-up tracks selected by observed use.
+The [technical roadmap](flowlens-roadmap.md) defines release order, decisions and acceptance tests. The previous multi-grammar parser phase is the v0.1 baseline. Workspace and Entity Lens are the v0.6 focus. CI and Roslyn remain future tracks.
 
 ## Suggested next session
 
-Finish **5.9 Release v0.5.0** in the [technical roadmap](flowlens-roadmap.md). The [release notes](docs/releases/v0.5.0.md) and local candidate are prepared. Newcomer feedback and publication checks remain open. See the [performance baseline](docs/performance.md) for benchmark conditions. Path Finder uses the full graph. Focus Mode restores the original positions and viewport on exit. Cycle Detection highlights one directed route per group via cycleExamples. Graph Insights uses graphInsights, degreeRanking and longestDagPath on the full active index. Its subset selector only filters the table. Impact Analysis keeps one BFS tree per direction and reconstructs individual routes on demand. Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
+Start **6.2 Multi-document UI** in the [technical roadmap](flowlens-roadmap.md). Workspace Core (6.1) is available via src/core.ts. Use Workspace.add, update, get and remove. Keep view state keyed by document.id. snapshot() contains inputs only. Restore and storage belong to 6.3. The current viewer still edits one source. Newcomer feedback on v0.5 remains open.
 
-[v0.4.0](https://github.com/izavdev/flowlens/releases/tag/v0.4.0) and the [demo](https://izavdev.github.io/flowlens/) are public. Keep IGM at 1.1. The public Git repository uses SHA-256, the original Azure checkout SHA-1. Transfer reviewed changes without private history.
+See the [performance baseline](docs/performance.md) for benchmark conditions. Path Finder uses the full graph. Focus Mode restores the original positions and viewport on exit. Cycle Detection highlights one directed route per group via cycleExamples. Graph Insights uses graphInsights, degreeRanking and longestDagPath on the full active index. Its subset selector only filters the table. Impact Analysis keeps one BFS tree per direction and reconstructs individual routes on demand. Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
+
+[v0.5.0](https://github.com/izavdev/flowlens/releases/tag/v0.5.0) and the [demo](https://izavdev.github.io/flowlens/) are public. Keep IGM at 1.1. The public Git repository uses SHA-256, the original Azure checkout SHA-1. Transfer reviewed changes without private history.
 
 ## Verification commands
 
 ```bash
+npm run test:workspace
 npm run test:analysis # focused headless analysis checks
 npm test              # parser, corpus and viewer helper suites
 

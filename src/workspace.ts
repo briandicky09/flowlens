@@ -1,0 +1,99 @@
+import type { ImportResult } from "./importer";
+import { importGraph } from "./parse-source";
+
+/** Format is an optional importer override. Omission keeps automatic detection. */
+export interface DocumentSource {
+  readonly name: string;
+  readonly source: string;
+  readonly format?: string;
+}
+
+export interface WorkspaceDocument extends DocumentSource {
+  readonly id: string;
+}
+
+export interface WorkspaceSnapshot {
+  readonly schemaVersion: "1.0";
+  readonly id: string;
+  readonly name: string;
+  readonly nextDocumentNumber: number;
+  readonly documents: readonly WorkspaceDocument[];
+}
+
+export interface WorkspaceEntry {
+  readonly document: WorkspaceDocument;
+  readonly result: ImportResult;
+}
+
+function required(value: string, field: string) {
+  if (!value.trim()) throw new Error(field + " cannot be blank");
+  return value;
+}
+
+/** One in-memory project. The host supplies the workspace ID. Document IDs
+ * are local to the workspace and never depend on a file name or graph node. */
+export class Workspace {
+  private readonly entries = new Map<string, WorkspaceEntry>();
+  private nextDocumentNumber = 1;
+
+  constructor(readonly id: string, readonly name: string) {
+    required(id, "Workspace ID");
+    required(name, "Workspace name");
+  }
+
+  get documents(): readonly WorkspaceEntry[] {
+    return Array.from(this.entries.values());
+  }
+
+  get(id: string) {
+    return this.entries.get(id);
+  }
+
+  add(input: DocumentSource) {
+    const entry = this.parse("doc-" + this.nextDocumentNumber, input);
+    this.nextDocumentNumber++;
+    return entry;
+  }
+
+  /** A null override returns to automatic format detection. */
+  update(id: string, patch: { name?: string; source?: string; format?: string | null }) {
+    const entry = this.get(id);
+    if (!entry) throw new Error("Unknown workspace document: " + id);
+    const old = entry.document;
+    const name = patch.name ?? old.name;
+    const source = patch.source ?? old.source;
+    const format = patch.format === undefined ? old.format : patch.format ?? undefined;
+    if (old.name === name && old.source === source && old.format === format) return entry;
+    return this.parse(id, { name, source, format });
+  }
+
+  remove(id: string) {
+    return this.entries.delete(id);
+  }
+
+  /** Only authoritative inputs belong in the versioned project model. */
+  snapshot(): WorkspaceSnapshot {
+    return {
+      schemaVersion: "1.0", id: this.id, name: this.name,
+      nextDocumentNumber: this.nextDocumentNumber,
+      documents: this.documents.map(entry => entry.document),
+    };
+  }
+
+  private parse(id: string, input: DocumentSource): WorkspaceEntry {
+    const name = required(input.name, "Document name");
+    const document = Object.freeze({ id, name, source: input.source,
+      ...(input.format === undefined ? {} : { format: input.format }) });
+    let result: ImportResult;
+    try {
+      result = importGraph(document.source, { fileName: name, format: document.format });
+    } catch (error) {
+      // A parser exception belongs to this draft, never to the entire project.
+      result = { ok: false, code: "invalid-input", warnings: [],
+        message: error instanceof Error ? error.message : "Document import failed" };
+    }
+    const entry = Object.freeze({ document, result });
+    this.entries.set(id, entry);
+    return entry;
+  }
+}

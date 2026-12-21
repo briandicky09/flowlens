@@ -10,3 +10,4 @@ export { igmJsonImporter, serializeGraph } from "./igm-json";
 export { dotImporter } from "./dot";
 export { indexGraph, GraphIndex, type GraphInput, type Arc } from "./graph-index";
 export { degreeRanking, longestDagPath, graphInsights, weakComponents, cycleExamples, cyclicGroups, impactAnalysis, impact } from "./graph-analysis";
+export { Workspace, type DocumentSource, type WorkspaceDocument, type WorkspaceEntry, type WorkspaceSnapshot } from "./workspace";

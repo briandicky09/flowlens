@@ -1,6 +1,6 @@
 # FlowLens technical roadmap
 
-FlowLens is a Mermaid-first, open-source graph explorer. The [v0.4.0 release](https://github.com/izavdev/flowlens/releases/tag/v0.4.0) supports exploration and comparison. Active work targets [v0.5](#v05--graph-analysis--navigation).
+FlowLens is a Mermaid-first, open-source graph explorer. [v0.5.0](https://github.com/izavdev/flowlens/releases/tag/v0.5.0) is public. Active work targets [v0.6](#v06--workspace--entity-lens).
 
 This file defines implementation order and release criteria. See [handover](flowlens-handover.md) for implementation notes. Release numbers describe the application. The [Intermediate Graph Model (IGM)](src/graph-model.ts) has its own version.
 
@@ -10,7 +10,8 @@ This file defines implementation order and release criteria. See [handover](flow
 | v0.2 | Weeks 1–3 | Run the open-source explorer locally and share a diagram intentionally |
 | v0.3 | Weeks 4–7 | Compare two Mermaid flowcharts and explain changes in reachability |
 | v0.4 | Released | Explore equivalent graphs from Mermaid, IGM JSON and directed DOT |
-| v0.5 | Release candidate | Find paths, focus a neighborhood, inspect cycles and explain reachability |
+| v0.5 | Released | Find paths, focus a neighborhood, inspect cycles and explain reachability |
+| v0.6 | In development | Explore a service across documents through confirmed entity links |
 
 Earlier windows are historical planning estimates. The active milestone uses numbered tasks and acceptance checks. A **GATE** records a decision for the maintainer. Unchecked items are planned work.
 
@@ -18,7 +19,7 @@ Earlier windows are historical planning estimates. The active milestone uses num
 
 The previous parser phase is complete. Four Mermaid parsers emit IGM 1.1 through [ParseResult](src/parser-types.ts). The [corpus](src/corpus/README.md) documents 111 self-authored examples. The browser supports search, directional tracing, PNG export, parse warnings and compressed URL fragments.
 
-Flowchart tracing now uses the headless core. Other diagram types retain Cytoscape traversal. Task 3.1 added a structural comparison engine. Task 3.2 added two-source comparison and independent path analysis. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. The [demo](https://izavdev.github.io/flowlens/) and standalone v0.4.0 are public.
+Flowchart tracing now uses the headless core. Other diagram types retain Cytoscape traversal. Task 3.1 added a structural comparison engine. Task 3.2 added two-source comparison and independent path analysis. Task 2.1 now handles frontmatter before dispatch. Task 2.2 added explicit sharing and an offline Chromium check. Apache-2.0 is selected. The [demo](https://izavdev.github.io/flowlens/) and standalone v0.5.0 are public.
 
 ## v0.2 · Public release
 
@@ -102,7 +103,7 @@ Build on the tested algorithms from 3.1–3.2. Deliver a working JSON example be
 
 ## v0.5 · Graph Analysis & Navigation
 
-The main task is to follow a path, narrow a large graph to the relevant neighborhood and inspect cycles and reachability. Analyze validated flow documents from Mermaid, directed DOT and IGM JSON. Keep the existing sequence, state and class viewers intact. Research runs alongside implementation. No release date is set.
+The main task is to follow a path, narrow a large graph to the relevant neighborhood and inspect cycles and reachability. Analyze validated flow documents from Mermaid, directed DOT and IGM JSON. Keep the existing sequence, state and class viewers intact. External user research remains open.
 
 ### 5.1 · Graph Analysis Core
 
@@ -160,22 +161,91 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 - [x] Update the built-in example, README, screenshots and [release notes](docs/releases/v0.5.0.md). Verify local packaging, offline use and IGM 1.1 round-trip.
 - [ ] Record how often a newcomer found a route and explained a cycle without help. Track repeat use separately from downloads.
-- [ ] Complete the [publication checklist](docs/release.md) against the final commit. Publish the tag, assets and demo only after release approval. Verify the downloaded HTML and hosted demo against the tested artifact.
+- [x] Publish v0.5.0 and verify the downloaded HTML and hosted demo against the tested artifact.
 
-## After v0.5 · Candidate directions
+## v0.6 · Workspace & Entity Lens
 
-Provisional sequence: v0.6 Workspace and Entity Lens, v0.7 CLI and GitHub integration, v0.8 MCP, v0.9 source analysis, v1.0 stable API and migration policy. Validate each against real usage before committing to it.
+A developer can find one service in several diagrams, decide which occurrences refer to it and return to the source of each claim. Keep single-file use, comparison, offline HTML and IGM 1.1 compatible. No mandatory account or network access. Ship in the order below. Match review precedes persistent entity links.
+
+### 6.1 · Workspace Core
+
+- [x] Export the DOM-free [Workspace](src/workspace.ts) through src/core.ts. The caller supplies a project ID and name. Allocate document IDs within the workspace using a monotonic counter. Names can repeat. Deleting or renaming a document never reassigns its ID.
+- [x] Keep source, name and optional format override separate from derived import results. Auto-detect Mermaid, directed DOT and IGM JSON independently. Refresh source locations on rename. Keep a failed draft and its diagnostics without exposing stale graph data or invalidating other entries.
+- [x] Snapshot version 1.0 contains ordered inputs and the next document number. Keep this model independent of IGM 1.1. No browser storage or restore API in this step.
+
+**Exit** — Run `npm run test:workspace` and `npm run typecheck`. Cover duplicate names, mixed formats, warnings, failed and repaired drafts, stable identity, deletion and unchanged entry reuse.
+
+### 6.2 · Multi-document UI
+
+- [ ] Connect Workspace to a file list, tabs, multi-file drop and create, rename, close and delete actions. Closing a tab keeps the document. Make deletion recoverable or confirm it.
+- [ ] Key selection, drafts, positions and camera by document ID. Cancel stale debounces on tab changes. Keep Compare inputs explicit and Share scoped to one source.
+
+**Exit** — Switch rapidly between two same-named files and an invalid draft. Verify edits, errors and camera state stay in the correct tab.
+
+### 6.3 · Workspace Persistence
+
+- [ ] Validate versioned `.flowlens.json` snapshots before replacement. Reject duplicate IDs, invalid counters and unsupported versions without changing the open project. Rebuild derived results. Add migration fixtures.
+- [ ] Add IndexedDB autosave, local session restore, export and clear actions. Explain local retention, handle quota failures and keep manual export available. Update privacy copy before enabling storage.
+
+**Exit** — Round-trip mixed documents, invalid drafts and gaps in IDs. Preserve order and allocate a fresh ID after restore. Reopen offline without leaking other documents into share links.
+
+### 6.4 · Entity Index
+
+- [ ] Index occurrences by workspace, document and local element ID. Include type, label, known source location and diagram kind. Rebuild only affected entries on edit or deletion.
+- [ ] Cover flow nodes, sequence participants, classes and state diagrams. Keep warnings visible. Never infer identity from equal IDs or labels across files.
+
+**Exit** — Two unrelated nodes called Orders stay distinct. A broken edit removes stale occurrences and recovery restores them.
+
+### 6.5 · Entity Matching
+
+- [ ] Suggest candidates using IDs, normalized names and explicit aliases. Show evidence and support confirm, reject, split and undo. Flag unresolved references after source changes.
+- [ ] Review the interaction on real diagrams before persisting decisions. Extend snapshot fixtures to preserve aliases, rejected pairs and confirmed links across reloads.
+
+**Exit** — Confirm OrderService and order-service, reject an unrelated Orders API and reopen. Only the confirmed pair shares an entity.
+
+### 6.6 · Entity Lens
+
+- [ ] Show appearances by document, directional neighbors and source evidence. Distinguish repeated appearances from distinct neighbors. Include class members and sequence interactions when available.
+- [ ] Bind a lifecycle explicitly. Provide source jumps and a document fallback for missing line numbers.
+
+**Exit** — From one service open its sequence message, class and explicitly linked lifecycle. A rejected match contributes no evidence.
+
+### 6.7 · Global Search
+
+- [ ] Add Cmd/Ctrl+K for documents, entities and aliases. Filter by type and file. Support keyboard selection and Escape with focus restoration.
+
+**Exit** — An alias opens the intended occurrence and preserves unsaved drafts. Same-name candidates show their document context.
+
+### 6.8 · Cross-document Navigation
+
+- [ ] Jump between confirmed occurrences and source locations. Store back and forward history using stable IDs and viewport state. Handle renamed or missing destinations.
+
+**Exit** — Navigate architecture → sequence → state and back without losing selection or opening an unrelated match.
+
+### 6.9 · Workspace Insights
+
+- [ ] Count documents by format, confirmed entities, single-document appearances, unresolved candidates and import failures. Link counts to their evidence and explain incomplete coverage.
+
+**Exit** — Verify counts against a hand-checked fixture before and after a rejected match, broken edit and document deletion.
+
+### 6.10 · UX, performance and release
+
+- [ ] Test keyboard access, narrow screens, offline recovery, migration and large multi-file projects. Measure changed-document updates separately from initial indexing. Recheck v0.5 exploration and comparison.
+- [ ] Ask a developer to find a service, reject a false match and return to the right line without help. Record mistakes and repeat use separately. Refresh the demo, notes and screenshots. Follow the [release checklist](docs/release.md).
+
+**Scope** — Cross-document path finding, impact propagation and drift detection remain follow-ups. Manually verify a cross-document route before enabling propagation. Incomplete inputs cannot establish drift.
+
+## After v0.6 · Candidate directions
+
+Provisional sequence: v0.7 CLI and GitHub integration, v0.8 MCP, v0.9 source analysis, v1.0 stable API and migration policy. Validate each against real usage before committing to it.
 
 | Signal | First implementation | Acceptance check |
 | --- | --- | --- |
 | Repeated manual PR reports | Headless CLI over shared core, then GitHub Action | Same deterministic local and CI report with distinct invalid-input diagnostics |
-| Same entity across many diagrams | Workspace with stable document IDs, versioned JSON import/export and migration fixtures | Round-trip preserves aliases, rejected matches and source locations |
-| Frequent cross-document navigation | Entity index, then Entity Lens with jump-to-source and explicit state binding | Only confirmed links join documents. Identical display names remain separate by default |
 | Recurring inconsistencies | Cross-document traversal and fixture-backed drift rules with evidence and severity | A rejected link cannot propagate impact. Incomplete input cannot establish drift |
 | Need to check diagrams against code | Roslyn CLI producing IGM with source locations, then explicit mapping to diagrams | A representative solution produces reviewable findings and distinguishes missing coverage from disagreement |
 | Repeated copy and paste from an editor | One integration for Obsidian or VS Code | Open the active Mermaid block without manual copying |
 
-**GATE** Review candidate matching, confirmation and rejection UX before persisting entity links. Test Entity Lens navigation on real diagrams. Review one cross-document path manually and tune rule defaults against false positives before enabling findings. Validate analyzer depth on a representative solution before choosing defaults.
 
 Keep PlantUML, Structurizr DSL and a desktop shell in reserve until each has a concrete use case and fixtures. Client-side license activation and premium-only analyzer work are retired from the previous plan.
 
