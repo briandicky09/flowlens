@@ -58,7 +58,7 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
       editor.setSelectionRange(start, start + lines[n].length);
       editor.scrollTop = Math.max(0, n * parseFloat(getComputedStyle(editor).lineHeight) - editor.clientHeight / 2);
     }
-  });
+  }, changed);
 
   function replace(next: Workspace, tabs: string[], selected: string | null, after: Session["drafts"]) {
     if (active) leave(active);

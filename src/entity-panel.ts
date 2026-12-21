@@ -1,9 +1,12 @@
+import { initMatchingPanel } from "./matching-panel";
 import type { EntityOccurrence, Workspace } from "./core";
 
-export function initEntityPanel(current: () => Workspace, visit: (item: EntityOccurrence) => void) {
+export function initEntityPanel(current: () => Workspace, visit: (item: EntityOccurrence) => void, changed: () => void) {
   const panel = document.querySelector<HTMLDialogElement>("#entities")!;
   const list = panel.querySelector<HTMLElement>("#entity-list")!;
   const summary = panel.querySelector<HTMLElement>("#entity-summary")!;
+
+  const resetMatching = initMatchingPanel(current, changed);
 
   function row(item: EntityOccurrence) {
     const button = document.createElement("button");
@@ -67,5 +70,5 @@ export function initEntityPanel(current: () => Workspace, visit: (item: EntityOc
     panel.showModal();
     panel.scrollTop = 0;
   });
-  panel.onclose = () => list.replaceChildren();
+  panel.onclose = () => { resetMatching(); list.replaceChildren(); };
 }

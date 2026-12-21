@@ -12,3 +12,4 @@ export { indexGraph, GraphIndex, type GraphInput, type Arc } from "./graph-index
 export { degreeRanking, longestDagPath, graphInsights, weakComponents, cycleExamples, cyclicGroups, impactAnalysis, impact } from "./graph-analysis";
 export { Workspace, type DocumentSource, type WorkspaceDocument, type WorkspaceEntry, type WorkspaceSnapshot } from "./workspace";
 export { EntityIndex, type EntityOccurrence, type OccurrenceKey } from "./entity-index";
+export { EntityMatching, type MatchRecord } from "./entity-matching";

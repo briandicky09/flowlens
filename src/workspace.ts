@@ -1,3 +1,4 @@
+import { EntityMatching, type MatchRecord } from "./entity-matching";
 import { EntityIndex } from "./entity-index";
 import type { ImportResult } from "./importer";
 import { importGraph } from "./parse-source";
@@ -14,7 +15,8 @@ export interface WorkspaceDocument extends DocumentSource {
 }
 
 export interface WorkspaceSnapshot {
-  readonly schemaVersion: "1.0";
+  readonly schemaVersion: "1.0" | "1.1";
+  readonly matching?: readonly MatchRecord[];
   readonly id: string;
   readonly name: string;
   readonly nextDocumentNumber: number;
@@ -35,6 +37,7 @@ function required(value: string, field: string) {
  * are local to the workspace and never depend on a file name or graph node. */
 export class Workspace {
   readonly entities = new EntityIndex(this);
+  readonly matching = new EntityMatching(this);
   private readonly entries = new Map<string, WorkspaceEntry>();
   private nextDocumentNumber = 1;
 
@@ -48,7 +51,7 @@ export class Workspace {
     function record(item: unknown): item is Record<string, unknown> {
       return typeof item === "object" && item !== null && !Array.isArray(item);
     }
-    if (!record(value) || value.schemaVersion !== "1.0") throw new Error("Unsupported workspace version");
+    if (!record(value) || (value.schemaVersion !== "1.0" && value.schemaVersion !== "1.1")) throw new Error("Unsupported workspace version");
     const { id, name, documents, nextDocumentNumber: next } = value;
     if (typeof id !== "string" || typeof name !== "string" || !Array.isArray(documents)) {
       throw new Error("Invalid workspace metadata");
@@ -70,6 +73,8 @@ export class Workspace {
       return { id: doc.id, name: doc.name, source: doc.source, format: doc.format };
     });
     for (const doc of checked) project.parse(doc.id, doc);
+    if (value.schemaVersion === "1.1") project.matching.restore(value.matching);
+    else if ("matching" in value) throw new Error("Matching requires workspace version 1.1");
     project.nextDocumentNumber = next;
     return project;
   }
@@ -102,13 +107,17 @@ export class Workspace {
   }
 
   remove(id: string) {
-    return this.entries.delete(id);
+    if (!this.entries.delete(id)) return false;
+    this.matching.forgetDocument(id);
+    return true;
   }
 
   /** Only authoritative inputs belong in the versioned project model. */
   snapshot(): WorkspaceSnapshot {
+    const decisions = this.matching.decisions;
     return {
-      schemaVersion: "1.0", id: this.id, name: this.name,
+      schemaVersion: decisions.length ? "1.1" : "1.0", id: this.id, name: this.name,
+      ...(decisions.length ? { matching: decisions } : {}),
       nextDocumentNumber: this.nextDocumentNumber,
       documents: this.documents.map(entry => entry.document),
     };

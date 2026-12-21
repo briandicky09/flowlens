@@ -369,3 +369,14 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   #workspace button { padding-inline: 6px; }
   #tabs button:first-child { max-width: 12ch; }
 }
+
+#matching { padding: 10px; margin-bottom: 12px; background: var(--ink-deep); border-radius: 6px; }
+#matching summary { cursor: pointer; color: var(--trace); font: 13px var(--mono); }
+#matching select, #matching input { width: 100%; min-width: 0; font: 12px var(--mono); background: var(--ink-raise); border: 1px solid var(--line-faint); color: var(--paper); padding: 7px; border-radius: 4px; }
+#matching form { float: none; justify-content: start; margin: 8px 0; }
+#matching button { white-space: nowrap; color: var(--paper); }
+#matching button:disabled { opacity: .5; }
+#matching [role=status] { color: var(--warn); }
+#match-results > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line-faint); font: 12px/1.5 var(--mono); }
+#match-results span { width: 100%; }
+#match-results span:only-child { color: var(--data); }

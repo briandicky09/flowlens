@@ -200,8 +200,8 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 6.5 · Entity Matching
 
-- [ ] Suggest candidates using IDs, normalized names and explicit aliases. Show evidence and support confirm, reject, split and undo. Flag unresolved references after source changes.
-- [ ] Review the interaction on real diagrams before persisting decisions. Extend snapshot fixtures to preserve aliases, rejected pairs and confirmed links across reloads.
+- [x] Suggest candidates using IDs, normalized names and explicit aliases. Show evidence and support confirm, reject, split and undo. Flag unresolved references after source changes.
+- [x] Review the interaction on the repository Checkout and Orders diagrams before enabling persistence. Verify the [Workspace 1.1 fixture](tests/fixtures/workspace-1.1.flowlens.json), rejected pairs, aliases and confirmed links across reloads. External usability feedback remains open.
 
 **Exit** — Confirm OrderService and order-service, reject an unrelated Orders API and reopen. Only the confirmed pair shares an entity.
 
