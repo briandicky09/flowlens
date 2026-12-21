@@ -1,3 +1,4 @@
+import { initInsights } from "./insights";
 import { initCycles } from "./cycles";
 import { initGroups, syncGroups } from "./groups";
 import { initFocus } from "./focus";
@@ -52,6 +53,7 @@ let pair: ReturnType<typeof prepareComparison> = null;
 const groups = initGroups(cy);
 const activeIndex = () => traceIndex ??= indexGraph(lastDoc!);
 const focus = initFocus(cy, activeIndex, () => traceMode, () => tracedId, () => {
+  insights.panel.open = false;
   cycles.panel.open = false;
   groups.reset();
   finder.reset();
@@ -62,6 +64,7 @@ document.querySelectorAll("#groups button").forEach(button =>
 const finderPanel = document.querySelector<HTMLDetailsElement>("#finder")!;
 finderPanel.addEventListener("toggle", () => {
   if (finderPanel.open) {
+    insights.panel.open = false;
     cycles.panel.open = false;
     focus.reset();
   }
@@ -72,12 +75,28 @@ const finder = initFinder(activeIndex, route => {
   if (!route) return;
   highlightIds(new Set([...route.nodeIds, ...route.edgeIds]));
 });
+const insights = initInsights(activeIndex, () => {
+  cycles.panel.open = false;
+  enterAnalysis();
+}, id => {
+  applyTrace(id);
+  centerNode(id);
+}, ids => {
+  clearTrace();
+  highlightIds(ids);
+  cy.fit(cy.elements(".traced:visible"), 40);
+});
 const cycles = initCycles(activeIndex, () => {
+  insights.panel.open = false;
+  enterAnalysis();
+}, highlightIds, clearTrace);
+
+function enterAnalysis() {
   focus.reset();
   finderPanel.open = false;
   finder.reset();
   clearTrace();
-}, highlightIds, clearTrace);
+}
 
 function highlightIds(ids: Set<string>) {
   emphasize(cy.elements().filter(el => ids.has(el.id())));
@@ -102,7 +121,9 @@ function render() {
   const imported = !comparing && text.trim() ? importGraph(text, { fileName: sourceName }) : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
-  cycles.load(!comparing && input?.doc.meta.diagramKind === "flow");
+  const singleFlow = !comparing && input?.doc.meta.diagramKind === "flow";
+  cycles.load(singleFlow);
+  insights.load(singleFlow);
   groups.load(comparing ? undefined : input?.doc);
   focus.load(comparing ? undefined : input?.doc, !!input?.warnings.length);
   finder.load(comparing ? undefined : input?.doc);
@@ -219,7 +240,11 @@ function updateSearchStatus() {
 function focusMatch() {
   const match = searchMatches[searchIndex];
   if (!match) return;
-  const ele = cy.getElementById(groups.target(match.id));
+  centerNode(match.id);
+}
+
+function centerNode(id: string) {
+  const ele = cy.getElementById(groups.target(id));
   if (!ele.length) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   cy.animate({ center: { eles: ele }, duration: reduced ? 0 : 200 });
@@ -362,6 +387,7 @@ for (const editor of [els.src, after]) editor.addEventListener("input", () => {
   if (editor === els.src) sourceName = undefined;
   fileError.hidden = true;
   jsonExport.disabled = true;
+  insights.load(false);
   cycles.load(false);
   focus.load();
   finder.load();

@@ -9,4 +9,4 @@ export { alternatives, type Route, walk, shortestPath, type WalkOptions, traceFl
 export { igmJsonImporter, serializeGraph } from "./igm-json";
 export { dotImporter } from "./dot";
 export { indexGraph, GraphIndex, type GraphInput, type Arc } from "./graph-index";
-export { graphInsights, weakComponents, cycleExamples, cyclicGroups, impact } from "./graph-analysis";
+export { degreeRanking, longestDagPath, graphInsights, weakComponents, cycleExamples, cyclicGroups, impact } from "./graph-analysis";

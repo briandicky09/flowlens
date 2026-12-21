@@ -50,6 +50,12 @@ Paste [the orders example](examples/parity/orders.mmd), open **Cycle Detection**
 
 Analysis uses the full imported flow graph, including folded nodes. Directed self-loops count. Undirected edges are excluded. Opening Cycle Detection exits Focus Mode and Path Finder.
 
+## Explore Graph Insights (v0.5 preview build)
+
+Open **Graph Insights** on the default checkout example. Select the three-hop longest path to highlight Checkout → Orders → Queue → Notifications. Longest paths count edges and require a directed acyclic graph. A graph with tied longest paths shows one of them.
+
+Try [the orders example](examples/parity/orders.mmd) for six nodes, six edges, two weak components, one isolate and one cyclic group. Filter **Degree ranking** to **Isolates** and select Archive to center and trace it. The filter changes the table only. Counts include folded nodes and exclude containers. Each parallel edge contributes separately, each self-loop contributes two ends, and undirected edges count once at each endpoint. Ties sort by ID.
+
 ## Compare two flowcharts
 
 Choose **Compare** to copy the current diagram into **After** on first use. Add `Queue --> Billing` to After and select Checkout on the canvas or in **Trace from node**. The report shows the added edge and the new route through Orders and Queue. Exit and re-enter comparison to keep working with the same drafts.

@@ -141,8 +141,8 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.6 · Graph Insights
 
-- [ ] Use `graphInsights` for counts, weak components, isolates and cyclic groups. Add degree rankings with deterministic ties and explicit parallel-edge counting. Use topological dynamic programming for longest path only on directed acyclic graphs.
-- [ ] Provide links from the panel to affected nodes. Identify whether metrics refer to the full document or a filtered view. The parity fixture has six nodes, six edges, two weak components and one isolate.
+- [x] Use `graphInsights` for counts, weak components, isolates and cyclic groups. Add degree rankings with deterministic ties and explicit parallel-edge counting. Use topological dynamic programming for longest path only on directed acyclic graphs.
+- [x] Provide links from the panel to affected nodes. Identify whether metrics refer to the full document or a filtered view. The parity fixture has six nodes, six edges, two weak components and one isolate.
 
 ### 5.7 · Impact Analysis
 

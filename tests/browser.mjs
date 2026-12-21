@@ -27,7 +27,11 @@ try {
   const demo = await readFile(new URL("../examples/checkout.mmd", import.meta.url), "utf8");
   assert.equal(await input.inputValue(), demo.trimEnd());
   await page.getByText("5 nodes / 4 edges", { exact: true }).waitFor();
+  await page.click("#insights summary");
+  await page.click("#insight-path button");
+  assert.equal(await page.textContent("#insight-path button"), "3 hops · Checkout → Orders → Queue → Notifications");
   await page.click("#finder summary");
+  assert.equal(await page.locator("#insights").evaluate(el => el.open), false);
   await page.fill("#route-from", "Checkout");
   await page.fill("#route-to", "Order store");
   assert.equal(await page.textContent("#route-text"), "Checkout → Orders → Order store [DB]");
@@ -89,6 +93,16 @@ try {
   assert.equal(await cycleButtons.first().getAttribute("aria-pressed"), "false");
   assert.equal(await cycleButtons.last().locator("span").textContent(), "D → D");
   await input.fill(parity);
+  await page.click("#insights summary");
+  await page.locator("#insights tbody button").first().waitFor();
+  assert.deepEqual(await page.locator("#insight-counts b").allTextContents(), ["6", "6", "2", "1", "1"]);
+  assert.match(await page.textContent("#insight-path"), /directed cycles/);
+  assert.equal(await page.locator("#insights tbody button").first().textContent(), "Orders");
+  await page.selectOption("#insights select", { label: "Cyclic group 1 (3)" });
+  assert.deepEqual(await page.locator("#insights tbody button").allTextContents(), ["Orders", "Queue", "Billing"]);
+  await page.selectOption("#insights select", { label: "Isolates (1)" });
+  await page.click("#insights tbody button");
+  assert.match(await page.textContent("#status-trace"), /Archive/);
   await page.click("#cycles summary");
   await cycleButtons.first().click();
   assert.equal(await cycleButtons.first().locator("span").textContent(), "Billing → Orders → Queue → Billing");

@@ -244,7 +244,7 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   aside { width: 100%; overflow: visible; }
 }
 
-:is(#finder, #focus, #groups, #cycles) {
+:is(#finder, #focus, #groups, #cycles, #insights) {
   background: var(--ink-panel);
   border-bottom: 1px solid var(--line-faint);
   padding: 8px 14px;
@@ -252,9 +252,9 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   max-height: 45%;
   overflow: auto;
 }
-:is(#finder, #focus, #groups, #cycles) summary { cursor: pointer; color: var(--trace); }
+:is(#finder, #focus, #groups, #cycles, #insights) summary { cursor: pointer; color: var(--trace); }
 .route-controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
-:is(#finder, #focus, #groups, #cycles) :is(input, select, button) {
+:is(#finder, #focus, #groups, #cycles, #insights) :is(input, select, button) {
   background: var(--ink-raise);
   color: var(--paper);
   border: 1px solid var(--line-faint);
@@ -263,8 +263,8 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   font: inherit;
 }
 #finder input { width: 16ch; }
-:is(#finder, #focus, #groups, #cycles) button { cursor: pointer; }
-:is(#finder, #focus, #groups, #cycles) button:hover, #route-text { color: var(--trace); }
+:is(#finder, #focus, #groups, #cycles, #insights) button { cursor: pointer; }
+:is(#finder, #focus, #groups, #cycles, #insights) button:hover, #route-text { color: var(--trace); }
 #route-text { user-select: all; overflow-wrap: anywhere; }
 
 #focus select { max-width: 26ch; }
@@ -279,3 +279,12 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
 #cycle-list button { display: block; text-align: left; margin: 5px 0; overflow-wrap: anywhere; max-width: 100%; }
 #cycle-list span { display: block; color: var(--trace); }
 #cycle-list button[aria-pressed="true"] { border-color: var(--trace); }
+
+#insight-counts { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 6px 0; }
+#insight-counts b { display: block; color: var(--data); font-size: 18px; }
+#insight-path { margin-bottom: 8px; }
+#insights table { border-collapse: collapse; margin: 6px 0; width: 100%; text-align: right; }
+#insights :is(th, td) { border-bottom: 1px solid var(--line-faint); padding: 3px 6px; }
+#insights :is(th, td):first-child { text-align: left; }
+#insights button { overflow-wrap: anywhere; text-align: left; padding: 2px 6px; }
+#insights small { display: block; }

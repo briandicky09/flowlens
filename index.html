@@ -91,6 +91,19 @@
       <div role="status"></div>
       <div id="cycle-list"></div>
     </details>
+    <details id="insights" hidden>
+      <summary>Graph Insights</summary>
+      <small>Full imported graph · includes folded nodes, excludes containers</small>
+      <div id="insight-counts"></div>
+      <div id="insight-path"></div>
+      <label>Degree ranking <select aria-label="Ranked nodes"></select></label>
+      <table aria-label="Node degrees">
+        <thead><tr><th>Node ID</th><th>In</th><th>Out</th><th>Undirected</th><th>Total</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button id="more-nodes">Show 25 more</button>
+      <small>Parallel edges count separately. Loops count twice. Ties sort by ID.</small>
+    </details>
     <div id="cy"></div>
     <div id="empty-state">Paste Mermaid, DOT or IGM JSON to begin</div>
   </div>

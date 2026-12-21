@@ -120,3 +120,58 @@ export function cycleExamples(input: GraphInput) {
     throw new Error("Cyclic component missing a directed return path");
   });
 }
+
+/** Count edge ends. An undirected edge appears in both adjacency lists. */
+export function degreeRanking(input: GraphInput) {
+  const graph = indexGraph(input);
+  return graph.ids.map(id => {
+    const incoming = graph.neighbors(id, "up").filter(e => e.directed).length;
+    let outgoing = 0, undirected = 0;
+    for (const edge of graph.neighbors(id, "down")) {
+      if (edge.directed) outgoing++;
+      else undirected += edge.to === id ? 2 : 1;
+    }
+    return { id, incoming, outgoing, undirected, degree: incoming + outgoing + undirected };
+  }).sort((a, b) => b.degree - a.degree || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Kahn traversal with longest distances from any source, in hops. */
+export function longestDagPath(input: GraphInput) {
+  const graph = indexGraph(input);
+  if (!graph.ids.length) return { status: "empty" } as const;
+  const queue: string[] = [];
+  const pending = new Map<string, number>();
+  const distance = new Map<string, number>();
+  const parent = new Map<string, { id: string; edge: string }>();
+  for (const id of graph.ids) {
+    const incoming = graph.neighbors(id, "up");
+    if (incoming.some(e => !e.directed)) return { status: "undirected" } as const;
+    pending.set(id, incoming.length);
+    if (!incoming.length) queue.push(id);
+    distance.set(id, 0);
+  }
+  let end = graph.ids[0];
+  for (let i = 0; i < queue.length; i++) {
+    const id = queue[i];
+    const hops = distance.get(id)!;
+    if (hops > distance.get(end)!) end = id;
+    for (const edge of graph.neighbors(id, "down")) {
+      if (hops + 1 > distance.get(edge.to)!) {
+        distance.set(edge.to, hops + 1);
+        parent.set(edge.to, { id, edge: edge.id });
+      }
+      const remaining = pending.get(edge.to)! - 1;
+      pending.set(edge.to, remaining);
+      if (!remaining) queue.push(edge.to);
+    }
+  }
+  if (queue.length !== graph.ids.length) return { status: "cyclic" } as const;
+  const nodeIds = [end], edgeIds: string[] = [];
+  while (parent.has(end)) {
+    const step = parent.get(end)!;
+    edgeIds.push(step.edge);
+    end = step.id;
+    nodeIds.push(end);
+  }
+  return { status: "found", nodeIds: nodeIds.reverse(), edgeIds: edgeIds.reverse(), hops: edgeIds.length } as const;
+}

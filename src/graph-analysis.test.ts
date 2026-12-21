@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import {
-  alternatives, cycleExamples, cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
+  alternatives, degreeRanking, longestDagPath, cycleExamples, cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
   shortestPath, traceFlow, walk, type GraphDocument,
 } from "./core";
 
@@ -11,6 +11,9 @@ for (const ext of ["mmd", "dot", "igm.json"]) {
   const snapshot = structuredClone(result.doc);
   const index = indexGraph(result.doc);
   assert.equal(indexGraph(index), index);
+  assert.equal(longestDagPath(index).status, "cyclic");
+  assert.deepEqual(degreeRanking(index).map(n => [n.id, n.degree]),
+    [["Orders", 4], ["Queue", 3], ["Audit", 2], ["Billing", 2], ["Checkout", 1], ["Archive", 0]]);
   assert.deepEqual(graphInsights(index), {
     nodeCount: 6, edgeCount: 6, isolated: ["Archive"],
     components: [["Archive"], ["Audit", "Billing", "Checkout", "Orders", "Queue"]],
@@ -41,6 +44,17 @@ for (const ext of ["mmd", "dot", "igm.json"]) {
 }
 
 const flow = (text: string) => parseSource("flowchart LR\n" + text).doc;
+assert.equal(longestDagPath(flow("")).status, "empty");
+assert.equal(longestDagPath(flow("A --- B")).status, "undirected");
+assert.equal(longestDagPath(flow("A --> A")).status, "cyclic");
+assert.deepEqual(longestDagPath(flow("A")), { status: "found", hops: 0, nodeIds: ["A"], edgeIds: [] });
+assert.deepEqual(degreeRanking(flow("A --> B\nA --> B\nA --- B\nB --> B")), [
+  { id: "B", incoming: 3, outgoing: 1, undirected: 1, degree: 5 },
+  { id: "A", incoming: 0, outgoing: 2, undirected: 1, degree: 3 },
+]);
+const dag = flow("X --> Y\nA --> D\nA --> B\nA --> B\nB --> C\nC --> D");
+assert.deepEqual(longestDagPath(dag), { status: "found", nodeIds: ["A", "B", "C", "D"],
+  edgeIds: ["A->B#0", "B->C#0", "C->D#0"], hops: 3 });
 const mixed = flow("subgraph Group\nA --- B\nB --> C\nC --> C\nend\nD --> E --> D");
 assert.deepEqual(graphInsights(mixed), {
   nodeCount: 5, edgeCount: 5, isolated: [],
@@ -80,6 +94,13 @@ for (let mask = 0; mask < 512; mask++) {
     reach[i][j] ||= reach[i][k] && reach[k][j];
   }
   const groups = ids.map((_, i) => ids.filter((_, j) => reach[i][j] && reach[j][i]));
+  const longest = longestDagPath(doc);
+  if (reach.some((row, i) => row[i])) assert.equal(longest.status, "cyclic");
+  else {
+    assert.ok(longest.status === "found");
+    const two = doc.edges.some(a => doc.edges.some(b => a.target === b.source));
+    assert.equal(longest.hops, two ? 2 : doc.edges.length ? 1 : 0);
+  }
   const examples = cycleExamples(doc);
   assert.deepEqual(examples.map(e => e.members), cyclicGroups(doc));
   for (const { members, nodeIds, edgeIds } of examples) {
@@ -107,6 +128,8 @@ const long: GraphDocument = {
   })),
 };
 assert.deepEqual(cyclicGroups(long), []);
+const chain = longestDagPath(long);
+assert.ok(chain.status === "found" && chain.hops === size - 1);
 assert.equal(walk(long, "0", "down")?.distances.get(String(size - 1)), size - 1);
 console.log("  ok - graph analysis, 512 tiny graphs, 12k chain and three input formats");
 
