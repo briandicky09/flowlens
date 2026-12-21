@@ -104,6 +104,13 @@
       <button id="more-nodes">Show 25 more</button>
       <small>Parallel edges count separately. Loops count twice. Ties sort by ID.</small>
     </details>
+    <details id="impact" hidden>
+      <summary>Impact Analysis</summary>
+      <label>From node <select aria-label="Impact node"></select></label>
+      <small>Pick a node here or on the canvas. Each share uses all other nodes in the full graph, excluding containers. Reachability does not predict runtime failures.</small>
+      <div id="impact-route" role="status"></div>
+      <div id="impact-results"></div>
+    </details>
     <div id="cy"></div>
     <div id="empty-state">Paste Mermaid, DOT or IGM JSON to begin</div>
   </div>

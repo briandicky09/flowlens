@@ -1,3 +1,4 @@
+import { initImpact } from "./impact-panel";
 import { initInsights } from "./insights";
 import { initCycles } from "./cycles";
 import { initGroups, syncGroups } from "./groups";
@@ -53,6 +54,7 @@ let pair: ReturnType<typeof prepareComparison> = null;
 const groups = initGroups(cy);
 const activeIndex = () => traceIndex ??= indexGraph(lastDoc!);
 const focus = initFocus(cy, activeIndex, () => traceMode, () => tracedId, () => {
+  impactPanel.panel.open = false;
   insights.panel.open = false;
   cycles.panel.open = false;
   groups.reset();
@@ -64,6 +66,7 @@ document.querySelectorAll("#groups button").forEach(button =>
 const finderPanel = document.querySelector<HTMLDetailsElement>("#finder")!;
 finderPanel.addEventListener("toggle", () => {
   if (finderPanel.open) {
+    impactPanel.panel.open = false;
     insights.panel.open = false;
     cycles.panel.open = false;
     focus.reset();
@@ -77,6 +80,7 @@ const finder = initFinder(activeIndex, route => {
 });
 const insights = initInsights(activeIndex, () => {
   cycles.panel.open = false;
+  impactPanel.panel.open = false;
   enterAnalysis();
 }, id => {
   applyTrace(id);
@@ -88,8 +92,20 @@ const insights = initInsights(activeIndex, () => {
 });
 const cycles = initCycles(activeIndex, () => {
   insights.panel.open = false;
+  impactPanel.panel.open = false;
   enterAnalysis();
 }, highlightIds, clearTrace);
+
+const impactPanel = initImpact(activeIndex, () => {
+  const selected = tracedId;
+  insights.panel.open = false;
+  cycles.panel.open = false;
+  enterAnalysis();
+  return selected;
+}, ids => {
+  highlightIds(ids);
+  if (ids.size > 1) cy.fit(cy.elements(".traced:visible"), 40);
+}, clearTrace);
 
 function enterAnalysis() {
   focus.reset();
@@ -124,6 +140,7 @@ function render() {
   const singleFlow = !comparing && input?.doc.meta.diagramKind === "flow";
   cycles.load(singleFlow);
   insights.load(singleFlow);
+  impactPanel.load(singleFlow);
   groups.load(comparing ? undefined : input?.doc);
   focus.load(comparing ? undefined : input?.doc, !!input?.warnings.length);
   finder.load(comparing ? undefined : input?.doc);
@@ -280,9 +297,10 @@ cy.on("tap", "node", (ev) => {
     return;
   }
   if (focus.panel.open) focus.pick(ev.target.id());
+  else if (impactPanel.panel.open) impactPanel.pick(ev.target.id());
   else applyTrace(ev.target.id());
 });
-cy.on("tap", (ev) => { if (ev.target === cy) { focus.reset(); finder.reset(); clearTrace(); } });
+cy.on("tap", (ev) => { if (ev.target === cy) { impactPanel.reset(); focus.reset(); finder.reset(); clearTrace(); } });
 
 cy.on("mouseover", "node, edge", (ev) => {
   const d = ev.target.data();
@@ -387,6 +405,7 @@ for (const editor of [els.src, after]) editor.addEventListener("input", () => {
   if (editor === els.src) sourceName = undefined;
   fileError.hidden = true;
   jsonExport.disabled = true;
+  impactPanel.load(false);
   insights.load(false);
   cycles.load(false);
   focus.load();

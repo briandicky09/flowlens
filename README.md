@@ -56,6 +56,12 @@ Open **Graph Insights** on the default checkout example. Select the three-hop lo
 
 Try [the orders example](examples/parity/orders.mmd) for six nodes, six edges, two weak components, one isolate and one cyclic group. Filter **Degree ranking** to **Isolates** and select Archive to center and trace it. The filter changes the table only. Counts include folded nodes and exclude containers. Each parallel edge contributes separately, each self-loop contributes two ends, and undirected edges count once at each endpoint. Ties sort by ID.
 
+## Inspect reachability with Impact Analysis (v0.5 preview build)
+
+Open **Impact Analysis** and select Queue in [the orders example](examples/parity/orders.mmd). Downstream, Audit and Billing are one hop away. Orders is reachable via Billing. Select Orders to highlight Queue → Billing → Orders. Select Checkout upstream to see Checkout → Orders → Queue.
+
+Each direction counts unique reachable nodes among all other non-container nodes in the full graph. A cycle never adds the starting node. A node reachable both ways can appear in both lists. Direct means one hop, indirect means the shortest path takes at least two. A lone node shows 0 of 0 (0%). The diagram describes possible paths. It cannot predict failures or simulate removing a service.
+
 ## Compare two flowcharts
 
 Choose **Compare** to copy the current diagram into **After** on first use. Add `Queue --> Billing` to After and select Checkout on the canvas or in **Trace from node**. The report shows the added edge and the new route through Orders and Queue. Exit and re-enter comparison to keep working with the same drafts.

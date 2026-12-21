@@ -1,5 +1,5 @@
 import { indexGraph, type GraphIndex, type GraphInput } from "./graph-index";
-import { walk, type Direction } from "./reachability";
+import { walk, witness, type Direction } from "./reachability";
 
 // Collect a weak component or the reverse pass of Kosaraju's algorithm.
 function collect(graph: GraphIndex, start: string, seen: Set<string>, weak: boolean) {
@@ -72,7 +72,7 @@ export function graphInsights(input: GraphInput) {
   };
 }
 
-export function impact(input: GraphInput, start: string, direction: Direction) {
+export function impactAnalysis(input: GraphInput, start: string, direction: Direction) {
   const graph = indexGraph(input);
   const tree = walk(graph, start, direction);
   if (!tree) return null;
@@ -84,7 +84,18 @@ export function impact(input: GraphInput, start: string, direction: Direction) {
   }
   const reachable = direct.length + indirect.length;
   const possible = graph.ids.length - 1;
-  return { direct, indirect, reachable, possible, fraction: possible ? reachable / possible : 0 };
+  const summary = { direct, indirect, reachable, possible, fraction: possible ? reachable / possible : 0 };
+  // Keep one BFS tree per direction and reconstruct only the requested path.
+  return { summary, routeTo(destination: string) {
+    const nodeIds = witness(tree.parents, destination, direction);
+    if (!nodeIds.length) return null;
+    const children = direction === "up" ? nodeIds.slice(0, -1) : nodeIds.slice(1);
+    return { nodeIds, edgeIds: children.map(id => tree.via.get(id)!) };
+  } };
+}
+
+export function impact(input: GraphInput, start: string, direction: Direction) {
+  return impactAnalysis(input, start, direction)?.summary ?? null;
 }
 
 /** One directed witness per cyclic SCC. Never traverse undirected shortcuts. */

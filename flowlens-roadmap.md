@@ -146,8 +146,8 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.7 · Impact Analysis
 
-- [ ] Show upstream and downstream summaries separately with direct and indirect lists, a fraction and a shortest witness for each destination. State the denominator and avoid inferring runtime failures. Defer removal simulation.
-- [ ] Check Queue downstream on the parity graph. Audit and Billing are direct, Orders is indirect and the total is 3 of 5 (60%). Never count the starting node via a cycle.
+- [x] Show upstream and downstream summaries separately with direct and indirect lists, a fraction and a shortest witness for each destination. State the denominator and avoid inferring runtime failures. Defer removal simulation.
+- [x] Check Queue downstream on the parity graph. Audit and Billing are direct, Orders is indirect and the total is 3 of 5 (60%). Never count the starting node via a cycle.
 
 ### 5.8 · Interaction and performance
 

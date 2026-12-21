@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import {
-  alternatives, degreeRanking, longestDagPath, cycleExamples, cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
+  alternatives, degreeRanking, longestDagPath, cycleExamples, cyclicGroups, graphInsights, impactAnalysis, impact, importGraph, indexGraph, parseSource,
   shortestPath, traceFlow, walk, type GraphDocument,
 } from "./core";
 
@@ -30,6 +30,15 @@ for (const ext of ["mmd", "dot", "igm.json"]) {
   }]);
   assert.deepEqual(impact(index, "Queue", "down"), {
     direct: ["Audit", "Billing"], indirect: ["Orders"], reachable: 3, possible: 5, fraction: 0.6,
+  });
+  const down = impactAnalysis(index, "Queue", "down")!;
+  assert.deepEqual(down.routeTo("Orders"), {
+    nodeIds: ["Queue", "Billing", "Orders"], edgeIds: ["Queue->Billing#0", "Billing->Orders#0"],
+  });
+  assert.equal(down.routeTo("Queue"), null);
+  assert.equal(down.routeTo("Archive"), null);
+  assert.deepEqual(impactAnalysis(index, "Queue", "up")?.routeTo("Checkout"), {
+    nodeIds: ["Checkout", "Orders", "Queue"], edgeIds: ["Checkout->Orders#0", "Orders->Queue#0"],
   });
   assert.deepEqual(impact(index, "Queue", "up")?.direct, ["Orders"]);
   assert.deepEqual(traceFlow(index, "Checkout", "down", { maxDepth: 1 })?.nodeIds, new Set(["Checkout", "Orders"]));
@@ -72,6 +81,7 @@ const cached = indexGraph(parallel);
 assert.deepEqual(traceFlow(cached, "A", "both", { maxDepth: 0 })?.nodeIds, new Set(["A"]));
 assert.deepEqual(traceFlow(cached, "A", "down", { kinds: new Set(["async"]) })?.edgeIds, new Set(["A->B#1"]));
 assert.equal(shortestPath(cached, "A", "B", { kinds: new Set() }).status, "unreachable");
+assert.deepEqual(impactAnalysis(cached, "C", "up")?.routeTo("A")?.edgeIds, ["A->B#0", "B->C#0"]);
 assert.equal(impact(cached, "A", "down")?.direct.length, 1);
 const path = shortestPath(cached, "A", "C");
 parallel.edges.reverse();
