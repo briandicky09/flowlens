@@ -259,6 +259,10 @@ sed '/Orders --> Queue/d' examples/parity/orders.mmd | node dist/cli/flowlens.mj
 | 1 | At least one enabled error rule was violated. The report is still written. |
 | 2 | Invalid configuration, invocation or input. Read stderr. |
 
+## Review diagrams on GitHub
+
+The development branch includes a [read-only GitHub Action](docs/github-action.md). The [example workflow](.github/workflows/diagram-review.yml) compares the PR base and head, checks rules from the base and writes a Markdown job summary. The JSON report remains available to subsequent steps when a policy blocks the change. Run `npm run test:action` for a local fork simulation.
+
 ## Export a CLI report
 
 Use `--format text` (default), `--format json` or `--format markdown` on either command. Input detection is independent of the report format. After `npm run build:cli`, try these examples from the repository root.

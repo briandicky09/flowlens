@@ -275,9 +275,11 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.6 · GitHub Action
 
-- [ ] Package the CLI for a read-only workflow. Compare the selected base and head revisions, write a job summary and expose the report. Run trusted tooling with untrusted diagram data and no write credentials.
+- [x] Package the CLI for a [read-only workflow](docs/github-action.md). Compare the selected base and head revisions, write a job summary and expose the report. Run trusted tooling with untrusted diagram data and no write credentials.
 
-**Exit** — A fixture PR produces the same JSON locally and in CI. Cover missing files, forks and reruns.
+**Exit** — A [fixture PR](tests/action.mjs) produces the same JSON locally and in CI. Cover missing files, forks and reruns.
+
+- [ ] Verify the first hosted [workflow run](.github/workflows/diagram-review.yml) after the Action lands on the base branch. Confirm the summary and report output for a blocked change and its fix.
 
 ### 7.7 · Pull request comments
 
