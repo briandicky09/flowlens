@@ -351,3 +351,7 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   #tabs button:first-child { max-width: 16ch; }
   #files { padding: 14px; }
 }
+#project-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+#storage-status { font-size: 12px; color: var(--muted); }
+#local-note.storage-error { color: var(--warn); }
+#file-error { overflow-wrap: anywhere; }

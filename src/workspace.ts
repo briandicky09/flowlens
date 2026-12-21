@@ -41,6 +41,37 @@ export class Workspace {
     required(name, "Workspace name");
   }
 
+  /** Validate the entire envelope before invoking any document importer. */
+  static restore(value: unknown): Workspace {
+    function record(item: unknown): item is Record<string, unknown> {
+      return typeof item === "object" && item !== null && !Array.isArray(item);
+    }
+    if (!record(value) || value.schemaVersion !== "1.0") throw new Error("Unsupported workspace version");
+    const { id, name, documents, nextDocumentNumber: next } = value;
+    if (typeof id !== "string" || typeof name !== "string" || !Array.isArray(documents)) {
+      throw new Error("Invalid workspace metadata");
+    }
+    if (typeof next !== "number" || !Number.isSafeInteger(next) || next < 1 || next >= Number.MAX_SAFE_INTEGER) {
+      throw new Error("Invalid document counter");
+    }
+    const project = new Workspace(id, name);
+    const seen = new Set<string>();
+    const checked = documents.map((doc, i): WorkspaceDocument => {
+      if (!record(doc) || typeof doc.id !== "string" || !/^doc-[1-9][0-9]*$/.test(doc.id)
+          || Number(doc.id.slice(4)) >= next || typeof doc.name !== "string" || !doc.name.trim()
+          || typeof doc.source !== "string" || (doc.format !== undefined &&
+          (typeof doc.format !== "string" || !/^[a-z][a-z0-9-]*$/.test(doc.format)))) {
+        throw new Error("Invalid workspace document " + (i + 1));
+      }
+      if (seen.has(doc.id)) throw new Error("Duplicate document ID " + doc.id);
+      seen.add(doc.id);
+      return { id: doc.id, name: doc.name, source: doc.source, format: doc.format };
+    });
+    for (const doc of checked) project.parse(doc.id, doc);
+    project.nextDocumentNumber = next;
+    return project;
+  }
+
   get documents(): readonly WorkspaceEntry[] {
     return Array.from(this.entries.values());
   }
@@ -50,6 +81,7 @@ export class Workspace {
   }
 
   add(input: DocumentSource) {
+    if (this.nextDocumentNumber >= Number.MAX_SAFE_INTEGER - 1) throw new Error("Document IDs exhausted");
     const entry = this.parse("doc-" + this.nextDocumentNumber, input);
     this.nextDocumentNumber++;
     return entry;

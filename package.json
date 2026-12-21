@@ -8,7 +8,7 @@
     "dev": "vite",
     "release:prepare": "npm test && npm run typecheck && npm run build && npm run test:browser && node scripts/package-release.mjs",
     "build": "vite build",
-    "test:browser": "node tests/browser.mjs && node tests/workspace.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/workspace.mjs && node tests/persistence.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "preview": "vite preview",
     "test:parity": "tsx src/importer-parity.test.ts",

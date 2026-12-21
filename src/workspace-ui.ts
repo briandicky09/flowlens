@@ -1,8 +1,10 @@
+import { downloadDataUrl } from "./export";
+import type { Session } from "./session";
 import { Workspace, type WorkspaceEntry } from "./core";
 
 export function initWorkspace(initial: string, shared: boolean, editor: HTMLTextAreaElement,
-  leave: (id: string) => void, show: (id: string | null) => void, forget: (id: string) => void) {
-  const project = new Workspace("session", "Workspace");
+  leave: (id: string) => void, show: (id: string | null) => void, forget: (id: string) => void, drafts: Map<string, string>, changed: () => void) {
+  let project = new Workspace("session", "Workspace");
   const tabs = document.querySelector<HTMLElement>("#tabs")!;
   const files = document.querySelector<HTMLElement>("#documents")!;
   const drawer = document.querySelector<HTMLDialogElement>("#files")!;
@@ -39,6 +41,48 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     show(id);
     if (!id) drawer.showModal();
   }
+
+  function replace(next: Workspace, tabs: string[], selected: string | null, after: Session["drafts"]) {
+    if (active) leave(active);
+    for (const entry of project.documents) forget(entry.document.id);
+    active = null;
+    project = next;
+    open.clear();
+    for (const id of tabs) open.add(id);
+    for (const [id, text] of after) drafts.set(id, text);
+    switchTo(selected);
+  }
+
+  async function importProject(file: File) {
+    drawer.close();
+    const previous = project;
+    try {
+      const text = await file.text();
+      const next = Workspace.restore(JSON.parse(text));
+      if (project !== previous || !confirm("Replace all open and closed documents and Compare drafts with “" +
+        next.name + "”? Export first to keep a backup.")) return;
+      const tabs = next.documents.map(entry => entry.document.id);
+      replace(next, tabs, tabs[0] ?? null, []);
+    } catch (e) {
+      error.hidden = false;
+      error.textContent = "Workspace import failed. " + (e instanceof Error ? e.message : "Check the file.");
+    }
+  }
+
+  const projectFile = document.querySelector<HTMLInputElement>("#project-file")!;
+  document.querySelector("#import-workspace")!.addEventListener("click", () => projectFile.click());
+  projectFile.onchange = () => {
+    const file = projectFile.files?.[0];
+    projectFile.value = "";
+    if (file) void importProject(file);
+  };
+  document.querySelector("#export-workspace")!.addEventListener("click", () => {
+    save();
+    const blob = new Blob([JSON.stringify(project.snapshot(), null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    downloadDataUrl(url, "Workspace.flowlens.json");
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   function close(id: string) {
     const ids = [...open];
@@ -118,6 +162,7 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     document.querySelector<HTMLButtonElement>("#compare")!.disabled = !active;
     document.querySelector<HTMLButtonElement>("#export-png")!.disabled = !active;
     document.querySelector("#file-count")!.textContent = String(entries.length);
+    changed();
   }
 
   function create() {
@@ -143,6 +188,14 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
 
   async function addFiles(batch: File[]) {
     if (!batch.length) return;
+    if (batch.some(file => /\.flowlens\.json$/i.test(file.name))) {
+      if (batch.length === 1) return importProject(batch[0]);
+      drawer.close();
+      error.hidden = false;
+      error.textContent = "Open one workspace at a time, separately from diagrams.";
+      return;
+    }
+    const target = project;
     const previous = active;
     const failed: string[] = [];
     const added: WorkspaceEntry[] = [];
@@ -153,6 +206,7 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
       }
       try {
         const source = await file.text();
+        if (target !== project) return;
         const format = /\.(dot|gv)$/i.test(file.name) ? "dot" : /\.json$/i.test(file.name) ? "igm-json" : undefined;
         const entry = project.add({ name: file.name, source, format });
         added.push(entry);
@@ -189,5 +243,12 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     void addFiles(Array.from(event.dataTransfer.files));
   });
   draw();
-  return { save, get active() { return active; } };
+  function snapshot(): Omit<Session, "drafts"> {
+    const state = project.snapshot();
+    // Capture pending text without waiting for the debounced parser.
+    const documents = state.documents.map(doc => doc.id === active && doc.source !== editor.value
+      ? { id: doc.id, name: doc.name, source: editor.value } : doc);
+    return { project: { ...state, documents }, tabs: [...open], active };
+  }
+  return { save, snapshot, replace, get active() { return active; } };
 }

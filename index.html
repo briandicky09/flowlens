@@ -47,15 +47,22 @@
 <dialog id="files" aria-label="Workspace files">
   <form method="dialog"><button>Close</button></form>
   <h2>Workspace</h2>
-  <p>Drop Mermaid, DOT or IGM JSON files here. Closing a tab keeps its draft until reload.</p>
+  <p>Drop diagrams here. Workspace export includes all document sources, including closed tabs and comments. Compare drafts stay local.</p>
   <button class="new-document">+ New</button>
   <button class="open-files">Open files</button>
+  <div id="project-actions">
+    <button id="import-workspace">Import workspace</button>
+    <input hidden type="file" id="project-file" accept=".flowlens.json,.json">
+    <button id="export-workspace">Export workspace</button>
+    <button id="clear-session">Clear local session</button>
+  </div>
+  <p id="storage-status"></p>
   <div id="documents"></div>
 </dialog>
 <main>
   <div class="editor-pane">
     <label id="src-label" for="src">Mermaid, DOT or IGM JSON</label>
-    <p id="local-note">Local edits are lost on reload. Save the source or use Share.</p>
+    <p id="local-note" role="status">Checking local session…</p>
     <p id="file-error" role="alert" hidden></p>
     <p id="link-error" role="alert" hidden>Invalid diagram link. Ask for a fresh link or paste the source.</p>
     <textarea id="src" spellcheck="false" aria-label="Mermaid, DOT or IGM JSON"></textarea>

@@ -57,3 +57,24 @@ assert.notEqual(empty.document.id, badJson.document.id);
 assert.equal(ws.snapshot().nextDocumentNumber, 7);
 assert.equal(ws.snapshot().documents.length, 5);
 console.log("Workspace identity, mixed imports, warnings, invalid drafts, recovery and snapshots passed");
+
+const fixture = JSON.parse(readFileSync(new URL("../tests/fixtures/workspace-1.0.flowlens.json", import.meta.url), "utf8"));
+const reopened = Workspace.restore(fixture);
+assert.deepEqual(reopened.snapshot(), fixture);
+assert.equal(graph(reopened.get("doc-4")!).nodes[0].sourceRef?.file, "orders.mmd");
+assert.equal(reopened.get("doc-6")!.result.ok, false);
+assert.equal(reopened.add({ name: "new", source: "" }).document.id, "doc-8");
+const roundTrip = Workspace.restore(JSON.parse(JSON.stringify(ws.snapshot())));
+assert.deepEqual(roundTrip.snapshot(), ws.snapshot());
+assert.equal(graph(roundTrip.get(json.document.id)!).schemaVersion, "1.1");
+assert.deepEqual(Workspace.restore(snapshot).snapshot(), snapshot);
+for (const nextDocumentNumber of [0, 6, 0.5, "9", NaN, Infinity, Number.MAX_SAFE_INTEGER]) {
+  assert.throws(() => Workspace.restore({ ...fixture, nextDocumentNumber }));
+}
+for (const invalid of [null, [], {}, { ...fixture, schemaVersion: "2.0" }, { ...fixture, name: "" },
+  { ...fixture, documents: [...fixture.documents, fixture.documents[0]] },
+  ...[null, { id: "doc-01" }, { source: 7 }, { format: {} }, { name: " " }].map(patch =>
+    ({ ...fixture, documents: [patch && { ...fixture.documents[0], ...patch }] }))]) {
+  assert.throws(() => Workspace.restore(invalid));
+}
+console.log("Workspace 1.0 fixture, ID gaps, schema checks and mixed-document round trips passed");

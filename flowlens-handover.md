@@ -47,7 +47,7 @@ Run `npm install` once, then `npm run dev` (dev server) or `npm run build` (emit
 
 ### The viewer
 
-Split-pane editor + Cytoscape canvas, debounced live re-parse, click-to-trace with upstream/both/downstream modes, dimmed non-traced elements, hover shows source line in status bar, warnings chip with expandable panel, dagre layered layout honoring `layoutHints.direction` for flow/state/class (sequence uses a fixed-row preset instead - see `layoutOptions()`), kind-driven styles (decision=diamond, datastore=barrel, async=dashed violet, container=compound, plus the phase 1.6 class/state/sequence styling described above). Editing is in memory. Share generates a link on demand, or only a fragment on file URLs to avoid leaking local paths. Incoming fragments are read on startup and removed from the address bar. See `src/sharing.ts`.
+Split-pane editor + Cytoscape canvas, debounced live re-parse, click-to-trace with upstream/both/downstream modes, dimmed non-traced elements, hover shows source line in status bar, warnings chip with expandable panel, dagre layered layout honoring `layoutHints.direction` for flow/state/class (sequence uses a fixed-row preset instead - see `layoutOptions()`), kind-driven styles (decision=diamond, datastore=barrel, async=dashed violet, container=compound, plus the phase 1.6 class/state/sequence styling described above). Workspace drafts autosave locally in IndexedDB. Shared fragments use temporary isolated workspaces. Share generates a link on demand, or only a fragment on file URLs to avoid leaking local paths. Incoming fragments are read on startup and removed from the address bar. See `src/sharing.ts`.
 
 **Visually QA'd in a headless browser this session** (Playwright). Two real bugs were caught and fixed in `cytoscape-setup.ts`/`style.css`: Cytoscape ignores the alpha channel embedded in an `rgba()` background-color (container tint and trace highlight both rendered opaque white/amber instead of translucent - fixed via separate `background-opacity`), and the header had no mobile wrapping below 720px (downstream/fit controls got clipped - fixed with `flex-wrap` in the existing media query). Long-label wrapping, dagre spacing, and trace contrast all check out on both a small and a denser sample diagram.
 
@@ -59,7 +59,7 @@ Blueprint aesthetic: indigo ink background (#10141F), dot-grid drafting canvas, 
 
 - TypeScript strict mode, ES2022, no runtime dependencies in parser/model code
 - Tests: plain node:assert + tsx, one test file per module, keep the repo framework-free until there's a reason not to
-- Never introduce server-side logic. Keep source in memory and share only on explicit request.
+- Never introduce server-side logic. Keep source local and share only on explicit request.
 - Formatting: no em dashes in any user-facing copy or docs, use "-" instead
 
 ## Known parser gaps (deferred, in priority order)
@@ -79,7 +79,7 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 ## Suggested next session
 
-Start **6.3 Workspace Persistence** in the [technical roadmap](flowlens-roadmap.md). The in-memory [file list and tabs](src/workspace-ui.ts) use Workspace via src/core.ts. main.ts keeps per-document view state and comparison drafts. snapshot() contains only project metadata, source documents and the allocation counter. Define a validated restore boundary before adding IndexedDB, session recovery and file export. Keep incoming share links isolated from saved projects. Newcomer feedback on v0.5 remains open.
+Start **6.4 Entity Index** in the [technical roadmap](flowlens-roadmap.md). Use Workspace document IDs with local element IDs. Exclude invalid drafts from derived indexes. [Workspace.restore](src/workspace.ts) rebuilds validated inputs, [session.ts](src/session.ts) stores tab order, active ID and After drafts with optimistic revision checks. Portable files contain the 1.0 project only. Preserve the fixture and isolated Share behavior. Newcomer feedback on v0.5 remains open.
 
 See the [performance baseline](docs/performance.md) for benchmark conditions. Path Finder uses the full graph. Focus Mode restores the original positions and viewport on exit. Cycle Detection highlights one directed route per group via cycleExamples. Graph Insights uses graphInsights, degreeRanking and longestDagPath on the full active index. Its subset selector only filters the table. Impact Analysis keeps one BFS tree per direction and reconstructs individual routes on demand. Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
 

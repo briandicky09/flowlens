@@ -1,3 +1,4 @@
+import { startSession } from "./session";
 import { initWorkspace } from "./workspace-ui";
 import { initImpact } from "./impact-panel";
 import { initInsights } from "./insights";
@@ -446,6 +447,7 @@ function leave(id: string) {
   finderPanel.open = false;
 }
 
+let autosave: (() => void) | undefined;
 const workspace = initWorkspace(els.src.value, shared, els.src, leave, id => {
   initialized = !!id && drafts.has(id);
   after.value = id ? drafts.get(id) ?? "" : "";
@@ -453,7 +455,7 @@ const workspace = initWorkspace(els.src.value, shared, els.src, leave, id => {
 }, id => {
   views.delete(id);
   drafts.delete(id);
-});
+}, drafts, () => autosave?.());
 
 function setComparison(enabled: boolean) {
   comparing = enabled;
@@ -463,9 +465,6 @@ function setComparison(enabled: boolean) {
   const label = comparing ? "Before" : "Mermaid, DOT or IGM JSON";
   document.getElementById("src-label")!.textContent = label;
   els.src.setAttribute("aria-label", label);
-  document.getElementById("local-note")!.textContent = comparing
-    ? "Edit After to compare. Both drafts are lost on reload."
-    : "Local edits are lost on reload. Save the source or use Share.";
   cy.resize();
 }
 
@@ -489,6 +488,7 @@ compare.addEventListener("click", () => {
 });
 selector.addEventListener("change", () => selector.value ? applyTrace(selector.value) : clearTrace());
 for (const editor of [els.src, after]) editor.addEventListener("input", () => {
+  autosave?.();
   fileError.hidden = true;
   jsonExport.disabled = true;
   impactPanel.load(false);
@@ -501,4 +501,17 @@ for (const editor of [els.src, after]) editor.addEventListener("input", () => {
   debounce = setTimeout(render, 300);
 });
 
-render();
+// Resolve the initial workspace before drawing anything. Replacing the demo
+// during Cytoscape's first paint can invalidate its in-flight element set.
+let restoredSession = false;
+document.body.inert = true;
+startSession(shared, () => {
+  if (workspace.active && initialized) drafts.set(workspace.active, after.value);
+  return { ...workspace.snapshot(), drafts: [...drafts] };
+}, restored => {
+  workspace.replace(restored.project, restored.tabs, restored.active, restored.drafts);
+  restoredSession = true;
+}).then(save => {
+  if (!restoredSession) render();
+  autosave = save;
+}).finally(() => { document.body.inert = false; });

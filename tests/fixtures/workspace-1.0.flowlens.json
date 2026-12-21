@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "id": "store",
+  "name": "Order processing",
+  "nextDocumentNumber": 8,
+  "documents": [
+    { "id": "doc-4", "name": "orders.mmd", "source": "flowchart LR\nCheckout --> Orders" },
+    { "id": "doc-1", "name": "orders.dot", "source": "digraph { Orders -> Queue }", "format": "dot" },
+    { "id": "doc-6", "name": "draft.json", "source": "{", "format": "igm-json" }
+  ]
+}

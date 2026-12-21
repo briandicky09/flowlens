@@ -184,10 +184,10 @@ A developer can find one service in several diagrams, decide which occurrences r
 
 ### 6.3 · Workspace Persistence
 
-- [ ] Validate versioned `.flowlens.json` snapshots before replacement. Reject duplicate IDs, invalid counters and unsupported versions without changing the open project. Rebuild derived results. Add migration fixtures.
-- [ ] Add IndexedDB autosave, local session restore, export and clear actions. Explain local retention, handle quota failures and keep manual export available. Update privacy copy before enabling storage.
+- [x] Validate versioned `.flowlens.json` snapshots before replacement. Reject duplicate IDs, invalid counters and unsupported versions without changing the open project. Rebuild derived results. Keep the [1.0 fixture](tests/fixtures/workspace-1.0.flowlens.json) as the baseline for future migrations.
+- [x] Add IndexedDB autosave, local session restore, export and clear actions. Explain local retention, handle quota failures and keep manual export available. Update privacy copy before enabling storage.
 
-**Exit** — Round-trip mixed documents, invalid drafts and gaps in IDs. Preserve order and allocate a fresh ID after restore. Reopen offline without leaking other documents into share links.
+**Exit** — Round-trip mixed documents, invalid drafts and gaps in IDs. Preserve order and allocate a fresh ID after restore. Reopen offline without leaking other documents into share links. [Session tests](tests/persistence.mjs) cover cancellation, conflicts, unavailable storage, quota failure and clearing.
 
 ### 6.4 · Entity Index
 

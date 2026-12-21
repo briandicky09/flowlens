@@ -10,11 +10,19 @@ Download **FlowLens-v0.5.0.html** from the release assets and open it in a deskt
 
 ## Work with several documents (v0.6 preview)
 
-Build from source to try the in-memory workspace. Select **Open files** or drop multiple Mermaid (.mmd, .mermaid, .txt), directed DOT (.dot, .gv) and IGM JSON files onto the page. Each opens in its own tab. Invalid diagrams stay editable. **+ New** creates a blank document. **Files** lists open and closed documents and lets you rename or delete them. Closing a tab keeps its draft. Deletion requires confirmation.
+Build from source to try the local workspace. Select **Open files** or drop multiple Mermaid (.mmd, .mermaid, .txt), directed DOT (.dot, .gv) and IGM JSON files onto the page. Each opens in its own tab. Invalid diagrams stay editable. **+ New** creates a blank document. **Files** lists open and closed documents and lets you rename or delete them. Closing a tab keeps its draft. Deletion requires confirmation.
 
 Switch tabs to return to a selection, search, node positions and camera. Changing the graph structure can trigger a fresh layout. **Compare** uses the active source as Before. **Copy from…** copies another document into the separate After draft. Editing After leaves that file unchanged. Switching documents exits comparison and keeps each document’s After draft.
 
-**Reloading discards all workspace drafts.** Keep a separate copy of your sources. Share includes only the active source. This preview has no session restore or workspace export.
+### Save, reopen and transfer a project
+
+The preview autosaves to IndexedDB in this browser profile at this page path. Wait for **Saved locally** before closing. Reopening the same viewer restores document sources (including invalid drafts and closed tabs), open tabs, the active document and After drafts. Camera positions and analysis selections are temporary. A shared link opens a separate temporary workspace without loading or replacing your local project.
+
+- **Files → Export workspace** downloads all document names and sources, including comments, as `.flowlens.json`. The portable file omits comparison drafts, tab state and derived graphs. Review it before sending it to others.
+- **Files → Import workspace** or dropping one workspace file validates it before asking to replace the current project. Existing drafts will be replaced on confirmation. Try the [Workspace 1.0 example](tests/fixtures/workspace-1.0.flowlens.json) with an intentionally broken JSON draft.
+- **Files → Clear local session** deletes the saved copy and pauses autosave in this tab. The current documents stay open. **Enable autosave** saves them again.
+
+Browser storage is local to the current profile. A different path, browser, private window or downloaded HTML file can have different storage. Keep a separate export. If storage is unavailable, full or changed by another tab, export your work before reloading. The published v0.5.0 viewer still keeps edits in memory only.
 
 ## Try the Checkout example
 
@@ -115,9 +123,9 @@ Choose **Export JSON** to save the graph, or **Open files** to add a saved graph
 
 ## Save and share
 
-Edits live in memory. Save the source text before reloading. PNG export saves a picture only.
+Use workspace export for all source files in the preview. PNG export saves a picture only.
 
-**Share** prepares a compressed copy of the complete source, including comments. Anyone with the link can recover the text. Review it before copying. A local HTML file produces only a fragment starting with `#` so your local path stays private. Append it to the address of another copy of FlowLens and open the combined address in a new tab. The viewer removes the fragment from the address bar on load. Long diagrams may exceed link limits, so share a source file instead when needed.
+**Share** prepares a compressed copy of the active document only, including comments. Anyone with the link can recover the text. Review it before copying. A local HTML file produces only a fragment starting with `#` so your local path stays private. Append it to the address of another copy of FlowLens and open the combined address in a new tab. The viewer removes the fragment from the address bar on load. Long diagrams may exceed link limits, so share a source file instead when needed.
 
 ## What parses
 
