@@ -43,6 +43,46 @@ try {
   assert.match(partial.stdout, /Nodes: 2\nEdges: 1/);
   assert.doesNotMatch(partial.stdout, /warning|Phantom/);
   console.log("Standalone CLI passed for files, stdin, formats, warnings and errors");
+  const before = "flowchart LR\nA --> B";
+  const after = "flowchart LR\nA\nB --> C";
+  const review = (left, right, args = [], status = 0) => {
+    writeFileSync(join(cwd, "old.mmd"), left);
+    writeFileSync(join(cwd, "new.mmd"), right);
+    return run(["diff", "old.mmd", "new.mmd", ...args], "", status);
+  };
+  const endpoints = ["--from", "A", "--to", "B"];
+  assert.equal(review(before, before).stdout, "No structural changes.\n");
+  const lost = review(before, after, endpoints);
+  assert.match(lost.stdout, /removed edge A → B \[before old.mmd:2\]/);
+  assert.match(lost.stdout, /added edge B → C \[after new.mmd:3\]/);
+  assert.match(lost.stdout, /added node C/);
+  assert.match(lost.stdout, /Route: A → B \(lost\)\n  before: A → B\n  after: unreachable/);
+  assert.match(review(after, before, endpoints).stdout, /\(new\)/);
+  assert.match(review(before, "flowchart LR\nA", endpoints).stdout, /unknown endpoint/);
+  const changed = review("flowchart LR\nA[Old] -->|read| B", "flowchart LR\nA[New] -->|write| B");
+  assert.match(changed.stdout, /modified node A .*"Old" → "New"/);
+  assert.match(changed.stdout, /modified edge A → B .*"read" → "write"/);
+  const parallel = review("flowchart LR\nA -->|one| B\nA -->|two| B",
+    "flowchart LR\nA -->|three| B\nA -->|four| B");
+  assert.match(parallel.stderr, /Ambiguous parallel edges/);
+  assert.equal(parallel.stdout.match(/removed edge/g).length, 2);
+  assert.equal(parallel.stdout.match(/added edge/g).length, 2);
+  assert.doesNotMatch(parallel.stdout, /modified/);
+  const warnings = review(before + "\n???", before + "\n???", endpoints);
+  assert.match(warnings.stderr, /before old.mmd:3/);
+  assert.match(warnings.stderr, /after new.mmd:3/);
+  assert.match(warnings.stdout, /Incomplete comparison/);
+  assert.doesNotMatch(warnings.stdout, /No structural changes|\(unchanged\)/);
+  assert.match(review(before, "sequenceDiagram\nA->>B: hello", [], 2).stderr, /diagram-kind/);
+  assert.match(review(before, "", [], 2).stderr, /contain nodes/);
+  const errors = review("erDiagram", "{", [], 2);
+  assert.match(errors.stderr, /before old.mmd:1/);
+  assert.match(errors.stderr, /after new.mmd/);
+  review(before, after);
+  assert.match(run(["diff", "old.mmd", "-", ...endpoints], after).stdout, /\(lost\)/);
+  for (const args of [["diff", "-", "-"], ["diff", "old.mmd", "new.mmd", "--from", "A"],
+    ["analyze", "old.mmd", ...endpoints]]) run(args, "", 2);
+  console.log("Diff CLI passed for reachability, structural changes and diagnostics");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

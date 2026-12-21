@@ -257,9 +257,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.3 · Diff CLI
 
-- [ ] Add `flowlens diff <before> <after>` over reviewChanges. Preserve side-specific warnings, ambiguous edges and source lines. Show added, removed and modified nodes and edges. Reuse reachability queries for explicitly selected endpoints.
+- [x] Add `flowlens diff <before> <after>` over reviewChanges. Preserve side-specific warnings, ambiguous edges and source lines. Show added, removed and modified nodes and edges. Reuse reachability queries for explicitly selected endpoints.
 
-**Exit** — Verify identical inputs, a removed route, parallel edges and incompatible diagrams against the viewer. A failed comparison cannot produce a clean verdict.
+**Exit** — Verify identical inputs, a removed route, parallel edges and incompatible diagrams in the [CLI](tests/cli.mjs) and [viewer](tests/browser.mjs). Use `--from` and `--to` for a route check. A failed comparison cannot produce a clean verdict.
 
 ### 7.4 · Portable reports
 

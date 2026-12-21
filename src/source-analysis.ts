@@ -1,3 +1,4 @@
+import { shortestPath } from "./reachability";
 import { graphInsights } from "./graph-analysis";
 import { compareGraphs } from "./graph-diff";
 import type { ImportOptions } from "./importer";
@@ -31,7 +32,7 @@ export function compareSources(before: GraphSource, after: GraphSource) {
 }
 
 /** Stable review data for automation. Leave timestamped IGM metadata in the viewer. */
-export function reviewChanges(before: GraphSource, after: GraphSource) {
+export function reviewChanges(before: GraphSource, after: GraphSource, route?: { from: string; to: string }) {
   const result = compareSources(before, after);
   const diagnostics = (input: typeof result.left) => input.ok
     ? { ok: true, format: input.format, warnings: input.warnings } as const
@@ -40,5 +41,10 @@ export function reviewChanges(before: GraphSource, after: GraphSource) {
   const right = diagnostics(result.right);
   if (!result.ok) return { ok: false, reason: result.reason, left, right } as const;
   const { nodes, edges } = result.diff;
-  return { ok: true, left, right, nodes, edges, ambiguities: result.ambiguities } as const;
+  const paths = route && {
+    from: route.from, to: route.to,
+    before: shortestPath(result.left.doc, route.from, route.to),
+    after: shortestPath(result.right.doc, route.from, route.to),
+  };
+  return { ok: true, left, right, nodes, edges, ambiguities: result.ambiguities, paths } as const;
 }

@@ -210,6 +210,25 @@ The generated file runs on its own. On macOS or Linux you can copy it to a direc
 
 Metrics go to stdout. Warnings go to stderr with the source and line number. A partial graph returns 0 with warnings, so check diagnostics before trusting the counts. Invalid arguments, unreadable files, failed imports and inputs without nodes return 2 and no report. Run `npm run test:cli` to verify the standalone executable.
 
+## Compare two diagrams from the terminal
+
+Run `flowlens diff before.mmd after.mmd` for structural changes. Add `--from` and `--to` together to check reachability by node ID. For example, remove one edge in memory and compare the result with the original file.
+
+```sh
+sed '/Orders --> Queue/d' examples/parity/orders.mmd | node dist/cli/flowlens.mjs diff examples/parity/orders.mmd - --from Checkout --to Queue
+```
+
+```text
+removed edge Orders → Queue [before examples/parity/orders.mmd:3]
+Route: Checkout → Queue (lost)
+  before: Checkout → Orders → Queue
+  after: unreachable
+```
+
+Each input must be a compatible flow graph. One side can read stdin using `-`. Format detection runs independently unless `--input-format` overrides both sides. The report lists source locations when available. Ambiguous parallel edges appear as separate additions and removals with a warning on stderr.
+
+Each reachable side shows a shortest path. A route is lost only when both endpoints remain and no path connects them. A missing endpoint or incomplete import prevents a definitive loss verdict. An unchanged reachability status can have different paths. Changes alone return 0. Invalid inputs and incompatible diagrams return 2 with no report.
+
 ## Run FlowLens Core in Node.js
 
 On the development branch, run `npm run test:core` after installing dependencies. This builds and tests a standalone ES module. Run `npm run build:core` to rebuild it after a viewer build, which replaces dist. From the repository root run `node --input-type=module` with the following input via stdin.

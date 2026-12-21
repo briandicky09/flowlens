@@ -247,6 +247,9 @@ try {
   await page.selectOption("#path-node", "A");
   assert.match(await paths.innerText(), /Lost.*A → B/);
   assert.doesNotMatch(await paths.innerText(), /→ C/);
+  await input.fill("flowchart LR\nA -->|one| B\nA -->|two| B");
+  await after.fill("flowchart LR\nA -->|three| B\nA -->|four| B");
+  await page.locator("#changes").getByText(/Ambiguous parallel edges/).waitFor();
   await page.click("#compare");
   assert.equal(page.url(), artifact.href);
   await input.fill("gantt");
