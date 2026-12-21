@@ -5,8 +5,8 @@ import { downloadDataUrl } from "./export";
 import type { Session } from "./session";
 import { Workspace, type WorkspaceEntry } from "./core";
 
-export function initWorkspace(initial: string, shared: boolean, editor: HTMLTextAreaElement,
-  leave: (id: string) => void, show: (id: string | null) => void, forget: (id: string) => void, locate: (id: string) => void, drafts: Map<string, string>, changed: () => void) {
+export function initWorkspace<View>(initial: string, shared: boolean, editor: HTMLTextAreaElement,
+  leave: (id: string) => View | undefined, show: (id: string | null, saved?: View) => void, forget: (id: string) => void, locate: (id: string) => void, drafts: Map<string, string>, changed: () => void) {
   let project = new Workspace("session", "Workspace");
   const tabs = document.querySelector<HTMLElement>("#tabs")!;
   const files = document.querySelector<HTMLElement>("#documents")!;
@@ -27,11 +27,36 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     return next;
   }
 
-  function switchTo(id: string | null) {
+  type Stop = { id: string; source: string; view?: View };
+  const past: Stop[] = [], future: Stop[] = [];
+  const back = document.querySelector<HTMLButtonElement>("#nav-back")!;
+  const forward = document.querySelector<HTMLButtonElement>("#nav-forward")!;
+
+  function updateNavigation() {
+    for (const [button, stack, label] of [[back, past, "Back"], [forward, future, "Forward"]] as const) {
+      const target = stack[stack.length - 1];
+      button.disabled = !target;
+      button.title = target ? label + " · " + project.get(target.id)!.document.name : label;
+    }
+  }
+
+  function travel(from: Stop[]) {
+    const stop = from.pop();
+    if (stop) switchTo(stop.id, stop, from === past ? future : past);
+  }
+  back.onclick = () => travel(past);
+  forward.onclick = () => travel(future);
+
+  function switchTo(id: string | null, restore?: Stop, destination = past, jump = false) {
     drawer.close();
     if (active) {
       save();
-      leave(active);
+      const view = leave(active);
+      if (id && (restore || jump || id !== active)) {
+        if (!restore) future.length = 0;
+        destination.push({ id: active, source: project.get(active)!.document.source, view });
+        if (destination.length > 50) destination.shift();
+      }
     }
     active = id;
     if (id) open.add(id);
@@ -41,7 +66,8 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     document.querySelector<HTMLElement>("#link-error")!.hidden = true;
     document.querySelector<HTMLButtonElement>("#share")!.disabled = !editor.value.trim();
     draw();
-    show(id);
+    // A changed source may reuse an old element ID or line for a different node.
+    show(id, restore && restore.source === editor.value ? restore.view : undefined);
     if (!id) drawer.showModal();
   }
 
@@ -51,7 +77,7 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
   }
 
   function visit(item: SourceTarget) {
-    switchTo(item.documentId);
+    switchTo(item.documentId, undefined, past, true);
     if (item.elementId) locate(item.elementId);
     const result = project.get(item.documentId)?.result;
     if (item.line && result?.ok && result.format !== "igm-json") {
@@ -75,6 +101,7 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     if (active) leave(active);
     for (const entry of project.documents) forget(entry.document.id);
     active = null;
+    past.length = future.length = 0;
     project = next;
     open.clear();
     for (const id of tabs) open.add(id);
@@ -134,6 +161,7 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
   }
 
   function draw() {
+    updateNavigation();
     const entries = project.documents;
     const names = new Set<string>(), duplicates = new Set<string>();
     for (const { document: { name } } of entries) {
@@ -160,6 +188,11 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
       const remove = button("Delete", () => {
         if (!confirm("Delete “" + title + "” and its drafts from this workspace?")) return;
         close(id);
+        for (const stack of [past, future]) {
+          for (let i = stack.length - 1; i >= 0; i--) {
+            if (stack[i].id === id) stack.splice(i, 1);
+          }
+        }
         project.remove(id);
         forget(id);
         draw();

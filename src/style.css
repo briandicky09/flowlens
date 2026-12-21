@@ -413,3 +413,10 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
 .search-hints { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 11px var(--mono); color: var(--muted); }
 .search-hints [role=status] { margin-right: auto; color: var(--data); }
 @media (max-width: 720px) { #open-search kbd { display: none; } }
+
+#workspace button:disabled { opacity: .4; cursor: default; color: var(--muted); }
+@media (max-width: 550px) {
+  #workspace { flex-wrap: wrap; }
+  #workspace #tabs { order: 1; flex-basis: 100%; }
+  #open-search kbd { display: none; }
+}

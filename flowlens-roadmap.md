@@ -220,9 +220,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 6.8 · Cross-document Navigation
 
-- [ ] Jump between confirmed occurrences and source locations. Store back and forward history using stable IDs and viewport state. Handle renamed or missing destinations.
+- [x] Jump between confirmed occurrences and source locations. Store back and forward history using stable IDs and viewport state. Handle renamed or missing destinations.
 
-**Exit** — Navigate architecture → sequence → state and back without losing selection or opening an unrelated match.
+**Exit** — Navigate architecture → sequence → state and back without losing selection or opening an unrelated match. See [browser checks](tests/global-search.mjs) for camera, source selection, rename and deletion.
 
 ### 6.9 · Workspace Insights
 

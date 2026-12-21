@@ -13,6 +13,10 @@ export function initSearchPanel(current: () => Workspace, visit: (hit: Workspace
   function open() {
     if (dialog.open || document.body.inert) return;
     const previous = document.activeElement;
+    const cursor = previous instanceof HTMLTextAreaElement ? [previous.selectionStart, previous.selectionEnd] as const : null;
+    function restoreCursor() {
+      if (previous instanceof HTMLTextAreaElement && cursor) previous.setSelectionRange(...cursor);
+    }
     const project = current();
     const index = workspaceSearch(project);
     let results: WorkspaceHit[] = [];
@@ -28,6 +32,7 @@ export function initSearchPanel(current: () => Workspace, visit: (hit: Workspace
       if (!results[i]) return;
       dialog.onclose = null;
       dialog.close();
+      restoreCursor();
       visit(results[i]);
       cleanup();
     }
@@ -99,6 +104,7 @@ export function initSearchPanel(current: () => Workspace, visit: (hit: Workspace
       cleanup();
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
       else trigger.focus();
+      restoreCursor();
     };
     dialog.showModal();
     query.focus();

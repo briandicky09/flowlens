@@ -445,10 +445,12 @@ function leave(id: string) {
   els.warnPanel.classList.remove("open");
   els.warnChip.setAttribute("aria-expanded", "false");
   finderPanel.open = false;
+  return views.get(id);
 }
 
 let autosave: (() => void) | undefined;
-const workspace = initWorkspace(els.src.value, shared, els.src, leave, id => {
+const workspace = initWorkspace(els.src.value, shared, els.src, leave, (id, saved) => {
+  if (id && saved) views.set(id, saved);
   initialized = !!id && drafts.has(id);
   after.value = id ? drafts.get(id) ?? "" : "";
   restoreView(id);

@@ -44,6 +44,12 @@ Press **Cmd/Ctrl + K** or choose **Find** to search document names, entity label
 
 Try “Orders API” in the [sample workspace](tests/fixtures/workspace-1.2.flowlens.json). The exact alias opens OrderService in architecture.mmd. The participant with the same name in legacy.mmd is listed separately. Invalid drafts remain searchable by filename.
 
+### Navigate between diagrams
+
+Use **←** and **→** beside Find to revisit tabs and jumps from search or Entity Lens. Each visit remembers the camera, selection and source position. Closed tabs reopen by document ID, even after a rename. Deleted documents are skipped. A new jump clears the forward path.
+
+History keeps up to 50 steps in memory. Reloading or replacing the workspace clears it. Going back keeps current edits and does not undo changes.
+
 ### Save, reopen and transfer a project
 
 The preview autosaves to IndexedDB in this browser profile at this page path. Wait for **Saved locally** before closing. Reopening the same viewer restores document sources (including invalid drafts and closed tabs), open tabs, the active document and After drafts. Camera positions and analysis selections are temporary. A shared link opens a separate temporary workspace without loading or replacing your local project.
