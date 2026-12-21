@@ -1,3 +1,4 @@
+import { Lifecycles, type LifecycleBinding } from "./entity-lens";
 import { EntityMatching, type MatchRecord } from "./entity-matching";
 import { EntityIndex } from "./entity-index";
 import type { ImportResult } from "./importer";
@@ -15,7 +16,8 @@ export interface WorkspaceDocument extends DocumentSource {
 }
 
 export interface WorkspaceSnapshot {
-  readonly schemaVersion: "1.0" | "1.1";
+  readonly schemaVersion: "1.0" | "1.1" | "1.2";
+  readonly lifecycles?: readonly LifecycleBinding[];
   readonly matching?: readonly MatchRecord[];
   readonly id: string;
   readonly name: string;
@@ -37,6 +39,7 @@ function required(value: string, field: string) {
  * are local to the workspace and never depend on a file name or graph node. */
 export class Workspace {
   readonly entities = new EntityIndex(this);
+  readonly lifecycles = new Lifecycles(this);
   readonly matching = new EntityMatching(this);
   private readonly entries = new Map<string, WorkspaceEntry>();
   private nextDocumentNumber = 1;
@@ -51,7 +54,7 @@ export class Workspace {
     function record(item: unknown): item is Record<string, unknown> {
       return typeof item === "object" && item !== null && !Array.isArray(item);
     }
-    if (!record(value) || (value.schemaVersion !== "1.0" && value.schemaVersion !== "1.1")) throw new Error("Unsupported workspace version");
+    if (!record(value) || (value.schemaVersion !== "1.0" && value.schemaVersion !== "1.1" && value.schemaVersion !== "1.2")) throw new Error("Unsupported workspace version");
     const { id, name, documents, nextDocumentNumber: next } = value;
     if (typeof id !== "string" || typeof name !== "string" || !Array.isArray(documents)) {
       throw new Error("Invalid workspace metadata");
@@ -73,8 +76,10 @@ export class Workspace {
       return { id: doc.id, name: doc.name, source: doc.source, format: doc.format };
     });
     for (const doc of checked) project.parse(doc.id, doc);
-    if (value.schemaVersion === "1.1") project.matching.restore(value.matching);
+    if (value.schemaVersion !== "1.0") project.matching.restore(value.matching);
     else if ("matching" in value) throw new Error("Matching requires workspace version 1.1");
+    if (value.schemaVersion === "1.2") project.lifecycles.restore(value.lifecycles);
+    else if ("lifecycles" in value) throw new Error("Lifecycle bindings require workspace version 1.2");
     project.nextDocumentNumber = next;
     return project;
   }
@@ -109,15 +114,18 @@ export class Workspace {
   remove(id: string) {
     if (!this.entries.delete(id)) return false;
     this.matching.forgetDocument(id);
+    this.lifecycles.forgetDocument(id);
     return true;
   }
 
   /** Only authoritative inputs belong in the versioned project model. */
   snapshot(): WorkspaceSnapshot {
     const decisions = this.matching.decisions;
+    const lifecycles = this.lifecycles.all;
     return {
-      schemaVersion: decisions.length ? "1.1" : "1.0", id: this.id, name: this.name,
-      ...(decisions.length ? { matching: decisions } : {}),
+      schemaVersion: lifecycles.length ? "1.2" : decisions.length ? "1.1" : "1.0", id: this.id, name: this.name,
+      ...(decisions.length || lifecycles.length ? { matching: decisions } : {}),
+      ...(lifecycles.length ? { lifecycles } : {}),
       nextDocumentNumber: this.nextDocumentNumber,
       documents: this.documents.map(entry => entry.document),
     };

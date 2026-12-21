@@ -380,3 +380,21 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
 #match-results > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line-faint); font: 12px/1.5 var(--mono); }
 #match-results span { width: 100%; }
 #match-results span:only-child { color: var(--data); }
+
+.occurrence { display: flex; align-items: center; }
+#entity-list .open-lens { width: auto; color: var(--trace); border: 1px solid var(--line-faint); }
+#lens { width: min(600px, 96vw); max-height: 86dvh; overflow-wrap: anywhere; }
+#lens form { float: right; }
+#lens small { color: var(--data); font: 12px var(--mono); }
+#lens h3 { margin: 18px 0 6px; font: 13px var(--mono); color: var(--trace); }
+#lens p { font-size: 13px; line-height: 1.5; }
+#lens .jump { display: block; width: 100%; text-align: left; padding: 8px; margin: 4px 0; font-size: 13px; overflow-wrap: anywhere; }
+#lens .jump:hover { background: var(--ink-raise); }
+#lens .jump small, #lens code { display: block; color: var(--muted); padding-top: 4px; }
+#lens select { background: var(--ink-raise); color: var(--paper); padding: 6px; max-width: 100%; margin: 6px; }
+#lens button:disabled { opacity: .5; }
+
+#lens nav { display: flex; gap: 6px; flex-wrap: wrap; }
+#lens nav button { color: var(--data); }
+#lens-body h3 { scroll-margin-top: 12px; }
+#lens-body .jump small { overflow-wrap: anywhere; }

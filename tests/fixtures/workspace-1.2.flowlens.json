@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.2",
+  "id": "sales",
+  "name": "Service identities",
+  "nextDocumentNumber": 7,
+  "documents": [
+    {
+      "id": "doc-1",
+      "name": "architecture.mmd",
+      "source": "flowchart LR\nCheckout --> OrderService"
+    },
+    {
+      "id": "doc-2",
+      "name": "deployment.dot",
+      "source": "digraph { Gateway -> \"order-service\" }"
+    },
+    {
+      "id": "doc-3",
+      "name": "legacy.mmd",
+      "source": "sequenceDiagram\nparticipant Orders as Orders API\nBilling->>Orders: read"
+    },
+    {
+      "id": "doc-4",
+      "name": "messages.mmd",
+      "source": "sequenceDiagram\nparticipant Checkout\nparticipant Orders\nCheckout->>Orders: submit\nCheckout->>Orders: validate\nOrders-->>Checkout: accepted"
+    },
+    {
+      "id": "doc-5",
+      "name": "model.mmd",
+      "source": "classDiagram\nclass OrderService {\n  +String orderId\n  +submit() void\n}"
+    },
+    {
+      "id": "doc-6",
+      "name": "lifecycle.mmd",
+      "source": "stateDiagram-v2\n[*] --> Pending\nPending --> Approved\nApproved --> [*]"
+    }
+  ],
+  "matching": [
+    {
+      "type": "alias",
+      "left": [
+        "doc-1",
+        "OrderService",
+        "node",
+        "OrderService",
+        "flow"
+      ],
+      "alias": "Orders API"
+    },
+    {
+      "type": "confirm",
+      "left": [
+        "doc-1",
+        "OrderService",
+        "node",
+        "OrderService",
+        "flow"
+      ],
+      "right": [
+        "doc-2",
+        "order-service",
+        "node",
+        "order-service",
+        "flow"
+      ]
+    },
+    {
+      "type": "reject",
+      "left": [
+        "doc-1",
+        "OrderService",
+        "node",
+        "OrderService",
+        "flow"
+      ],
+      "right": [
+        "doc-3",
+        "Orders",
+        "participant",
+        "Orders API",
+        "sequence"
+      ]
+    },
+    {
+      "type": "confirm",
+      "left": [
+        "doc-1",
+        "OrderService",
+        "node",
+        "OrderService",
+        "flow"
+      ],
+      "right": [
+        "doc-4",
+        "Orders",
+        "participant",
+        "Orders",
+        "sequence"
+      ]
+    },
+    {
+      "type": "confirm",
+      "left": [
+        "doc-1",
+        "OrderService",
+        "node",
+        "OrderService",
+        "flow"
+      ],
+      "right": [
+        "doc-5",
+        "OrderService",
+        "class",
+        "OrderService",
+        "class"
+      ]
+    },
+    {
+      "type": "confirm",
+      "left": [
+        "doc-1",
+        "Checkout",
+        "node",
+        "Checkout",
+        "flow"
+      ],
+      "right": [
+        "doc-4",
+        "Checkout",
+        "participant",
+        "Checkout",
+        "sequence"
+      ]
+    }
+  ],
+  "lifecycles": [
+    {
+      "owner": [
+        "doc-1",
+        "OrderService",
+        "node",
+        "OrderService",
+        "flow"
+      ],
+      "stateDocumentId": "doc-6"
+    }
+  ]
+}

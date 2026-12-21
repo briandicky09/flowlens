@@ -1,12 +1,18 @@
+import { initLens, type SourceTarget } from "./lens-panel";
 import { initMatchingPanel } from "./matching-panel";
 import type { EntityOccurrence, Workspace } from "./core";
 
-export function initEntityPanel(current: () => Workspace, visit: (item: EntityOccurrence) => void, changed: () => void) {
+export function initEntityPanel(current: () => Workspace, visit: (item: SourceTarget) => void, changed: () => void) {
   const panel = document.querySelector<HTMLDialogElement>("#entities")!;
   const list = panel.querySelector<HTMLElement>("#entity-list")!;
   const summary = panel.querySelector<HTMLElement>("#entity-summary")!;
 
   const resetMatching = initMatchingPanel(current, changed);
+
+  const openLens = initLens(current, target => {
+    panel.close();
+    visit(target);
+  }, changed);
 
   function row(item: EntityOccurrence) {
     const button = document.createElement("button");
@@ -22,15 +28,38 @@ export function initEntityPanel(current: () => Workspace, visit: (item: EntityOc
       const live = current().entities.get(item);
       if (live !== item) return populate();
       panel.close();
-      visit(item);
+      visit({ ...item, line: item.sourceRef?.startLine });
     };
-    return button;
+    const lens = document.createElement("button");
+    lens.textContent = "Lens";
+    lens.className = "open-lens";
+    lens.setAttribute("aria-label", "Lens for " + item.elementId + " in " + item.documentName);
+    lens.onclick = () => current().entities.get(item) === item ? openLens(item) : populate();
+    const row = document.createElement("div");
+    row.className = "occurrence";
+    row.append(button, lens);
+    return row;
   }
 
   function populate() {
     const project = current();
     const entries = project.documents;
     list.replaceChildren();
+    for (const binding of project.lifecycles.all) {
+      if (project.lifecycles.activeOwner(binding)) continue;
+      const warning = document.createElement("p");
+      warning.textContent = "Inactive lifecycle · " + binding.owner[1] + " ↔ " +
+        project.get(binding.stateDocumentId)!.document.name;
+      const remove = document.createElement("button");
+      remove.textContent = "Unbind";
+      remove.onclick = () => {
+        project.lifecycles.unbind(binding.stateDocumentId);
+        changed();
+        populate();
+      };
+      warning.append(remove);
+      list.append(warning);
+    }
     let total = 0;
     for (const { document: doc, result } of entries) {
       const items = project.entities.forDocument(doc.id);

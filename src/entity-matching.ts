@@ -3,12 +3,12 @@ import type { Workspace } from "./workspace";
 
 // Workspace-local snapshots. Changes to labels or semantic types require review,
 // while renames of files and changes in source line numbers preserve identity.
-type Ref = readonly [doc: string, element: string, kind: string, label: string, diagram: string];
+export type Ref = readonly [doc: string, element: string, kind: string, label: string, diagram: string];
 export type MatchRecord =
   | { readonly type: "alias"; readonly left: Ref; readonly alias: string }
   | { readonly type: "confirm" | "reject"; readonly left: Ref; readonly right: Ref };
 
-function ref(item: Item): Ref {
+export function ref(item: Item): Ref {
   return [item.documentId, item.elementId, item.kind, item.label, item.diagramKind];
 }
 const key = (r: Ref) => JSON.stringify(r);
@@ -18,7 +18,7 @@ function touches(record: MatchRecord, id: string) {
   return key(record.left) === id || (record.type !== "alias" && key(record.right) === id);
 }
 
-function connected(records: readonly MatchRecord[]) {
+function representatives(records: readonly MatchRecord[]) {
   const parent = new Map<string, string>();
   function find(id: string) {
     let root = id;
@@ -31,13 +31,13 @@ function connected(records: readonly MatchRecord[]) {
     const a = find(key(record.left)), b = find(key(record.right));
     if (a !== b) parent.set(b, a);
   }
-  return (a: Ref, b: Ref) => find(key(a)) === find(key(b));
+  return (r: Ref) => find(key(r));
 }
 
 function check(records: readonly MatchRecord[]) {
-  const linked = connected(records);
+  const group = representatives(records);
   for (const r of records) {
-    if (r.type === "reject" && linked(r.left, r.right)) {
+    if (r.type === "reject" && group(r.left) === group(r.right)) {
       throw new Error("A rejected pair would be linked. Remove the rejection or split the group first.");
     }
   }
@@ -139,15 +139,21 @@ export class EntityMatching {
     this.commit([...this.records, { type, left, right }]);
   }
 
+  /** Query-local grouping only. Representatives are never persisted as IDs. */
+  groupKeys() {
+    const group = representatives(this.records.filter(r => !this.unresolved(r)));
+    return (item: Item) => group(ref(item));
+  }
+
   members(item: Item) {
     const left = this.require(item);
-    const linked = connected(this.records.filter(r => !this.unresolved(r)));
-    return this.workspace.entities.all().filter(other => linked(left, ref(other)));
+    const group = representatives(this.records.filter(r => !this.unresolved(r)));
+    return this.workspace.entities.all().filter(other => group(left) === group(ref(other)));
   }
 
   candidates(item: Item) {
     const left = this.require(item);
-    const linked = connected(this.records.filter(r => !this.unresolved(r)));
+    const group = representatives(this.records.filter(r => !this.unresolved(r)));
     const aliases = new Map<string, string[]>();
     const rejected = new Set<string>();
     for (const r of this.records) {
@@ -166,7 +172,7 @@ export class EntityMatching {
     const matches: { item: Item; evidence: string[] }[] = [];
     for (const other of this.workspace.entities.all()) {
       const right = ref(other);
-      if (left[0] === right[0] || linked(left, right) || rejected.has(key(right))) continue;
+      if (left[0] === right[0] || group(left) === group(right) || rejected.has(key(right))) continue;
       const b = terms(right);
       const evidence = [];
       if (left[1] === right[1]) evidence.push("Same ID");

@@ -13,3 +13,4 @@ export { degreeRanking, longestDagPath, graphInsights, weakComponents, cycleExam
 export { Workspace, type DocumentSource, type WorkspaceDocument, type WorkspaceEntry, type WorkspaceSnapshot } from "./workspace";
 export { EntityIndex, type EntityOccurrence, type OccurrenceKey } from "./entity-index";
 export { EntityMatching, type MatchRecord } from "./entity-matching";
+export { entityLens, type Evidence, type LifecycleBinding } from "./entity-lens";

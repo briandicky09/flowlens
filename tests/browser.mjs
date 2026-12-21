@@ -43,7 +43,8 @@ try {
   await page.click("#insight-path button");
   assert.equal(await page.textContent("#insight-path button"), "4 hops · Checkout → Orders → Queue → Retry → Notifications");
   await page.click("#finder summary");
-  assert.equal(await page.locator("#insights").evaluate(el => el.open), false);
+  // The native details toggle event runs in a later task.
+  await page.locator("#insights:not([open])").waitFor();
   await page.fill("#route-from", "Checkout");
   await page.fill("#route-to", "Order store");
   assert.equal(await page.textContent("#route-text"), "Checkout → Orders → Order store [DB]");

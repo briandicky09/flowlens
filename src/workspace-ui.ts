@@ -48,10 +48,11 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     return project;
   }, item => {
     switchTo(item.documentId);
-    locate(item.elementId);
-    if (item.sourceRef && item.format !== "igm-json") {
+    if (item.elementId) locate(item.elementId);
+    const result = project.get(item.documentId)?.result;
+    if (item.line && result?.ok && result.format !== "igm-json") {
       const lines = editor.value.split("\n");
-      const n = item.sourceRef.startLine - 1;
+      const n = item.line - 1;
       if (!Number.isInteger(n) || n < 0 || n >= lines.length) return;
       const start = lines.slice(0, n).reduce((pos, line) => pos + line.length + 1, 0);
       editor.focus();

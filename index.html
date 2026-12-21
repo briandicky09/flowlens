@@ -49,7 +49,7 @@
   <form method="dialog"><button>Close</button></form>
   <h2 id="entity-title">Entity Index</h2>
   <p id="entity-summary"></p>
-  <p>Each entry is a separate appearance. Select one to open its diagram. IGM locations refer to the original source.</p>
+  <p>Each entry is a separate appearance. Select a row to open its diagram or Lens to inspect confirmed appearances. IGM locations refer to the original source.</p>
   <details id="matching">
     <summary>Entity Matching</summary>
     <p>Choose an appearance to review. Only confirmed links join a group. Decisions are included in workspace exports. Split detaches one member.</p>
@@ -61,10 +61,16 @@
   </details>
   <div id="entity-list"></div>
 </dialog>
+<dialog id="lens" aria-label="Entity Lens">
+  <form method="dialog"><button>Back to index</button></form>
+  <small>Entity Lens</small>
+  <h2></h2>
+  <div id="lens-body"></div>
+</dialog>
 <dialog id="files" aria-label="Workspace files">
   <form method="dialog"><button>Close</button></form>
   <h2>Workspace</h2>
-  <p>Drop diagrams here. Workspace export includes all document sources, including closed tabs, comments, aliases and matching decisions. Compare drafts stay local.</p>
+  <p>Drop diagrams here. Workspace export includes all document sources, including closed tabs, comments, aliases, matching decisions and lifecycle bindings. Compare drafts stay local.</p>
   <button class="new-document">+ New</button>
   <button class="open-files">Open files</button>
   <div id="project-actions">

@@ -207,10 +207,10 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 6.6 · Entity Lens
 
-- [ ] Show appearances by document, directional neighbors and source evidence. Distinguish repeated appearances from distinct neighbors. Include class members and sequence interactions when available.
-- [ ] Bind a lifecycle explicitly. Provide source jumps and a document fallback for missing line numbers.
+- [x] Show appearances by document, directional neighbors and source evidence. Distinguish repeated appearances from distinct neighbors. Include class members and sequence interactions when available.
+- [x] Bind a lifecycle explicitly. Provide source jumps and a document fallback for missing line numbers.
 
-**Exit** — From one service open its sequence message, class and explicitly linked lifecycle. A rejected match contributes no evidence.
+**Exit** — Use the [Workspace 1.2 fixture](tests/fixtures/workspace-1.2.flowlens.json) and [browser tests](tests/lens.mjs). From one service open its sequence message, class and explicitly linked lifecycle. A rejected match contributes no evidence.
 
 ### 6.7 · Global Search
 

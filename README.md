@@ -30,11 +30,19 @@ A missing element or a changed type, diagram kind or label leaves the decision i
 
 Try [the matching example](tests/fixtures/workspace-1.1.flowlens.json). Choose OrderService to see its confirmed deployment appearance and a rejected association with the legacy Orders API.
 
+### Inspect a service with Entity Lens
+
+Import [the OrderService workspace](tests/fixtures/workspace-1.2.flowlens.json), then open **Entities**, expand **architecture.mmd** and choose **Lens** beside OrderService. Four confirmed appearances contribute evidence. The rejected legacy Orders API stays separate.
+
+- The headline counts each confirmed neighbor once, even when messages go both ways. Directional sections count neighbors separately and list the individual links. Undirected relationships have their own section.
+- Select a sequence interaction to open the message line. Class members link through their class declaration. A diagram opens without line selection when the source location is absent or belongs to an IGM producer.
+- Use **Bind lifecycle** to attach an available state diagram to the selected appearance. The confirmed group shares this lifecycle until split. Each state diagram has one owner. **Unbind** removes the assignment. Inactive bindings are flagged in the index.
+
 ### Save, reopen and transfer a project
 
 The preview autosaves to IndexedDB in this browser profile at this page path. Wait for **Saved locally** before closing. Reopening the same viewer restores document sources (including invalid drafts and closed tabs), open tabs, the active document and After drafts. Camera positions and analysis selections are temporary. A shared link opens a separate temporary workspace without loading or replacing your local project.
 
-- **Files → Export workspace** downloads all document names and sources, including comments, aliases and match decisions, as `.flowlens.json`. Projects with decisions use Workspace 1.1. Projects without them retain Workspace 1.0. These versions are independent of the IGM graph schema. The portable file omits comparison drafts, tab state and derived graphs. Review it before sending it to others.
+- **Files → Export workspace** downloads all document names and sources, including comments, aliases and match decisions, as `.flowlens.json`. Lifecycle bindings require Workspace 1.2. Without bindings, projects with matching decisions use 1.1 and other projects retain 1.0. These versions are independent of the IGM graph schema. The portable file omits comparison drafts, tab state and derived graphs. Review it before sending it to others.
 - **Files → Import workspace** or dropping one workspace file validates it before asking to replace the current project. Existing drafts will be replaced on confirmation. Try the [Workspace 1.0 example](tests/fixtures/workspace-1.0.flowlens.json) with an intentionally broken JSON draft.
 - **Files → Clear local session** deletes the saved copy and pauses autosave in this tab. The current documents stay open. **Enable autosave** saves them again.
 
