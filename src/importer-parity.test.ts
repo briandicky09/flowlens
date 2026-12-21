@@ -18,7 +18,7 @@ const expected = {
 };
 const connections = [
   "Billing->Orders:retry", "Checkout->Orders", "Orders->Audit",
-  "Orders->Queue", "Queue->Audit", "Queue->Billing",
+  "Orders->Queue", "Queue->Audit", "Queue->Audit:replay", "Queue->Billing",
 ];
 
 const extended = createImporter([mermaidImporter, dotImporter, igmJsonImporter, linksImporter]);
@@ -65,6 +65,14 @@ const graphs = fixtures.map(([format, fileName]) => {
   }
   assert.deepEqual(witness(traverse(doc, "Checkout", "down")!, "Audit", "down"),
     ["Checkout", "Orders", "Audit"], fileName);
+  const queueDown = traceFlow(doc, "Queue", "down")!;
+  const queueToAuditIds = doc.edges
+    .filter(e => e.source === "Queue" && e.target === "Audit")
+    .map(e => e.id);
+  assert.equal(queueToAuditIds.length, 2, fileName);
+  for (const edgeId of queueToAuditIds) {
+    assert.ok(queueDown.edgeIds.has(edgeId), `${fileName} missing ${edgeId} in Queue downstream trace`);
+  }
   return doc;
 });
 

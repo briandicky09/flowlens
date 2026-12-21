@@ -54,7 +54,7 @@ Run `npm test` for registry selection, failure propagation and parity with the g
 
 ## Check equivalent inputs
 
-Run `npm run test:parity` after `npm ci`. The [test](../src/importer-parity.test.ts) reads the same six nodes and six directed edges from [Mermaid](../examples/parity/orders.mmd), [DOT](../examples/parity/orders.dot) and [IGM JSON](../examples/parity/orders.igm.json). The files intentionally declare nodes and edges in different orders. The retry edge closes a cycle. Archive is isolated.
+Run `npm run test:parity` after `npm ci`. The [test](../src/importer-parity.test.ts) reads the same six nodes and seven directed edges from [Mermaid](../examples/parity/orders.mmd), [DOT](../examples/parity/orders.dot) and [IGM JSON](../examples/parity/orders.igm.json). The files intentionally declare nodes and edges in different orders. The retry edge closes a cycle. Queue has two parallel edges to Audit (one unlabeled and one labeled `replay`). Archive is isolated.
 
 | Start | Upstream | Downstream |
 | --- | --- | --- |

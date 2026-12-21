@@ -18,6 +18,7 @@
   "edges": [
     { "id": "Orders->Audit#0", "source": "Orders", "target": "Audit", "kind": "flow", "directed": true },
     { "id": "Queue->Audit#0", "source": "Queue", "target": "Audit", "kind": "flow", "directed": true },
+    { "id": "Queue->Audit#1", "source": "Queue", "target": "Audit", "kind": "flow", "directed": true, "label": "replay" },
     { "id": "Checkout->Orders#0", "source": "Checkout", "target": "Orders", "kind": "flow", "directed": true },
     { "id": "Billing->Orders#0", "source": "Billing", "target": "Orders", "kind": "flow", "directed": true, "label": "retry" },
     { "id": "Orders->Queue#0", "source": "Orders", "target": "Queue", "kind": "flow", "directed": true },

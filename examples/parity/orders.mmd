@@ -6,3 +6,4 @@ flowchart LR
   Queue --> Audit
   Billing -->|retry| Orders
   Archive
+  Queue -->|replay| Audit
