@@ -32,6 +32,12 @@ Open **Path Finder** above a single flow graph. Enter **Checkout** and **Notific
 
 The shortest route counts edges. The route menu offers up to three loopless alternatives. A limited search can miss alternatives without affecting the shortest route. **Copy path** copies the selected node sequence. Editing the diagram clears the route.
 
+## Focus on a neighborhood (v0.5 preview build)
+
+Open **Focus Mode** on a flow graph. Pick a node from the list or click it on the canvas. Select **downstream** and set depth to 1 for immediate successors, or 0 for the selected node alone. Uncheck edge types to exclude them from traversal and display. Search covers visible nodes while focused.
+
+Try **Checkout** at depth 2 in [the orders example](examples/parity/orders.mmd). Orders, Queue and Audit appear alongside Checkout. **Reset focus** restores the full graph, node positions and camera without changing the source. Opening Path Finder also exits focus.
+
 ## Compare two flowcharts
 
 Choose **Compare** to copy the current diagram into **After** on first use. Add `Queue --> Billing` to After and select Checkout on the canvas or in **Trace from node**. The report shows the added edge and the new route through Orders and Queue. Exit and re-enter comparison to keep working with the same drafts.

@@ -70,6 +70,17 @@
         <small id="copy-status" role="status"></small>
       </div>
     </details>
+    <details id="focus" hidden>
+      <summary>Focus Mode</summary>
+      <strong hidden>Incomplete diagram · check import warnings</strong>
+      <div class="route-controls">
+        <label>Node <select id="focus-node"></select></label>
+        <label>Depth <input id="depth" type="number" required min="0" value="1"></label>
+        <button id="reset-focus">Reset focus</button>
+      </div>
+      <div id="edge-kinds" role="group" aria-label="Include edge types"></div>
+      <small>Use the direction buttons above · </small><span role="status"></span>
+    </details>
     <div id="cy"></div>
     <div id="empty-state">Paste Mermaid, DOT or IGM JSON to begin</div>
   </div>

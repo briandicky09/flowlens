@@ -124,8 +124,8 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.3 · Focus Mode
 
-- [ ] Bind direction, edge-kind allowlist and depth to `traceFlow`. Depth 0 selects the root. Empty kind selection includes no edges. Retain parallel and back edges inside each selected neighborhood.
-- [ ] Hide unrelated elements while retaining needed ancestors. Reset restores the complete drawing, positions and viewport. Preserve the source. Keep an incomplete-input indication visible.
+- [x] Bind direction, edge-kind allowlist and depth to `traceFlow`. Depth 0 selects the root. Empty kind selection includes no edges. Retain parallel and back edges inside each selected neighborhood.
+- [x] Hide unrelated elements while retaining needed ancestors. Reset restores the complete drawing, positions and viewport. Preserve the source. Keep an incomplete-input indication visible.
 
 **Exit** — From Checkout, one downstream hop reaches Orders. A second adds Queue and Audit. A reset restores Archive.
 

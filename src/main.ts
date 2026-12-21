@@ -1,3 +1,4 @@
+import { initFocus } from "./focus";
 import { initFinder } from "./path-finder";
 import { prepareComparison, showPaths } from "./comparison";
 import sample from "../examples/checkout.mmd?raw";
@@ -46,7 +47,15 @@ let comparing = false;
 let initialized = false;
 let pair: ReturnType<typeof prepareComparison> = null;
 
-const finder = initFinder(() => traceIndex ??= indexGraph(lastDoc!), route => {
+const activeIndex = () => traceIndex ??= indexGraph(lastDoc!);
+const focus = initFocus(cy, activeIndex, () => traceMode, () => tracedId, () => {
+  finder.reset();
+  clearTrace();
+}, () => runSearch(false));
+const finderPanel = document.querySelector<HTMLDetailsElement>("#finder")!;
+finderPanel.addEventListener("toggle", () => { if (finderPanel.open) focus.reset(); });
+const finder = initFinder(activeIndex, route => {
+  if (focus.panel.open) return;
   clearTrace();
   if (!route) return;
   const ids = new Set([...route.nodeIds, ...route.edgeIds]);
@@ -72,6 +81,7 @@ function render() {
   const imported = !comparing && text.trim() ? importGraph(text, { fileName: sourceName }) : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
+  focus.load(comparing ? undefined : input?.doc, !!input?.warnings.length);
   finder.load(comparing ? undefined : input?.doc);
   jsonExport.disabled = !input || comparing || !input.doc.nodes.length || input.warnings.length > 0;
   jsonExport.title = input?.warnings.length ? "Resolve import warnings before exporting JSON" : "";
@@ -189,9 +199,9 @@ function focusMatch() {
   cy.animate({ center: { eles: ele }, duration: reduced ? 0 : 200 });
 }
 
-function runSearch() {
+function runSearch(move = true) {
   cy.nodes(".found").removeClass("found");
-  const matches = lastDoc ? findMatches(lastDoc.nodes, els.search.value) : [];
+  const matches = lastDoc ? findMatches(lastDoc.nodes, els.search.value).filter(n => !cy.getElementById(n.id).hasClass("outside-focus")) : [];
   const sameSet = matches.length === searchMatches.length
     && matches.every((n, i) => n.id === searchMatches[i].id);
   searchMatches = matches;
@@ -200,7 +210,7 @@ function runSearch() {
   updateSearchStatus();
   // Only move the camera when the match set actually changed - re-parsing
   // on an unrelated source edit shouldn't yank the viewport back to match 1.
-  if (searchMatches.length && !sameSet) focusMatch();
+  if (move && searchMatches.length && !sameSet) focusMatch();
 }
 
 function clearSearch() {
@@ -213,9 +223,10 @@ function clearSearch() {
 /* interactions */
 cy.on("tap", "node", (ev) => {
   if (ev.target.data("kind") === "container") return;
-  applyTrace(ev.target.id());
+  if (focus.panel.open) focus.pick(ev.target.id());
+  else applyTrace(ev.target.id());
 });
-cy.on("tap", (ev) => { if (ev.target === cy) { finder.reset(); clearTrace(); } });
+cy.on("tap", (ev) => { if (ev.target === cy) { focus.reset(); finder.reset(); clearTrace(); } });
 
 cy.on("mouseover", "node, edge", (ev) => {
   const d = ev.target.data();
@@ -231,7 +242,8 @@ document.querySelectorAll<HTMLButtonElement>(".trace-modes button").forEach((btn
     document.querySelectorAll(".trace-modes button").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     traceMode = btn.dataset.mode as TraceMode;
-    if (tracedId) applyTrace(tracedId);
+    if (focus.panel.open) focus.update();
+    else if (tracedId) applyTrace(tracedId);
   });
 });
 
@@ -240,7 +252,7 @@ els.warnChip.addEventListener("click", () => {
   els.warnChip.setAttribute("aria-expanded", String(open));
 });
 els.fit.addEventListener("click", () =>
-  cy.fit((lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)
+  cy.fit(focus.panel.open ? cy.elements(":visible") : (lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)
 );
 document.querySelector("#open-file")!.addEventListener("click", () => sourceFile.click());
 sourceFile.addEventListener("change", async () => {
@@ -291,6 +303,7 @@ els.search.addEventListener("keydown", (ev) => {
 initSharing(els.src, sample.trimEnd());
 let debounce: ReturnType<typeof setTimeout>;
 compare.addEventListener("click", () => {
+  focus.reset();
   comparing = !comparing;
   if (comparing && !initialized) {
     after.value = els.src.value;
@@ -314,6 +327,7 @@ for (const editor of [els.src, after]) editor.addEventListener("input", () => {
   if (editor === els.src) sourceName = undefined;
   fileError.hidden = true;
   jsonExport.disabled = true;
+  focus.load();
   finder.load();
   if (!tracedId) clearTrace();
   clearTimeout(debounce);
