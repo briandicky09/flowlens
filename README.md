@@ -38,6 +38,12 @@ Open **Focus Mode** on a flow graph. Pick a node from the list or click it on th
 
 Try **Checkout** at depth 2 in [the orders example](examples/parity/orders.mmd). Orders, Queue and Audit appear alongside Checkout. **Reset focus** restores the full graph, node positions and camera without changing the source. Opening Path Finder also exits focus.
 
+## Collapse and expand groups (v0.5 preview build)
+
+Try [nested groups](examples/groups.mmd). Click a group boundary or choose a group and press **Collapse**. The double outline shows a collapsed group and its node count. Boundary edges of the same type and direction are bundled. Hover a bundle to see original edge IDs. Choose **Checkout** → **Receipt** in Path Finder to trace through the group.
+
+Click the collapsed group to expand it. Nested groups remember their state. **Expand all** restores the complete drawing. Entering Focus Mode, editing the source or switching to comparison clears folding. JSON exports and path calculations always use the original graph.
+
 ## Compare two flowcharts
 
 Choose **Compare** to copy the current diagram into **After** on first use. Add `Queue --> Billing` to After and select Checkout on the canvas or in **Trace from node**. The report shows the added edge and the new route through Orders and Queue. Exit and re-enter comparison to keep working with the same drafts.

@@ -96,3 +96,36 @@ const extra = alternatives(branching, direct);
 assert.deepEqual(extra.routes.map(r => r.nodeIds.join("")), ["ABZ", "ACZ", "ADZ"]);
 assert.ok(extra.truncated);
 assert.deepEqual(alternatives(branching, direct, 1), { routes: [], truncated: true });
+
+import cytoscape from "cytoscape";
+import { projectGroups, syncGroups } from "./groups";
+const nested = flow("subgraph Outer\nsubgraph Inner\nA --> B\nend\nB --> C\nend\nX --> A\nX --> B\nC --> X\nB --> Y");
+const beforeCollapse = structuredClone(nested);
+const canvas = cytoscape({ headless: true, elements: [
+  ...nested.nodes.map(n => ({ data: { ...n } })),
+  ...nested.edges.map(e => ({ data: { ...e } })),
+] });
+const selectedNode = canvas.getElementById("B").select();
+const oldPosition = { ...selectedNode.position() };
+const outer = projectGroups(canvas, nested, new Set(["Inner", "Outer"]));
+assert.equal(canvas.nodes(".projection").length, 1);
+assert.equal(outer.get("A"), outer.get("C"));
+const incoming = canvas.edges(".projection").filter(e => e.source().id() === "X");
+assert.equal(incoming.length, 1);
+assert.equal(incoming.data("count"), 2);
+assert.equal(canvas.edges(".projection").filter(e => e.target().id() === "X").length, 1);
+const routeThrough = shortestPath(nested, "X", "Y");
+assert.ok(routeThrough.status === "found");
+for (const id of [...routeThrough.nodeIds, ...routeThrough.edgeIds]) canvas.getElementById(id).addClass("traced");
+syncGroups(canvas);
+assert.equal(canvas.edges(".projection.traced").length, 2);
+assert.equal(canvas.nodes(".projection.traced").length, 1);
+const inner = projectGroups(canvas, nested, new Set(["Inner"]));
+assert.equal(inner.has("C"), false);
+assert.equal(canvas.getElementById(inner.get("A")!).parent()[0].id(), "Outer");
+projectGroups(canvas, nested, new Set());
+assert.equal(canvas.elements(".projection, .folded").length, 0);
+assert.ok(selectedNode.selected() && selectedNode.hasClass("traced"));
+assert.deepEqual(selectedNode.position(), oldPosition);
+assert.deepEqual(nested, beforeCollapse);
+canvas.destroy();

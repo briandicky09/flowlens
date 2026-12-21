@@ -419,6 +419,10 @@ export function buildStyle(): cytoscape.StylesheetJson {
     { selector: "node.added", style: { "underlay-color": "#58dbb2", "underlay-opacity": 0.24 }},
     { selector: "node.removed", style: { "underlay-color": "#ff8990", "underlay-opacity": 0.24 }},
     { selector: "node.modified", style: { "underlay-color": C.trace, "underlay-opacity": 0.24 }},
+    { selector: "node.projection", style: {
+        shape: "round-rectangle", "border-style": "double", "border-width": 4,
+    }},
+    { selector: ".folded", style: { display: "none" }},
     { selector: ".outside-focus", style: { display: "none" }},
     { selector: ".dimmed", style: { opacity: 0.14 }},
     { selector: ".found", style: {

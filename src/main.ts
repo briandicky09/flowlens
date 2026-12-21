@@ -1,3 +1,4 @@
+import { initGroups, syncGroups } from "./groups";
 import { initFocus } from "./focus";
 import { initFinder } from "./path-finder";
 import { prepareComparison, showPaths } from "./comparison";
@@ -47,11 +48,15 @@ let comparing = false;
 let initialized = false;
 let pair: ReturnType<typeof prepareComparison> = null;
 
+const groups = initGroups(cy);
 const activeIndex = () => traceIndex ??= indexGraph(lastDoc!);
 const focus = initFocus(cy, activeIndex, () => traceMode, () => tracedId, () => {
+  groups.reset();
   finder.reset();
   clearTrace();
 }, () => runSearch(false));
+document.querySelectorAll("#groups button").forEach(button =>
+  button.addEventListener("click", () => focus.reset(), true));
 const finderPanel = document.querySelector<HTMLDetailsElement>("#finder")!;
 finderPanel.addEventListener("toggle", () => { if (finderPanel.open) focus.reset(); });
 const finder = initFinder(activeIndex, route => {
@@ -81,6 +86,7 @@ function render() {
   const imported = !comparing && text.trim() ? importGraph(text, { fileName: sourceName }) : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
+  groups.load(comparing ? undefined : input?.doc);
   focus.load(comparing ? undefined : input?.doc, !!input?.warnings.length);
   finder.load(comparing ? undefined : input?.doc);
   jsonExport.disabled = !input || comparing || !input.doc.nodes.length || input.warnings.length > 0;
@@ -174,6 +180,7 @@ function emphasize(flow: cytoscape.CollectionReturnValue) {
   flow = flow.union(flow.ancestors()); // keep containers of traced nodes visible
   cy.elements().addClass("dimmed").removeClass("traced");
   flow.removeClass("dimmed").addClass("traced");
+  syncGroups(cy);
 }
 
 function clearTrace() {
@@ -193,7 +200,7 @@ function updateSearchStatus() {
 function focusMatch() {
   const match = searchMatches[searchIndex];
   if (!match) return;
-  const ele = cy.getElementById(match.id);
+  const ele = cy.getElementById(groups.target(match.id));
   if (!ele.length) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   cy.animate({ center: { eles: ele }, duration: reduced ? 0 : 200 });
@@ -207,6 +214,7 @@ function runSearch(move = true) {
   searchMatches = matches;
   if (!sameSet) searchIndex = 0;
   for (const n of searchMatches) cy.getElementById(n.id).addClass("found");
+  if (groups.active) syncGroups(cy);
   updateSearchStatus();
   // Only move the camera when the match set actually changed - re-parsing
   // on an unrelated source edit shouldn't yank the viewport back to match 1.
@@ -222,7 +230,11 @@ function clearSearch() {
 
 /* interactions */
 cy.on("tap", "node", (ev) => {
-  if (ev.target.data("kind") === "container") return;
+  if (ev.target.data("kind") === "container" || ev.target.hasClass("projection")) {
+    focus.reset();
+    groups.change(ev.target.data("groupId") ?? ev.target.id());
+    return;
+  }
   if (focus.panel.open) focus.pick(ev.target.id());
   else applyTrace(ev.target.id());
 });
@@ -231,6 +243,10 @@ cy.on("tap", (ev) => { if (ev.target === cy) { focus.reset(); finder.reset(); cl
 cy.on("mouseover", "node, edge", (ev) => {
   const d = ev.target.data();
   const what = ev.target.isNode() ? d.label : `${d.source} -> ${d.target}${d.label ? ` (${d.label})` : ""}`;
+  if (ev.target.hasClass("projection")) {
+    els.hover.textContent = ev.target.isNode() ? d.label + " · Click to expand" : d.members.join(", ");
+    return;
+  }
   els.hover.textContent = `${what} - line ${d.line ?? "?"}`;
 });
 cy.on("mouseout", "node, edge", () => {
@@ -252,7 +268,7 @@ els.warnChip.addEventListener("click", () => {
   els.warnChip.setAttribute("aria-expanded", String(open));
 });
 els.fit.addEventListener("click", () =>
-  cy.fit(focus.panel.open ? cy.elements(":visible") : (lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)
+  cy.fit(focus.panel.open || groups.active ? cy.elements(":visible") : (lastDoc ? sequenceFitBounds(lastDoc) : undefined) as unknown as cytoscape.CollectionArgument, 40)
 );
 document.querySelector("#open-file")!.addEventListener("click", () => sourceFile.click());
 sourceFile.addEventListener("change", async () => {

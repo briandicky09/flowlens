@@ -131,8 +131,8 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.4 · Collapse and expand
 
-- [ ] Store collapsed container IDs in view state. Project edges onto visible ancestors and retain a mapping to member IDs, direction and counts. Keep synthetic elements out of IGM, comparison, JSON and analysis.
-- [ ] Test nested groups, boundary edges in both directions and path highlighting through a collapsed group. Expand restores selection and positions.
+- [x] Store collapsed container IDs in view state. Project edges onto visible ancestors and retain a mapping to member IDs, direction and counts. Keep synthetic elements out of IGM, comparison, JSON and analysis.
+- [x] Test nested groups, boundary edges in both directions and path highlighting through a collapsed group. Expand restores selection and positions.
 
 ### 5.5 · Cycle Detection
 
