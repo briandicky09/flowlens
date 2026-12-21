@@ -264,7 +264,7 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   padding: 5px 8px;
   font: inherit;
 }
-#finder input { width: 16ch; }
+#finder input { width: 21ch; max-width: 100%; }
 :is(#finder, #focus, #groups, #cycles, #insights, #impact) button { cursor: pointer; }
 :is(#finder, #focus, #groups, #cycles, #insights, #impact) button:hover, #route-text { color: var(--trace); }
 #route-text { user-select: all; overflow-wrap: anywhere; }

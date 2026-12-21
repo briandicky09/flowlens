@@ -10,7 +10,7 @@ This file defines implementation order and release criteria. See [handover](flow
 | v0.2 | Weeks 1–3 | Run the open-source explorer locally and share a diagram intentionally |
 | v0.3 | Weeks 4–7 | Compare two Mermaid flowcharts and explain changes in reachability |
 | v0.4 | Released | Explore equivalent graphs from Mermaid, IGM JSON and directed DOT |
-| v0.5 | In development | Find paths, focus a neighborhood, inspect cycles and explain reachability |
+| v0.5 | Release candidate | Find paths, focus a neighborhood, inspect cycles and explain reachability |
 
 Earlier windows are historical planning estimates. The active milestone uses numbered tasks and acceptance checks. A **GATE** records a decision for the maintainer. Unchecked items are planned work.
 
@@ -158,10 +158,9 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.9 · Release v0.5.0
 
-- [ ] Update the built-in example, README, screenshots and release notes. Run the [release checklist](docs/release.md) and verify the downloaded file and hosted demo against the tested HTML. Preserve IGM 1.1 compatibility and local-only editing.
-- [ ] Record how often a newcomer found a route and explained a cycle without help. Track repeat use separately from downloads. Publish the tag, assets and demo only after release approval.
-
-**Order** — Start 5.2 after 5.1. Cycle inspection can proceed independently of group projection. If necessary, defer additional routes and advanced statistics. Keep the core path, focus and cycle workflows in the release.
+- [x] Update the built-in example, README, screenshots and [release notes](docs/releases/v0.5.0.md). Verify local packaging, offline use and IGM 1.1 round-trip.
+- [ ] Record how often a newcomer found a route and explained a cycle without help. Track repeat use separately from downloads.
+- [ ] Complete the [publication checklist](docs/release.md) against the final commit. Publish the tag, assets and demo only after release approval. Verify the downloaded HTML and hosted demo against the tested artifact.
 
 ## After v0.5 · Candidate directions
 
