@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { parseArgs, stripVTControlCharacters } from "node:util";
+import { parseArgs } from "node:util";
+import { ambiguity, analysisReport, clean, diffReport, render } from "./report.mjs";
 import { version } from "../package.json";
 import { analyzeSource, reviewChanges } from "../src/core.ts";
 
@@ -8,6 +9,7 @@ const help = `Usage: flowlens analyze [--input-format <format>] <file|->
 
 Read UTF-8 diagrams. Use - for stdin once.
   --from, --to             Check a directed route between two node IDs
+  --format <format>        text (default), json or markdown
   --input-format <format>  mermaid, dot or igm-json (default: detect)
   -h, --help               Show usage
   -v, --version            Show the FlowLens version
@@ -18,10 +20,6 @@ Examples:
   flowlens analyze --input-format dot - < orders.dot
 
 Exit codes: 0 success (possibly with warnings), 2 usage or input error.`;
-
-function clean(value) {
-  return stripVTControlCharacters(String(value)).replace(/[\x00-\x1f\x7f-\x9f]/g, " ");
-}
 
 function fail(message) {
   console.error("flowlens: " + clean(message));
@@ -34,6 +32,7 @@ function main(args) {
     parsed = parseArgs({
       args, allowPositionals: true,
       options: {
+        format: { type: "string", multiple: true },
         from: { type: "string", multiple: true },
         to: { type: "string", multiple: true },
         help: { type: "boolean", short: "h" },
@@ -47,6 +46,10 @@ function main(args) {
   const { values, positionals } = parsed;
   if (values.help) return console.log(help);
   if (values.version) return console.log(version);
+  const output = values.format?.[0] ?? "text";
+  if (values.format?.length > 1 || !["text", "json", "markdown"].includes(output)) {
+    return fail("Use --format once with text, json or markdown.");
+  }
   const [command, ...files] = positionals;
   const diff = command === "diff";
   if ((!diff && command !== "analyze") || files.length !== (diff ? 2 : 1)) {
@@ -68,9 +71,9 @@ function main(args) {
 
   const before = readSource(files[0], format);
   if (!before) return;
-  if (!diff) return analyze(before);
+  if (!diff) return analyze(before, output);
   const after = readSource(files[1], format);
-  if (after) showDiff(before, after, route);
+  if (after) showDiff(before, after, route, output);
 }
 
 function readSource(file, format) {
@@ -95,39 +98,14 @@ function diagnostics(result, fileName) {
   if (!result.ok) return fail(location(result.line) + ": " + result.code + ": " + result.message);
 }
 
-function analyze(source) {
+function analyze(source, output) {
   const result = analyzeSource(source);
   diagnostics(result, source.fileName);
   if (!result.ok) return;
-  const stats = result.insights;
-  const names = ids => ids.map(clean).join(", ");
-  console.log("Format:", result.format);
-  console.log("Nodes:", stats.nodeCount);
-  console.log("Edges:", stats.edgeCount);
-  console.log("Weak components:", stats.components.length);
-  console.log("Isolated nodes:", stats.isolated.length);
-  if (stats.isolated.length) console.log("  " + names(stats.isolated));
-  console.log("Cyclic groups:", stats.cyclicGroups.length);
-  for (const group of stats.cyclicGroups) console.log("  " + names(group));
+  console.log(render(analysisReport(source, result), output));
 }
 
-function changeLine(kind, entry) {
-  const item = entry.right ?? entry.left;
-  const ref = (side, value) => {
-    const src = value?.sourceRef;
-    return src ? side + " " + src.file + ":" + src.startLine : "";
-  };
-  const locations = [ref("before", entry.left), ref("after", entry.right)].filter(Boolean);
-  const label = item.label && item.label !== item.id ? " " + JSON.stringify(item.label) : "";
-  const name = kind === "node" ? item.id : item.source + (item.directed ? " → " : " — ") + item.target;
-  const fields = entry.changedFields?.map(key =>
-    key + " " + JSON.stringify(entry.left[key] ?? null) + " → " + JSON.stringify(entry.right[key] ?? null));
-  const details = fields?.length ? " (" + fields.join(", ") + ")" : label;
-  const suffix = locations.length ? " [" + locations.join(", ") + "]" : "";
-  return clean(entry.status + " " + kind + " " + name + details + suffix);
-}
-
-function showDiff(before, after, route) {
+function showDiff(before, after, route, output) {
   const result = reviewChanges(before, after, route);
   diagnostics(result.left, "before " + before.fileName);
   diagnostics(result.right, "after " + after.fileName);
@@ -137,36 +115,9 @@ function showDiff(before, after, route) {
     return fail("Comparison requires compatible flowcharts (" + result.reason + ").");
   }
 
-  const partial = result.left.warnings.length || result.right.warnings.length;
-  if (partial) console.log("Incomplete comparison. Results cover parsed statements only.");
-  for (const group of result.ambiguities) {
-    console.error("Ambiguous parallel edges:", clean(group.source), group.directed ? "→" : "—", clean(group.target),
-      "before", clean(group.leftIds.join(", ")), "after", clean(group.rightIds.join(", ")));
-  }
-  let count = 0;
-  for (const [kind, entries] of [["node", result.nodes], ["edge", result.edges]]) {
-    for (const entry of entries) {
-      if (entry.status === "unchanged") continue;
-      console.log(changeLine(kind, entry));
-      count++;
-    }
-  }
-  if (!count && !partial) console.log("No structural changes.");
-  if (!result.paths) return;
-  const { from, to } = result.paths;
-  const a = result.paths.before.status;
-  const b = result.paths.after.status;
-  const status = partial ? "incomplete" : [a, b].includes("unknown-node") ? "unknown endpoint"
-    : a === b ? "unchanged" : a === "found" ? "lost" : "new";
-  console.log("Route:", clean(from), "→", clean(to), "(" + status + ")");
-  for (const side of ["before", "after"]) {
-    const path = result.paths[side];
-    const description = path.status === "found" ? path.nodeIds.map(clean).join(" → ")
-      : (side === "before" ? result.left : result.right).warnings.length ? "inconclusive"
-      : path.status === "unknown-node" ? "unknown endpoint"
-      : "unreachable";
-    console.log("  " + side + ": " + description);
-  }
+  const report = diffReport(before, after, result);
+  for (const group of report.ambiguities) console.error(clean(ambiguity(group)));
+  console.log(render(report, output));
 }
 
 main(process.argv.slice(2));

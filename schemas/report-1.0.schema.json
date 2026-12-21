@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FlowLens CLI report 1.0",
+  "type": "object",
+  "required": ["schemaVersion", "command", "coverage", "inputs"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "command": { "enum": ["analyze", "diff"] },
+    "coverage": { "enum": ["complete", "incomplete"] },
+    "inputs": { "type": "array", "items": { "$ref": "#/definitions/input" } },
+    "insights": { "$ref": "#/definitions/insights" },
+    "changes": { "type": "array", "items": { "$ref": "#/definitions/change" } },
+    "ambiguities": { "type": "array", "items": { "$ref": "#/definitions/ambiguity" } },
+    "route": { "$ref": "#/definitions/route" }
+  },
+  "if": { "properties": { "command": { "const": "analyze" } } },
+  "then": {
+    "required": ["insights"],
+    "properties": {
+      "inputs": { "type": "array", "minItems": 1, "maxItems": 1 },
+      "insights": true, "changes": false, "ambiguities": false, "route": false
+    }
+  },
+  "else": {
+    "required": ["changes", "ambiguities"],
+    "properties": { "inputs": { "type": "array", "minItems": 2, "maxItems": 2 }, "changes": true, "ambiguities": true, "insights": false }
+  },
+  "definitions": {
+    "ids": { "type": "array", "items": { "type": "string" } },
+    "groups": { "type": "array", "items": { "$ref": "#/definitions/ids" } },
+    "line": { "type": "integer", "minimum": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "input": {
+      "type": "object", "additionalProperties": false, "required": ["file", "format", "warnings"],
+      "properties": {
+        "file": { "type": "string" },
+        "format": { "enum": ["mermaid", "dot", "igm-json"] },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["line", "message"],
+            "properties": { "line": { "$ref": "#/definitions/line" }, "message": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "insights": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nodeCount", "edgeCount", "components", "isolated", "cyclicGroups"],
+      "properties": {
+        "nodeCount": { "$ref": "#/definitions/count" }, "edgeCount": { "$ref": "#/definitions/count" },
+        "components": { "$ref": "#/definitions/groups" }, "isolated": { "$ref": "#/definitions/ids" },
+        "cyclicGroups": { "$ref": "#/definitions/groups" }
+      }
+    },
+    "element": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string" }, "kind": { "type": "string" }, "label": { "type": "string" },
+        "parent": { "type": "string" }, "source": { "type": "string" }, "target": { "type": "string" },
+        "directed": { "type": "boolean" },
+        "location": {
+          "type": "object", "additionalProperties": false, "required": ["file", "line"],
+          "properties": { "file": { "type": "string" }, "line": { "$ref": "#/definitions/line" } }
+        }
+      }
+    },
+    "change": {
+      "type": "object", "additionalProperties": false, "required": ["type", "status"],
+      "properties": {
+        "type": { "enum": ["node", "edge"] }, "status": { "enum": ["added", "removed", "modified"] },
+        "before": { "$ref": "#/definitions/element" }, "after": { "$ref": "#/definitions/element" },
+        "fields": { "type": "array", "minItems": 1, "items": { "enum": ["label", "kind", "parent"] } }
+      },
+      "oneOf": [
+        { "properties": { "status": { "const": "added" }, "after": true, "before": false, "fields": false }, "required": ["after"] },
+        { "properties": { "status": { "const": "removed" }, "before": true, "after": false, "fields": false }, "required": ["before"] },
+        { "properties": { "status": { "const": "modified" }, "before": true, "after": true, "fields": true }, "required": ["before", "after", "fields"] }
+      ]
+    },
+    "ambiguity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "target", "directed", "leftIds", "rightIds"],
+      "properties": {
+        "source": { "type": "string" }, "target": { "type": "string" }, "directed": { "type": "boolean" },
+        "leftIds": { "$ref": "#/definitions/ids" }, "rightIds": { "$ref": "#/definitions/ids" }
+      }
+    },
+    "route": {
+      "type": "object", "additionalProperties": false, "required": ["from", "to", "status", "before", "after"],
+      "properties": {
+        "from": { "type": "string" }, "to": { "type": "string" },
+        "status": { "enum": ["incomplete", "unknown endpoint", "unchanged", "lost", "new"] },
+        "before": { "$ref": "#/definitions/path" }, "after": { "$ref": "#/definitions/path" }
+      }
+    },
+    "path": {
+      "type": "object", "additionalProperties": false, "required": ["status"],
+      "properties": {
+        "status": { "enum": ["found", "unreachable", "unknown-node", "inconclusive"] },
+        "nodeIds": { "$ref": "#/definitions/ids" }, "edgeIds": { "$ref": "#/definitions/ids" },
+        "hops": { "$ref": "#/definitions/count" }
+      },
+      "if": { "properties": { "status": { "const": "found" } } },
+      "then": { "properties": { "nodeIds": true, "edgeIds": true, "hops": true }, "required": ["nodeIds", "edgeIds", "hops"] },
+      "else": { "properties": { "nodeIds": false, "edgeIds": false, "hops": false } }
+    }
+  }
+}

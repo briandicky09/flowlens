@@ -1,15 +1,16 @@
+import Ajv from "ajv";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const cwd = mkdtempSync(join(tmpdir(), "flowlens-cli-"));
 const bin = join(cwd, "flowlens.mjs");
-function run(args, input = "", status = 0) {
+function run(args, input = "", status = 0, directory = cwd) {
   const windows = process.platform === "win32";
   const result = spawnSync(windows ? process.execPath : bin, windows ? [bin, ...args] : args,
-    { cwd, input, encoding: "utf8", timeout: 10000 });
+    { cwd: directory, input, encoding: "utf8", timeout: 10000 });
   assert.ifError(result.error);
   assert.equal(result.status, status, result.stderr + result.stdout);
   if (status) {
@@ -83,6 +84,65 @@ try {
   for (const args of [["diff", "-", "-"], ["diff", "old.mmd", "new.mmd", "--from", "A"],
     ["analyze", "old.mmd", ...endpoints]]) run(args, "", 2);
   console.log("Diff CLI passed for reachability, structural changes and diagnostics");
+  const schema = JSON.parse(readFileSync(new URL("../schemas/report-1.0.schema.json", import.meta.url)));
+  const validate = new Ajv({ strict: true }).compile(schema);
+  function checked(stdout) {
+    const parsed = JSON.parse(stdout);
+    assert.ok(validate(parsed), JSON.stringify(validate.errors));
+    return parsed;
+  }
+  const json = ["--format", "json"];
+  const markdown = ["--format", "markdown"];
+  const report = checked(review(before, after, [...json, ...endpoints]).stdout);
+  assert.equal(report.route.status, "lost");
+  assert.deepEqual(report.route.before.nodeIds, ["A", "B"]);
+  assert.equal(report.coverage, "complete");
+  assert.equal(validate({ ...report, schemaVersion: "9.9" }), false);
+  assert.equal(validate({ ...report, changes: [{ type: "edge", status: "added" }] }), false);
+  const pending = checked(review(before, after + "\n???", [...json, ...endpoints]).stdout);
+  assert.equal(pending.coverage, "incomplete");
+  assert.equal(pending.route.after.status, "inconclusive");
+  assert.equal(pending.inputs[1].warnings[0].line, 4);
+  const cols = checked(review("flowchart LR\nA -->|one| B\nA -->|two| B",
+    "flowchart LR\nA -->|three| B\nA -->|four| B", json).stdout);
+  assert.equal(cols.ambiguities.length, 1);
+  const first = checked(run(["analyze", "-", ...json], before).stdout);
+  assert.equal(first.insights.nodeCount, 2);
+  assert.equal(first.inputs[0].file, "<stdin>");
+  const other = join(cwd, "second checkout");
+  mkdirSync(other);
+  for (const root of [cwd, other]) {
+    writeFileSync(join(root, "old.mmd"), before);
+    writeFileSync(join(root, "new.mmd"), after);
+  }
+  for (const mode of ["text", "json", "markdown"]) {
+    const snapshot = root => run(["diff", join(root, "old.mmd"), join(root, "new.mmd"),
+      ...endpoints, "--format", mode], "", 0, root).stdout;
+    const expected = snapshot(cwd);
+    assert.equal(snapshot(other), expected);
+    assert.equal(snapshot(cwd), expected);
+    assert.ok(!expected.includes(cwd));
+  }
+
+  const igm = JSON.parse(readFileSync(new URL("../examples/parity/orders.igm.json", import.meta.url)));
+  const original = JSON.stringify(igm);
+  const label = 'a|b <img> @team ``` [x](link) &';
+  igm.nodes[0].label = label;
+  igm.nodes[0].sourceRef = { file: "C:\\private\\source.mmd", startLine: 8 };
+  const edited = JSON.stringify(igm);
+  const modified = checked(review(original, edited, json).stdout);
+  assert.equal(modified.changes[0].after.label, label);
+  assert.equal(modified.changes[0].after.location.file, "source.mmd");
+  const rendered = review(original, edited, markdown).stdout;
+  assert.match(rendered, /\| 0 \| 0 \| 1 \|/);
+  const detail = rendered.split("\n").find(line => line.startsWith("- modified node"));
+  assert.ok(detail);
+  assert.doesNotMatch(detail, /\||<img>|@team|`|\[x\]|private/);
+  assert.match(rendered, /&#124;.*&#60;img&#62;.*&#64;team.*&#96;/);
+  assert.match(run(["analyze", "-", ...markdown], before + "\n???").stdout, /incomplete[\s\S]*Review notes/);
+  run(["analyze", "-", "--format", "xml"], before, 2);
+  run(["diff", "old.mmd", "-", ...json], "{", 2);
+  console.log("Schema validation, portable snapshots and Markdown escaping passed");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

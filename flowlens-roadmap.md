@@ -263,9 +263,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.4 · Portable reports
 
-- [ ] Define a versioned JSON report independent of IGM. Render text and Markdown from the same data. Use stable ordering, relative paths, escaped labels and explicit incomplete coverage.
+- [x] Define a [versioned JSON report](schemas/report-1.0.schema.json) independent of IGM. Render text and Markdown from the same data. Use stable ordering, relative paths, escaped labels and explicit incomplete coverage.
 
-**Exit** — Compare snapshots across repeated runs in different directories. Validate JSON against its schema and check Markdown containing pipes, HTML, mentions and code fences.
+**Exit** — Run `npm run test:cli` to [compare snapshots](tests/cli.mjs) across repeated runs in different directories. Validate JSON against its schema and check Markdown containing pipes, HTML, mentions and code fences.
 
 ### 7.5 · Review rules
 

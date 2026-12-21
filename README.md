@@ -229,6 +229,24 @@ Each input must be a compatible flow graph. One side can read stdin using `-`. F
 
 Each reachable side shows a shortest path. A route is lost only when both endpoints remain and no path connects them. A missing endpoint or incomplete import prevents a definitive loss verdict. An unchanged reachability status can have different paths. Changes alone return 0. Invalid inputs and incompatible diagrams return 2 with no report.
 
+## Export a CLI report
+
+Use `--format text` (default), `--format json` or `--format markdown` on either command. Input detection is independent of the report format. After `npm run build:cli`, try these examples from the repository root.
+
+```sh
+node dist/cli/flowlens.mjs analyze examples/parity/orders.mmd --format json > analysis.json
+sed '/Orders --> Queue/d' examples/parity/orders.mmd | node dist/cli/flowlens.mjs diff examples/parity/orders.mmd - --from Checkout --to Queue --format markdown > review.md
+```
+
+The [report 1.0 schema](schemas/report-1.0.schema.json) is independent of the application version and IGM. A successful invocation writes one report to stdout. Check the process exit code before reading the report. Invalid inputs return 2 and leave stdout empty. Diagnostics still go to stderr.
+
+- `inputs` records the detected format, file and line warnings, in before/after order for comparisons. Paths use forward slashes relative to the working directory. External absolute paths are reduced to the file name. Stdin is named `<stdin>`.
+- `coverage` is `incomplete` when either importer emitted warnings. A zero exit code alone does not establish complete coverage.
+- `analyze` includes counts, components, isolated nodes and cyclic groups in `insights`.
+- `diff` includes changed elements with source locations when available, separate `ambiguities` for parallel edges and an optional `route` with evidence for both versions. No generated timestamps or unchanged elements are included.
+
+Markdown escapes diagram text and includes review notes. Review the report before sharing. Labels, paths, node IDs and warnings can contain project information.
+
 ## Run FlowLens Core in Node.js
 
 On the development branch, run `npm run test:core` after installing dependencies. This builds and tests a standalone ES module. Run `npm run build:core` to rebuild it after a viewer build, which replaces dist. From the repository root run `node --input-type=module` with the following input via stdin.
