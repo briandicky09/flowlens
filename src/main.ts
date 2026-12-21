@@ -131,6 +131,14 @@ function layoutKey(doc: GraphDocument) {
   ]);
 }
 
+function removeGraph() {
+  // Resolve pending label styles while Cytoscape still knows each node's pool index.
+  // A fast tab switch can otherwise leave those lookups queued for the next frame.
+  const elements = cy.elements();
+  if (elements.nodes(":parent").length) elements.nodes().forEach(node => { node.style("display"); });
+  elements.remove();
+}
+
 function render() {
   traceIndex = null;
   const previous = pair;
@@ -155,7 +163,7 @@ function render() {
     els.empty.textContent = failure
       ? (failure.line ? `Line ${failure.line} · ` : "") + failure.message
       : comparing ? "Paste two flowcharts to compare" : workspace.active ? "Paste a diagram to begin" : "Open a workspace file or create a document";
-    cy.elements().remove();
+    removeGraph();
     els.empty.classList.remove("hidden");
     els.counts.textContent = "";
     setWarnings(failure?.warnings ?? []);
@@ -176,7 +184,7 @@ function render() {
   if (preserve) {
     cy.nodes().forEach(node => { positions.set(node.id(), { ...node.position() }); });
   }
-  cy.elements().remove();
+  removeGraph();
   const elements = igmToCy(doc);
   for (const el of elements) {
     if (el.group === "nodes" && el.data.id) el.position = positions.get(el.data.id) ?? el.position;

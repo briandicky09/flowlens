@@ -7,7 +7,7 @@ try {
   const page = await browser.newPage({ offline: true, reducedMotion: "reduce" });
   page.setDefaultTimeout(4000);
   const errors = [];
-  page.on("pageerror", e => errors.push(e.message));
+  page.on("pageerror", e => errors.push(e.stack ?? e.message));
   await page.goto(new URL("../dist/index.html", import.meta.url).href);
   const src = page.locator("#src");
   const tab = id => page.locator('#tabs [data-id="doc-' + id + '"] button:first-child');
@@ -70,6 +70,19 @@ try {
   await page.click("#share");
   assert.equal(LZString.decompressFromEncodedURIComponent((await page.inputValue("#share-link")).slice(1)), changed);
   await page.keyboard.press("Escape");
+  // Replace graphs before Cytoscape gets a frame to resolve pending styles.
+  await page.evaluate(() => {
+    for (const id of [1, 3, 1, 4, 2]) {
+      document.querySelector('#tabs [data-id="doc-' + id + '"] button').click();
+      if (id === 1) {
+        document.querySelector("#compare").click();
+        const select = document.querySelector("#path-node");
+        select.value = "Checkout";
+        select.dispatchEvent(new Event("change"));
+      }
+    }
+  });
+  assert.equal(await src.inputValue(), changed);
   await close(2);
   await page.click("#show-files");
   const row = page.locator("#documents > div").filter({ hasText: "doc-2" });
