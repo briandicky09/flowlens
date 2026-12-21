@@ -5,7 +5,7 @@ export { createImporter, type GraphImporter, type ImportOptions, type ImportResu
 export { importGraph, mermaidImporter, parseSource } from "./parse-source";
 export { validateGraph, type GraphIssue } from "./validate-graph";
 export { compareGraphs, type ComparisonResult, type ComparisonWarnings, type AmbiguousEdges } from "./graph-diff";
-export { walk, shortestPath, type WalkOptions, traceFlow, traverse, pathChanges, witness, type Direction, type PathTree } from "./reachability";
+export { alternatives, type Route, walk, shortestPath, type WalkOptions, traceFlow, traverse, pathChanges, witness, type Direction, type PathTree } from "./reachability";
 export { igmJsonImporter, serializeGraph } from "./igm-json";
 export { dotImporter } from "./dot";
 export { indexGraph, GraphIndex, type GraphInput, type Arc } from "./graph-index";

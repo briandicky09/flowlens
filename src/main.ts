@@ -1,3 +1,4 @@
+import { initFinder } from "./path-finder";
 import { prepareComparison, showPaths } from "./comparison";
 import sample from "../examples/checkout.mmd?raw";
 import cytoscape from "cytoscape";
@@ -45,6 +46,15 @@ let comparing = false;
 let initialized = false;
 let pair: ReturnType<typeof prepareComparison> = null;
 
+const finder = initFinder(() => traceIndex ??= indexGraph(lastDoc!), route => {
+  clearTrace();
+  if (!route) return;
+  const ids = new Set([...route.nodeIds, ...route.edgeIds]);
+  emphasize(cy.elements().filter(el => ids.has(el.id())));
+});
+
+new ResizeObserver(() => cy.resize()).observe(document.getElementById("cy")!);
+
 // Reuse manually adjusted positions and viewport for edits that leave the union intact.
 function layoutKey(doc: GraphDocument) {
   return JSON.stringify([
@@ -62,6 +72,7 @@ function render() {
   const imported = !comparing && text.trim() ? importGraph(text, { fileName: sourceName }) : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
+  finder.load(comparing ? undefined : input?.doc);
   jsonExport.disabled = !input || comparing || !input.doc.nodes.length || input.warnings.length > 0;
   jsonExport.title = input?.warnings.length ? "Resolve import warnings before exporting JSON" : "";
   if (!input) {
@@ -124,6 +135,7 @@ function setWarnings(warnings: { line: number; message: string }[]) {
 function applyTrace(id: string) {
   const node = cy.getElementById(id);
   if (!node.length) return;
+  finder.reset();
   tracedId = id;
   if (pair) {
     cy.elements().removeClass("traced dimmed");
@@ -143,11 +155,15 @@ function applyTrace(id: string) {
     if (traceMode === "up" || traceMode === "both") flow = flow.union(node.predecessors());
     if (traceMode === "down" || traceMode === "both") flow = flow.union(node.successors());
   }
+  emphasize(flow);
+  const dirWord = { up: "upstream of", down: "downstream of", both: "flows through" }[traceMode];
+  els.traceStatus.textContent = `tracing ${dirWord} ${node.data("label")}`;
+}
+
+function emphasize(flow: cytoscape.CollectionReturnValue) {
   flow = flow.union(flow.ancestors()); // keep containers of traced nodes visible
   cy.elements().addClass("dimmed").removeClass("traced");
   flow.removeClass("dimmed").addClass("traced");
-  const dirWord = { up: "upstream of", down: "downstream of", both: "flows through" }[traceMode];
-  els.traceStatus.textContent = `tracing ${dirWord} ${node.data("label")}`;
 }
 
 function clearTrace() {
@@ -199,7 +215,7 @@ cy.on("tap", "node", (ev) => {
   if (ev.target.data("kind") === "container") return;
   applyTrace(ev.target.id());
 });
-cy.on("tap", (ev) => { if (ev.target === cy) clearTrace(); });
+cy.on("tap", (ev) => { if (ev.target === cy) { finder.reset(); clearTrace(); } });
 
 cy.on("mouseover", "node, edge", (ev) => {
   const d = ev.target.data();
@@ -298,6 +314,8 @@ for (const editor of [els.src, after]) editor.addEventListener("input", () => {
   if (editor === els.src) sourceName = undefined;
   fileError.hidden = true;
   jsonExport.disabled = true;
+  finder.load();
+  if (!tracedId) clearTrace();
   clearTimeout(debounce);
   debounce = setTimeout(render, 300);
 });

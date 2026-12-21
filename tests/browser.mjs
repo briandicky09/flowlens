@@ -27,6 +27,34 @@ try {
   const demo = await readFile(new URL("../examples/checkout.mmd", import.meta.url), "utf8");
   assert.equal(await input.inputValue(), demo.trimEnd());
   await page.getByText("5 nodes / 4 edges", { exact: true }).waitFor();
+  await page.click("#finder summary");
+  await page.fill("#route-from", "Checkout");
+  await page.fill("#route-to", "Order store");
+  assert.equal(await page.textContent("#route-text"), "Checkout → Orders → Order store [DB]");
+  assert.equal(await page.textContent("#route-choice"), "Shortest · 2 hops");
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    configurable: true, value: { writeText: async () => { throw Error("denied"); } }
+  }));
+  await page.click("#copy-route");
+  await page.locator("#copy-status").getByText(/selected path/).waitFor();
+  await page.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
+  await page.click("#swap-route");
+  assert.match(await page.textContent("#route-status"), /No path/);
+  await page.fill("#route-to", "DB");
+  assert.match(await page.textContent("#route-choice"), /0 hops/);
+  await page.click("#reset-route");
+  assert.equal(await page.inputValue("#route-from"), "");
+  await input.fill("flowchart LR\nA --> B\nB --> C\nA --> C");
+  await page.locator("#finder").waitFor();
+  await page.fill("#route-from", "A");
+  await page.fill("#route-to", "C");
+  await page.selectOption("#route-choice", "1");
+  assert.equal(await page.textContent("#route-text"), "A → B → C");
+  await input.fill(demo.trimEnd());
+  await page.locator("#finder").waitFor();
+  assert.equal(await page.inputValue("#route-to"), "");
+  assert.ok(await page.isHidden("#route-results"));
+  await page.click("#finder summary");
   const html = await readFile(artifact, "utf8");
   for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.txt"]) {
     assert.ok(html.includes(await readFile(new URL("../" + file, import.meta.url), "utf8")), file);

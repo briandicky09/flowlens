@@ -79,7 +79,7 @@ The [technical roadmap](flowlens-roadmap.md) defines release order, decisions an
 
 ## Suggested next session
 
-Start **5.2 Path Finder** in the [technical roadmap](flowlens-roadmap.md). Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
+Start **5.3 Focus Mode** in the [technical roadmap](flowlens-roadmap.md). Path Finder uses the full graph. Keep its filter hint accurate when adding focus controls. Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
 
 [v0.4.0](https://github.com/izavdev/flowlens/releases/tag/v0.4.0) and the [demo](https://izavdev.github.io/flowlens/) are public. Keep IGM at 1.1. The public Git repository uses SHA-256, the original Azure checkout SHA-1. Transfer reviewed changes without private history.
 

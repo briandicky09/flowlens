@@ -1,4 +1,4 @@
-import { indexGraph, type Direction, type GraphInput } from "./graph-index";
+import { indexGraph, type GraphIndex, type Direction, type GraphInput } from "./graph-index";
 export type { Direction } from "./graph-index";
 export type PathTree = Map<string, string>;
 
@@ -90,4 +90,30 @@ export function pathChanges(before: GraphInput, after: GraphInput, start: string
     if (!right?.has(destination)) changes.push({ status: right ? "lost" : "before", destination, tree: left! });
   }
   return { left, right, changes };
+}
+
+export type Route = Extract<ReturnType<typeof shortestPath>, { status: "found" }>;
+
+// Breadth-first prefixes preserve shortest-first ordering. Charge for copied
+// prefix lengths as well as visited arcs to bound memory on deep graphs.
+export function alternatives(graph: GraphIndex, first: Route, budget = 50000) {
+  const routes: Route[] = [];
+  const goal = first.nodeIds[first.hops];
+  const queue = [{ nodeIds: [first.nodeIds[0]], edgeIds: [] as string[] }];
+  if (!first.hops) return { routes, truncated: false };
+  for (let i = 0; i < queue.length; i++) {
+    const { nodeIds, edgeIds } = queue[i];
+    for (const edge of graph.neighbors(nodeIds[nodeIds.length - 1], "down")) {
+      budget -= nodeIds.length + 1;
+      if (budget < 0) return { routes, truncated: true };
+      if (nodeIds.includes(edge.to)) continue;
+      const next = { nodeIds: [...nodeIds, edge.to], edgeIds: [...edgeIds, edge.id] };
+      if (edge.to !== goal) queue.push(next);
+      else if (next.edgeIds.length !== first.hops || next.edgeIds.some((id, j) => id !== first.edgeIds[j])) {
+        if (routes.length === 3) return { routes, truncated: true };
+        routes.push({ ...next, status: "found", hops: next.edgeIds.length });
+      }
+    }
+  }
+  return { routes, truncated: false };
 }

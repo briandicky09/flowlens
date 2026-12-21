@@ -116,9 +116,9 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.2 · Path Finder
 
-- [ ] Add searchable From and To controls with stable IDs, swap and reset. Use `shortestPath(index, from, to)`. Highlight the exact returned edge IDs, display hops and copy the labeled path with a manual fallback.
-- [ ] Distinguish missing endpoints, unreachable destinations and a zero-hop route. Clear stale paths after an edit and explain active filters. Keep selection keyboard-accessible.
-- [ ] After the shortest-path workflow works, offer up to three additional loopless routes with a search budget and explicit truncation. Avoid exhaustive enumeration.
+- [x] Add searchable From and To controls with stable IDs, swap and reset. Use `shortestPath(index, from, to)`. Highlight the exact returned edge IDs, display hops and copy the labeled path with a manual fallback.
+- [x] Distinguish missing endpoints, unreachable destinations and a zero-hop route. Clear stale paths after an edit and explain active filters. Keep selection keyboard-accessible.
+- [x] After the shortest-path workflow works, offer up to three additional loopless routes with a search budget and explicit truncation. Avoid exhaustive enumeration.
 
 **Exit** — Checkout → Audit highlights two hops on the parity graph. Checkout → Archive reports no route. The user can recover by changing endpoints.
 

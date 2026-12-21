@@ -52,6 +52,24 @@
     <div id="warnings-panel" role="log"></div>
   </div>
   <div class="canvas-pane">
+    <details id="finder" hidden>
+      <summary>Path Finder</summary>
+      <div class="route-controls">
+        <datalist id="endpoints"></datalist>
+        <label>From <input type="search" list="endpoints" id="route-from" placeholder="Node ID or label"></label>
+        <button id="swap-route" aria-label="Swap endpoints">⇄</button>
+        <label>To <input type="search" list="endpoints" id="route-to" placeholder="Node ID or label"></label>
+        <button id="reset-route">Reset</button>
+      </div>
+      <small>All connections · follows arrows · search and trace settings do not filter paths</small>
+      <div id="route-status" role="status"></div>
+      <div id="route-results" hidden>
+        <select id="route-choice" aria-label="Choose route"></select>
+        <button id="copy-route">Copy path</button>
+        <div id="route-text" tabindex="0"></div>
+        <small id="copy-status" role="status"></small>
+      </div>
+    </details>
     <div id="cy"></div>
     <div id="empty-state">Paste Mermaid, DOT or IGM JSON to begin</div>
   </div>

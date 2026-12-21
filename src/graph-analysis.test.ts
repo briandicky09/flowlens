@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import {
-  cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
+  alternatives, cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
   shortestPath, traceFlow, walk, type GraphDocument,
 } from "./core";
 
@@ -88,3 +88,11 @@ const long: GraphDocument = {
 assert.deepEqual(cyclicGroups(long), []);
 assert.equal(walk(long, "0", "down")?.distances.get(String(size - 1)), size - 1);
 console.log("  ok - graph analysis, 512 tiny graphs, 12k chain and three input formats");
+
+const branching = indexGraph(flow("A --> B\nB --> A\nB --> Z\nA --> C\nC --> Z\nA --> Z\nA --> D\nD --> Z\nA --> E\nE --> Z"));
+const direct = shortestPath(branching, "A", "Z");
+assert.ok(direct.status === "found");
+const extra = alternatives(branching, direct);
+assert.deepEqual(extra.routes.map(r => r.nodeIds.join("")), ["ABZ", "ACZ", "ADZ"]);
+assert.ok(extra.truncated);
+assert.deepEqual(alternatives(branching, direct, 1), { routes: [], truncated: true });
