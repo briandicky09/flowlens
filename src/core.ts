@@ -15,3 +15,4 @@ export { EntityIndex, type EntityOccurrence, type OccurrenceKey } from "./entity
 export { EntityMatching, type MatchRecord } from "./entity-matching";
 export { entityLens, type Evidence, type LifecycleBinding } from "./entity-lens";
 export { workspaceSearch, type WorkspaceHit, type SearchFilter } from "./global-search";
+export { workspaceInsights } from "./workspace-insights";

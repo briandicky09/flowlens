@@ -226,9 +226,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 6.9 · Workspace Insights
 
-- [ ] Count documents by format, confirmed entities, single-document appearances, unresolved candidates and import failures. Link counts to their evidence and explain incomplete coverage.
+- [x] Count documents by format, confirmed entities, single-document appearances, unresolved candidates and import failures. Link counts to their evidence and explain incomplete coverage.
 
-**Exit** — Verify counts against a hand-checked fixture before and after a rejected match, broken edit and document deletion.
+**Exit** — Verify counts against a [hand-checked fixture](src/workspace-insights.test.ts) before and after a rejected match, broken edit and document deletion. [Browser checks](tests/workspace-insights.mjs) cover source jumps and failure evidence.
 
 ### 6.10 · UX, performance and release
 

@@ -1,3 +1,4 @@
+import { renderInsights } from "./insights-panel";
 import { initLens, type SourceTarget } from "./lens-panel";
 import { initMatchingPanel } from "./matching-panel";
 import type { EntityOccurrence, Workspace } from "./core";
@@ -7,7 +8,17 @@ export function initEntityPanel(current: () => Workspace, visit: (item: SourceTa
   const list = panel.querySelector<HTMLElement>("#entity-list")!;
   const summary = panel.querySelector<HTMLElement>("#entity-summary")!;
 
-  const resetMatching = initMatchingPanel(current, changed);
+  const insights = panel.querySelector<HTMLDetailsElement>("#workspace-insights")!;
+  const body = insights.querySelector("div")!;
+  function refresh() {
+    if (!insights.open) return body.replaceChildren();
+    renderInsights(body, current(), target => {
+      panel.close();
+      visit(target);
+    });
+  }
+  insights.ontoggle = refresh;
+  const resetMatching = initMatchingPanel(current, () => { changed(); refresh(); });
 
   const openLens = initLens(current, target => {
     panel.close();
@@ -99,5 +110,5 @@ export function initEntityPanel(current: () => Workspace, visit: (item: SourceTa
     panel.showModal();
     panel.scrollTop = 0;
   });
-  panel.onclose = () => { resetMatching(); list.replaceChildren(); };
+  panel.onclose = () => { insights.open = false; resetMatching(); list.replaceChildren(); };
 }

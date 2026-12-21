@@ -151,7 +151,37 @@ export class EntityMatching {
     return this.workspace.entities.all().filter(other => group(left) === group(ref(other)));
   }
 
+  /** Compare only occurrences sharing a term, once per unordered pair. */
+  *candidatePairs() {
+    const aliases = new Map<Item, string[]>();
+    for (const r of this.records) {
+      if (r.type !== "alias") continue;
+      const item = this.resolve(r.left);
+      if (item) aliases.set(item, [...(aliases.get(item) ?? []), r.alias]);
+    }
+    const buckets = new Map<string, Item[]>();
+    for (const item of this.workspace.entities.all()) {
+      const terms = [item.elementId, item.label, ...(aliases.get(item) ?? [])];
+      const keys = new Set(terms.map(normalize).filter(Boolean));
+      if (!normalize(item.elementId)) keys.add(item.elementId);
+      const previous = new Set<Item>();
+      for (const term of keys) {
+        const bucket = buckets.get(term) ?? [];
+        for (const other of bucket) previous.add(other);
+        bucket.push(item);
+        buckets.set(term, bucket);
+      }
+      if (previous.size) {
+        for (const match of this.findCandidates(item, previous)) yield { left: item, ...match };
+      }
+    }
+  }
+
   candidates(item: Item) {
+    return this.findCandidates(item, this.workspace.entities.all());
+  }
+
+  private findCandidates(item: Item, pool: Iterable<Item>) {
     const left = this.require(item);
     const group = representatives(this.records.filter(r => !this.unresolved(r)));
     const aliases = new Map<string, string[]>();
@@ -170,7 +200,7 @@ export class EntityMatching {
     const terms = (r: Ref) => [r[1], r[3], ...(aliases.get(key(r)) ?? [])].map(normalize);
     const a = terms(left);
     const matches: { item: Item; evidence: string[] }[] = [];
-    for (const other of this.workspace.entities.all()) {
+    for (const other of pool) {
       const right = ref(other);
       if (left[0] === right[0] || group(left) === group(right) || rejected.has(key(right))) continue;
       const b = terms(right);

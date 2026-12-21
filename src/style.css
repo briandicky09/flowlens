@@ -370,8 +370,8 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   #tabs button:first-child { max-width: 12ch; }
 }
 
-#matching { padding: 10px; margin-bottom: 12px; background: var(--ink-deep); border-radius: 6px; }
-#matching summary { cursor: pointer; color: var(--trace); font: 13px var(--mono); }
+#workspace-insights, #matching { padding: 10px; margin-bottom: 12px; background: var(--ink-deep); border-radius: 6px; }
+#workspace-insights summary, #matching summary { cursor: pointer; color: var(--trace); font: 13px var(--mono); }
 #matching select, #matching input { width: 100%; min-width: 0; font: 12px var(--mono); background: var(--ink-raise); border: 1px solid var(--line-faint); color: var(--paper); padding: 7px; border-radius: 4px; }
 #matching form { float: none; justify-content: start; margin: 8px 0; }
 #matching button { white-space: nowrap; color: var(--paper); }
@@ -420,3 +420,7 @@ aside li { padding: 8px 0; border-bottom: 1px solid var(--line-faint); }
   #workspace #tabs { order: 1; flex-basis: 100%; }
   #open-search kbd { display: none; }
 }
+#workspace-insights details { border-top: 1px solid var(--line-faint); }
+#workspace-insights details summary { padding: 9px 0; }
+#workspace-insights details div { background: var(--ink-panel); margin: 4px 0; padding: 6px; font-size: 12px; }
+#workspace-insights button { display: block; width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }

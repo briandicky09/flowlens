@@ -44,6 +44,12 @@ Press **Cmd/Ctrl + K** or choose **Find** to search document names, entity label
 
 Try “Orders API” in the [sample workspace](tests/fixtures/workspace-1.2.flowlens.json). The exact alias opens OrderService in architecture.mmd. The participant with the same name in legacy.mmd is listed separately. Invalid drafts remain searchable by filename.
 
+### Check workspace coverage
+
+Open **Entities → Workspace Insights**. Expand a count to inspect its files or jump to a source line. In the [sample workspace](tests/fixtures/workspace-1.2.flowlens.json), five Mermaid files and one DOT file contain two confirmed groups (Checkout and OrderService), five single-document appearances and one unresolved pair.
+
+Confirmed entities count groups across files. A candidate counts once per unordered pair of appearances and does not merge them. Rejected pairs disappear. Failed imports are listed separately from successful formats. Warnings indicate partial coverage. Missing evidence does not prove an entity is absent.
+
 ### Navigate between diagrams
 
 Use **←** and **→** beside Find to revisit tabs and jumps from search or Entity Lens. Each visit remembers the camera, selection and source position. Closed tabs reopen by document ID, even after a rename. Deleted documents are skipped. A new jump clears the forward path.
