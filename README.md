@@ -14,6 +14,12 @@ Build from source to try the local workspace. Select **Open files** or drop mult
 
 Switch tabs to return to a selection, search, node positions and camera. Changing the graph structure can trigger a fresh layout. **Compare** uses the active source as Before. **Copy from…** copies another document into the separate After draft. Editing After leaves that file unchanged. Switching documents exits comparison and keeps each document’s After draft.
 
+### Find an entity across diagrams
+
+Open **Entities** to browse appearances grouped by document, including closed tabs. Select a row to reopen the diagram, center the element and highlight its source line when available. IGM JSON may refer to a different source file, so its location is shown as metadata. Import errors and warnings remain visible in the catalog.
+
+Try adding [Orders in DOT](examples/parity/orders.dot) alongside the Checkout example. Each Orders row belongs to its own document. Matching names or IDs never merge automatically. The catalog excludes grouping containers and state start/end markers. It is rebuilt from document sources on restore.
+
 ### Save, reopen and transfer a project
 
 The preview autosaves to IndexedDB in this browser profile at this page path. Wait for **Saved locally** before closing. Reopening the same viewer restores document sources (including invalid drafts and closed tabs), open tabs, the active document and After drafts. Camera positions and analysis selections are temporary. A shared link opens a separate temporary workspace without loading or replacing your local project.

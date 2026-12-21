@@ -1,3 +1,4 @@
+import { EntityIndex } from "./entity-index";
 import type { ImportResult } from "./importer";
 import { importGraph } from "./parse-source";
 
@@ -33,6 +34,7 @@ function required(value: string, field: string) {
 /** One in-memory project. The host supplies the workspace ID. Document IDs
  * are local to the workspace and never depend on a file name or graph node. */
 export class Workspace {
+  readonly entities = new EntityIndex(this);
   private readonly entries = new Map<string, WorkspaceEntry>();
   private nextDocumentNumber = 1;
 

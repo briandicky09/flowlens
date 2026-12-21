@@ -1,9 +1,10 @@
+import { initEntityPanel } from "./entity-panel";
 import { downloadDataUrl } from "./export";
 import type { Session } from "./session";
 import { Workspace, type WorkspaceEntry } from "./core";
 
 export function initWorkspace(initial: string, shared: boolean, editor: HTMLTextAreaElement,
-  leave: (id: string) => void, show: (id: string | null) => void, forget: (id: string) => void, drafts: Map<string, string>, changed: () => void) {
+  leave: (id: string) => void, show: (id: string | null) => void, forget: (id: string) => void, locate: (id: string) => void, drafts: Map<string, string>, changed: () => void) {
   let project = new Workspace("session", "Workspace");
   const tabs = document.querySelector<HTMLElement>("#tabs")!;
   const files = document.querySelector<HTMLElement>("#documents")!;
@@ -41,6 +42,23 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     show(id);
     if (!id) drawer.showModal();
   }
+
+  initEntityPanel(() => {
+    save();
+    return project;
+  }, item => {
+    switchTo(item.documentId);
+    locate(item.elementId);
+    if (item.sourceRef && item.format !== "igm-json") {
+      const lines = editor.value.split("\n");
+      const n = item.sourceRef.startLine - 1;
+      if (!Number.isInteger(n) || n < 0 || n >= lines.length) return;
+      const start = lines.slice(0, n).reduce((pos, line) => pos + line.length + 1, 0);
+      editor.focus();
+      editor.setSelectionRange(start, start + lines[n].length);
+      editor.scrollTop = Math.max(0, n * parseFloat(getComputedStyle(editor).lineHeight) - editor.clientHeight / 2);
+    }
+  });
 
   function replace(next: Workspace, tabs: string[], selected: string | null, after: Session["drafts"]) {
     if (active) leave(active);

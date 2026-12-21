@@ -41,9 +41,17 @@
 
 <nav id="workspace" aria-label="Workspace">
   <button id="show-files" aria-haspopup="dialog">Files <span id="file-count"></span></button>
+  <button id="show-entities" aria-haspopup="dialog">Entities</button>
   <div id="tabs" role="group" aria-label="Open documents"></div>
   <button class="new-document" aria-label="New document">+ New</button>
 </nav>
+<dialog id="entities" aria-labelledby="entity-title">
+  <form method="dialog"><button>Close</button></form>
+  <h2 id="entity-title">Entity Index</h2>
+  <p id="entity-summary"></p>
+  <p>Each entry is a separate appearance. Select one to open its diagram. IGM locations refer to the original source.</p>
+  <div id="entity-list"></div>
+</dialog>
 <dialog id="files" aria-label="Workspace files">
   <form method="dialog"><button>Close</button></form>
   <h2>Workspace</h2>

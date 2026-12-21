@@ -191,8 +191,10 @@ A developer can find one service in several diagrams, decide which occurrences r
 
 ### 6.4 · Entity Index
 
-- [ ] Index occurrences by workspace, document and local element ID. Include type, label, known source location and diagram kind. Rebuild only affected entries on edit or deletion.
-- [ ] Cover flow nodes, sequence participants, classes and state diagrams. Keep warnings visible. Never infer identity from equal IDs or labels across files.
+- [x] Index occurrences by workspace, document and local element ID. Include type, label, known source location and diagram kind. Rebuild only affected entries on edit or deletion.
+- [x] Cover flow nodes, sequence participants, classes and state diagrams. Keep warnings visible. Never infer identity from equal IDs or labels across files.
+
+The [index](src/entity-index.ts) caches each current workspace entry independently. The [panel](src/entity-panel.ts) lists closed tabs too. Show imported IGM locations as provenance and avoid selecting unrelated JSON lines. Run `npm run test:workspace` and the browser suite.
 
 **Exit** — Two unrelated nodes called Orders stay distinct. A broken edit removes stale occurrences and recovery restores them.
 

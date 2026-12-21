@@ -455,6 +455,9 @@ const workspace = initWorkspace(els.src.value, shared, els.src, leave, id => {
 }, id => {
   views.delete(id);
   drafts.delete(id);
+}, id => {
+  applyTrace(id);
+  centerNode(id);
 }, drafts, () => autosave?.());
 
 function setComparison(enabled: boolean) {
