@@ -1,6 +1,6 @@
 # FlowLens technical roadmap
 
-FlowLens is a Mermaid-first, open-source graph explorer. [v0.5.0](https://github.com/izavdev/flowlens/releases/tag/v0.5.0) is public. Active work targets [v0.6](#v06--workspace--entity-lens).
+FlowLens is a Mermaid-first, open-source graph explorer. [v0.6.0](https://github.com/izavdev/flowlens/releases/tag/v0.6.0) is public. Active work targets [v0.7](#v07--cli-and-github-actions).
 
 This file defines implementation order and release criteria. See [handover](flowlens-handover.md) for implementation notes. Release numbers describe the application. The [Intermediate Graph Model (IGM)](src/graph-model.ts) has its own version.
 
@@ -11,7 +11,8 @@ This file defines implementation order and release criteria. See [handover](flow
 | v0.3 | Weeks 4–7 | Compare two Mermaid flowcharts and explain changes in reachability |
 | v0.4 | Released | Explore equivalent graphs from Mermaid, IGM JSON and directed DOT |
 | v0.5 | Released | Find paths, focus a neighborhood, inspect cycles and explain reachability |
-| v0.6 | In development | Explore a service across documents through confirmed entity links |
+| v0.6 | Released | Explore a service across documents through confirmed entity links |
+| v0.7 | In development | Review graph changes locally and in GitHub pull requests |
 
 Earlier windows are historical planning estimates. The active milestone uses numbered tasks and acceptance checks. A **GATE** records a decision for the maintainer. Unchecked items are planned work.
 
@@ -238,13 +239,70 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 **Scope** — Cross-document path finding, impact propagation and drift detection remain follow-ups. Manually verify a cross-document route before enabling propagation. Incomplete inputs cannot establish drift.
 
-## After v0.6 · Candidate directions
+## v0.7 · CLI and GitHub Actions
 
-Provisional sequence: v0.7 CLI and GitHub integration, v0.8 MCP, v0.9 source analysis, v1.0 stable API and migration policy. Validate each against real usage before committing to it.
+**Goal** — Review a diagram change locally and in a pull request using the same core and evidence. The offline viewer remains standalone. Start with one explicit file or before/after pair. Keep workspace traversal, automatic drift inference and code extraction outside this release.
+
+### 7.1 · FlowLens Core
+
+- [x] Build a standalone ES module from the existing DOM-free TypeScript entry point. Share source comparison with the viewer. Expose analysis and review data without generated timestamps. Keep file access, rendering and process exit codes outside the core.
+
+**Exit** — Run `npm run test:core` and `npm run typecheck`. [Bundle tests](tests/core-bundle.mjs) exercise the built module in Node, equivalent Mermaid, DOT and IGM fixtures, repeatable results, empty inputs, two failed imports and incompatible diagrams. Recheck the browser comparison suite.
+
+### 7.2 · Analyze CLI
+
+- [ ] Add a Node executable with help, version and `flowlens analyze <file|->`. Read UTF-8 files or stdin, allow explicit format selection, use analyzeSource and separate stdout from diagnostics.
+
+**Exit** — Spawn the executable from a temporary directory. File and stdin produce equivalent metrics. Missing, malformed and empty inputs return actionable errors. Proposed exit codes are 0 for success, 1 for policy violations and 2 for invocation or input errors.
+
+### 7.3 · Diff CLI
+
+- [ ] Add `flowlens diff <before> <after>` over reviewChanges. Preserve side-specific warnings, ambiguous edges and source lines. Show added, removed and modified nodes and edges. Reuse reachability queries for explicitly selected endpoints.
+
+**Exit** — Verify identical inputs, a removed route, parallel edges and incompatible diagrams against the viewer. A failed comparison cannot produce a clean verdict.
+
+### 7.4 · Portable reports
+
+- [ ] Define a versioned JSON report independent of IGM. Render text and Markdown from the same data. Use stable ordering, relative paths, escaped labels and explicit incomplete coverage.
+
+**Exit** — Compare snapshots across repeated runs in different directories. Validate JSON against its schema and check Markdown containing pipes, HTML, mentions and code fences.
+
+### 7.5 · Review rules
+
+- [ ] Define declarative configuration for new cycles and required routes. Validate unknown keys. Report severity and supporting nodes or paths. Keep defaults advisory.
+
+**Exit** — Distinguish an existing cycle from a new one. Missing endpoints and incomplete inputs produce explicit diagnostics. Only an enabled blocking rule can return policy failure.
+
+### 7.6 · GitHub Action
+
+- [ ] Package the CLI for a read-only workflow. Compare the selected base and head revisions, write a job summary and expose the report. Run trusted tooling with untrusted diagram data and no write credentials.
+
+**Exit** — A fixture PR produces the same JSON locally and in CI. Cover missing files, forks and reruns.
+
+### 7.7 · Pull request comments
+
+- [ ] Offer opt-in publishing with minimal permissions. Update one marked comment per review, limit size, escape content and avoid raw sources. Fall back to the job summary when writes are unavailable.
+
+**Exit** — Reruns update the same comment. A read-only fork still gets findings without exposing secrets.
+
+### 7.8 · CI checks
+
+- [ ] Translate rule results into check status and line annotations. Distinguish input errors, warnings and policy failures. Document advisory and blocking workflows.
+
+**Exit** — A protected route removal fails the configured check. Restoring the route passes. Invalid input remains distinguishable from policy failure.
+
+### 7.9 · Documentation and release
+
+- [ ] Provide a runnable sample PR, local quickstart, configuration examples, migration notes and a distribution plan. Recheck the offline viewer and follow the [release checklist](docs/release.md).
+
+**Exit** — Reproduce the PR report from a clean checkout. Record reviewer feedback and unresolved limitations before publishing.
+
+## After v0.7 · Candidate directions
+
+Provisional sequence: v0.8 MCP, v0.9 source analysis, v1.0 stable API and migration policy. Validate each against real usage before committing to it.
 
 | Signal | First implementation | Acceptance check |
 | --- | --- | --- |
-| Repeated manual PR reports | Headless CLI over shared core, then GitHub Action | Same deterministic local and CI report with distinct invalid-input diagnostics |
 | Recurring inconsistencies | Cross-document traversal and fixture-backed drift rules with evidence and severity | A rejected link cannot propagate impact. Incomplete input cannot establish drift |
 | Need to check diagrams against code | Roslyn CLI producing IGM with source locations, then explicit mapping to diagrams | A representative solution produces reviewable findings and distinguishes missing coverage from disagreement |
 | Repeated copy and paste from an editor | One integration for Obsidian or VS Code | Open the active Mermaid block without manual copying |

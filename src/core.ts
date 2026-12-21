@@ -16,3 +16,4 @@ export { EntityMatching, type MatchRecord } from "./entity-matching";
 export { entityLens, type Evidence, type LifecycleBinding } from "./entity-lens";
 export { workspaceSearch, type WorkspaceHit, type SearchFilter } from "./global-search";
 export { workspaceInsights } from "./workspace-insights";
+export { analyzeSource, compareSources, reviewChanges, type GraphSource } from "./source-analysis";

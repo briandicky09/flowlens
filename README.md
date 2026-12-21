@@ -193,6 +193,21 @@ Use workspace export for all source files. PNG export saves a picture only.
 
 The parsers implement subsets of Mermaid. Open the warning count to inspect skipped lines. Some styling, click directives and shape names are ignored without a warning. See the [fixture coverage and known gaps](src/corpus/README.md).
 
+## Run FlowLens Core in Node.js
+
+On the development branch, run `npm run test:core` after installing dependencies. This builds and tests a standalone ES module. Run `npm run build:core` to rebuild it after a viewer build, which replaces dist. From the repository root run `node --input-type=module` with the following input via stdin.
+
+```js
+import { analyzeSource, reviewChanges } from "./dist/core/flowlens.mjs";
+
+const before = { text: "flowchart LR\nA --> B", fileName: "before.mmd" };
+const after = { text: before.text + "\nB --> A", fileName: "after.mmd" };
+console.log(analyzeSource(after));
+console.log(reviewChanges(before, after));
+```
+
+Check `ok` before consuming results and review warnings even on success. Both functions accept text with optional fileName and format. They exclude generated timestamps. For full graph documents use `compareSources`. The CLI and report schema are planned for v0.7.
+
 ## Use the graph core from TypeScript
 
 The source entry point [src/core.ts](src/core.ts) works in Node without a browser or Cytoscape. From a TypeScript file at the repository root, try the following with tsx.
