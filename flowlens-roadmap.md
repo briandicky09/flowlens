@@ -269,9 +269,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.5 · Review rules
 
-- [ ] Define declarative configuration for new cycles and required routes. Validate unknown keys. Report severity and supporting nodes or paths. Keep defaults advisory.
+- [x] Define [declarative configuration](schemas/rules-1.0.schema.json) for new cycles and required routes. Validate unknown keys. Report severity and supporting nodes or paths. Keep defaults advisory.
 
-**Exit** — Distinguish an existing cycle from a new one. Missing endpoints and incomplete inputs produce explicit diagnostics. Only an enabled blocking rule can return policy failure.
+**Exit** — Distinguish an existing cycle from a new one. Missing endpoints and incomplete inputs produce explicit diagnostics. Only an enabled blocking rule can return policy failure. Run `npm run test:cli` for [exit codes, evidence and report validation](tests/cli.mjs).
 
 ### 7.6 · GitHub Action
 

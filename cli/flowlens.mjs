@@ -1,3 +1,5 @@
+import Ajv from "ajv";
+import rulesSchema from "../schemas/rules-1.0.schema.json";
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { ambiguity, analysisReport, clean, diffReport, render } from "./report.mjs";
@@ -9,6 +11,7 @@ const help = `Usage: flowlens analyze [--input-format <format>] <file|->
 
 Read UTF-8 diagrams. Use - for stdin once.
   --from, --to             Check a directed route between two node IDs
+  --rules <file>           Evaluate JSON review rules on diff
   --format <format>        text (default), json or markdown
   --input-format <format>  mermaid, dot or igm-json (default: detect)
   -h, --help               Show usage
@@ -19,7 +22,7 @@ Examples:
   flowlens analyze orders.mmd
   flowlens analyze --input-format dot - < orders.dot
 
-Exit codes: 0 success (possibly with warnings), 2 usage or input error.`;
+Exit codes: 0 success (possibly with warnings), 1 blocking violation, 2 usage or input error.`;
 
 function fail(message) {
   console.error("flowlens: " + clean(message));
@@ -32,6 +35,7 @@ function main(args) {
     parsed = parseArgs({
       args, allowPositionals: true,
       options: {
+        rules: { type: "string", multiple: true },
         format: { type: "string", multiple: true },
         from: { type: "string", multiple: true },
         to: { type: "string", multiple: true },
@@ -69,11 +73,31 @@ function main(args) {
     return fail("Use --input-format once with mermaid, dot or igm-json.");
   }
 
+  let rules;
+  if (values.rules) {
+    if (!diff || values.rules.length !== 1 || !values.rules[0] || values.rules[0] === "-") {
+      return fail("Use --rules <file> once with diff.");
+    }
+    const config = readSource(values.rules[0]);
+    if (!config) return;
+    try {
+      rules = JSON.parse(config.text);
+    } catch {
+      return fail(config.fileName + ": expected a JSON rules object.");
+    }
+    const validate = new Ajv({ strict: true, ownProperties: true }).compile(rulesSchema);
+    if (!validate(rules)) {
+      const error = validate.errors[0];
+      const detail = error.params.additionalProperty ?? error.params.missingProperty ?? "";
+      return fail(config.fileName + (error.instancePath || "/") + ": " + error.message + " " + detail);
+    }
+  }
+
   const before = readSource(files[0], format);
   if (!before) return;
   if (!diff) return analyze(before, output);
   const after = readSource(files[1], format);
-  if (after) showDiff(before, after, route, output);
+  if (after) showDiff(before, after, route, output, rules);
 }
 
 function readSource(file, format) {
@@ -105,8 +129,8 @@ function analyze(source, output) {
   console.log(render(analysisReport(source, result), output));
 }
 
-function showDiff(before, after, route, output) {
-  const result = reviewChanges(before, after, route);
+function showDiff(before, after, route, output, rules) {
+  const result = reviewChanges(before, after, route, rules);
   diagnostics(result.left, "before " + before.fileName);
   diagnostics(result.right, "after " + after.fileName);
   if (!result.ok) {
@@ -116,6 +140,7 @@ function showDiff(before, after, route, output) {
   }
 
   const report = diffReport(before, after, result);
+  if (report.policy?.blocked) process.exitCode = 1;
   for (const group of report.ambiguities) console.error(clean(ambiguity(group)));
   console.log(render(report, output));
 }

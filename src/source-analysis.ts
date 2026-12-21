@@ -1,3 +1,4 @@
+import { evaluateRules, type ReviewRules } from "./review-rules";
 import { shortestPath } from "./reachability";
 import { graphInsights } from "./graph-analysis";
 import { compareGraphs } from "./graph-diff";
@@ -32,7 +33,9 @@ export function compareSources(before: GraphSource, after: GraphSource) {
 }
 
 /** Stable review data for automation. Leave timestamped IGM metadata in the viewer. */
-export function reviewChanges(before: GraphSource, after: GraphSource, route?: { from: string; to: string }) {
+export function reviewChanges(
+  before: GraphSource, after: GraphSource, route?: { from: string; to: string }, rules?: ReviewRules,
+) {
   const result = compareSources(before, after);
   const diagnostics = (input: typeof result.left) => input.ok
     ? { ok: true, format: input.format, warnings: input.warnings } as const
@@ -46,5 +49,7 @@ export function reviewChanges(before: GraphSource, after: GraphSource, route?: {
     before: shortestPath(result.left.doc, route.from, route.to),
     after: shortestPath(result.right.doc, route.from, route.to),
   };
-  return { ok: true, left, right, nodes, edges, ambiguities: result.ambiguities, paths } as const;
+  const policy = rules && evaluateRules(result.left.doc, result.right.doc, rules,
+    !!(result.left.warnings.length || result.right.warnings.length));
+  return { ok: true, left, right, nodes, edges, ambiguities: result.ambiguities, paths, policy } as const;
 }

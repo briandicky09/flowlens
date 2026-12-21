@@ -13,7 +13,7 @@ function run(args, input = "", status = 0, directory = cwd) {
     { cwd: directory, input, encoding: "utf8", timeout: 10000 });
   assert.ifError(result.error);
   assert.equal(result.status, status, result.stderr + result.stdout);
-  if (status) {
+  if (status === 2) {
     assert.equal(result.stdout, "");
     assert.ok(result.stderr.length);
   }
@@ -143,6 +143,51 @@ try {
   run(["analyze", "-", "--format", "xml"], before, 2);
   run(["diff", "old.mmd", "-", ...json], "{", 2);
   console.log("Schema validation, portable snapshots and Markdown escaping passed");
+
+  const validatePolicy = new Ajv({ strict: true }).addSchema(schema, "report-1.0.schema.json")
+    .compile(JSON.parse(readFileSync(new URL("../schemas/report-1.1.schema.json", import.meta.url))));
+  const config = join(cwd, "rules.json");
+  const flags = ["--rules", "rules.json"];
+  function evaluate(left, right, rules, status = 0) {
+    writeFileSync(config, JSON.stringify(rules));
+    const output = review(left, right, [...flags, ...json], status);
+    const parsed = JSON.parse(output.stdout);
+    assert.ok(validatePolicy(parsed), JSON.stringify(validatePolicy.errors));
+    assert.equal(parsed.policy.blocked, status === 1);
+    return parsed.policy;
+  }
+  const cycle = before + "\nB --> A";
+  const blockCycles = { newCycles: "error" };
+  assert.deepEqual(evaluate(cycle, cycle, blockCycles).findings, []);
+  assert.deepEqual(evaluate(cycle, cycle + "\nB -->|parallel| A", blockCycles).findings, []);
+  assert.deepEqual(evaluate(before, cycle, {}).findings[0].nodes, ["B","A","B"]);
+  assert.equal(evaluate(before, cycle, blockCycles, 1).findings[0].reason, "new-cycle");
+  assert.deepEqual(evaluate(cycle, cycle + "\nA --> A", blockCycles, 1).findings[0].nodes, ["A","A"]);
+  const triangle = before + "\nB --> C\nC --> A";
+  assert.deepEqual(evaluate(triangle, triangle + "\nA --> C", blockCycles, 1).findings[0].nodes, ["A","C","A"]);
+  assert.deepEqual(evaluate(before, cycle, { newCycles: "off" }).findings, []);
+  const required = { from: "A", to: "B" };
+  const protect = { requiredRoutes: [{ ...required, severity: "error" }] };
+  assert.equal(evaluate(before, after, { requiredRoutes: [required] }).findings[0].severity, "warn");
+  assert.equal(evaluate(before, after, protect, 1).findings[0].reason, "unreachable");
+  assert.match(review(before, after, flags, 1).stdout, /Review rules: blocked/);
+  assert.match(review(before, after, [...flags, ...markdown], 1).stdout, /requiredRoutes.*A → B/);
+  assert.deepEqual(evaluate(after, before, protect).findings, []);
+  assert.deepEqual(evaluate(before, after, {requiredRoutes: [{...required, severity:"off"}]}).findings, []);
+  const unknown = evaluate(before, "flowchart LR\nA", protect);
+  assert.equal(unknown.inconclusive, true);
+  assert.deepEqual(unknown.findings[0].missing, ["B"]);
+  const incomplete = evaluate(before, after + "\n???", protect);
+  assert.equal(incomplete.inconclusive, true);
+  assert.ok(incomplete.findings.every(f => f.reason === "incomplete-input"));
+  assert.equal(evaluate(before + "\n???", cycle, blockCycles).inconclusive, true);
+  for (const invalid of ["{", '{"newCycle":"error"}', '{"newCycles":"block"}',
+    '{"requiredRoutes":[{"from":"A","to":"B","typo":true}]}', '{"requiredRoutes":[{"from":"A"}]}']) {
+    writeFileSync(config, invalid);
+    assert.match(review(before, after, flags, 2).stderr, /rules.json/);
+  }
+  run(["analyze", "old.mmd", ...flags], "", 2);
+  console.log("Review rules, evidence, schema and exit codes passed");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

@@ -229,6 +229,36 @@ Each input must be a compatible flow graph. One side can read stdin using `-`. F
 
 Each reachable side shows a shortest path. A route is lost only when both endpoints remain and no path connects them. A missing endpoint or incomplete import prevents a definitive loss verdict. An unchanged reachability status can have different paths. Changes alone return 0. Invalid inputs and incompatible diagrams return 2 with no report.
 
+## Check review rules
+
+Pass an explicit [JSON rules file](examples/review-rules.json) to `diff`. No file is loaded implicitly. This example warns about new cycles and requires a path from Checkout to Queue.
+
+```json
+{
+  "newCycles": "warn",
+  "requiredRoutes": [
+    { "from": "Checkout", "to": "Queue", "severity": "error" }
+  ]
+}
+```
+
+After building the CLI, remove one connection in memory and check the result. This command intentionally returns 1 and writes a Markdown report.
+
+```sh
+sed '/Orders --> Queue/d' examples/parity/orders.mmd | node dist/cli/flowlens.mjs diff examples/parity/orders.mmd - --rules examples/review-rules.json --format markdown > review.md
+```
+
+- `warn` is the default for new cycles and each declared route. Use `off` to disable a check or `error` to block on a confirmed violation. Unknown options and severities fail [configuration validation](schemas/rules-1.0.schema.json).
+- **New cycles** require a directed connection absent from the original graph and a directed path back. The report shows one closed path per affected strongly connected component. Self-loops count. Relabeling an edge or adding another parallel edge in the same direction does not create a new connection.
+- **Required routes** use node IDs in the proposed graph. Any reachable path satisfies the rule, even if the original path changed. An already broken route also violates the rule. A missing endpoint makes the check inconclusive.
+- Import warnings on either side make enabled rules inconclusive. Check `policy.inconclusive` separately from `policy.blocked`. Disabled checks produce no findings.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | No blocking violation. Inspect warnings and inconclusive checks. |
+| 1 | At least one enabled error rule was violated. The report is still written. |
+| 2 | Invalid configuration, invocation or input. Read stderr. |
+
 ## Export a CLI report
 
 Use `--format text` (default), `--format json` or `--format markdown` on either command. Input detection is independent of the report format. After `npm run build:cli`, try these examples from the repository root.
@@ -238,7 +268,7 @@ node dist/cli/flowlens.mjs analyze examples/parity/orders.mmd --format json > an
 sed '/Orders --> Queue/d' examples/parity/orders.mmd | node dist/cli/flowlens.mjs diff examples/parity/orders.mmd - --from Checkout --to Queue --format markdown > review.md
 ```
 
-The [report 1.0 schema](schemas/report-1.0.schema.json) is independent of the application version and IGM. A successful invocation writes one report to stdout. Check the process exit code before reading the report. Invalid inputs return 2 and leave stdout empty. Diagnostics still go to stderr.
+Without rules the CLI uses [report 1.0](schemas/report-1.0.schema.json). With `--rules` it uses [report 1.1](schemas/report-1.1.schema.json), adding a policy object with findings and evidence. Keep both schemas together for relative references. Report versions are independent of the application and IGM. A successful invocation writes one report to stdout. Check the process exit code before reading the report. Invalid inputs return 2 and leave stdout empty. Diagnostics still go to stderr.
 
 - `inputs` records the detected format, file and line warnings, in before/after order for comparisons. Paths use forward slashes relative to the working directory. External absolute paths are reduced to the file name. Stdin is named `<stdin>`.
 - `coverage` is `incomplete` when either importer emitted warnings. A zero exit code alone does not establish complete coverage.

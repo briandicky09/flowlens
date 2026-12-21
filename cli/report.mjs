@@ -43,6 +43,10 @@ function changes(type, entries) {
 
 export function diffReport(before, after, result) {
   const report = base("diff", [input(before, result.left), input(after, result.right)]);
+  if (result.policy) {
+    report.schemaVersion = "1.1";
+    report.policy = result.policy;
+  }
   report.changes = [...changes("node", result.nodes), ...changes("edge", result.edges)];
   report.ambiguities = result.ambiguities;
   if (result.paths) {
@@ -105,6 +109,21 @@ function md(text) {
   return clean(text).replace(/[&<>|@#`*_~[\]\\!$]/g, c => "&#" + c.codePointAt(0) + ";");
 }
 
+function policyLines(policy) {
+  if (!policy) return [];
+  const status = policy.blocked ? "blocked" : policy.inconclusive ? "inconclusive"
+    : policy.findings.length ? "warnings" : "no violations";
+  const rows = ["Review rules: " + status];
+  for (const item of policy.findings) {
+    const uncertain = item.reason === "missing-endpoint" || item.reason === "incomplete-input";
+    const label = uncertain ? "inconclusive" : item.severity;
+    const missing = item.missing ? " (missing: " + item.missing.join(", ") + ")" : "";
+    const evidence = item.nodes.length ? " " + item.nodes.join(" → ") : "";
+    rows.push(label + " · " + item.rule + " · " + item.reason + evidence + missing);
+  }
+  return rows;
+}
+
 export function render(report, format) {
   if (format === "json") return JSON.stringify(report, null, 2);
   const rows = lines(report);
@@ -112,10 +131,14 @@ export function render(report, format) {
     rows.unshift(report.command === "diff" ? "Incomplete comparison. Results cover parsed statements only."
       : "Incomplete analysis. Results cover parsed statements only.");
   }
-  if (format === "text") return rows.map(clean).join("\n");
+  const checks = policyLines(report.policy);
+  if (format === "text") return rows.concat(checks).map(clean).join("\n");
   const title = report.command === "diff" ? "Diagram comparison" : "Graph analysis";
   const output = ["## FlowLens · " + title, "", report.inputs.map(i => md(i.file)).join(" → "), "",
     "**Coverage** · " + report.coverage, ""];
+  if (checks.length) {
+    output.push("### " + md(checks[0]), "", ...checks.slice(1).map(row => "- " + md(row)), "");
+  }
   if (report.command === "diff" && report.changes.length) {
     const totals = { added: 0, removed: 0, modified: 0 };
     for (const change of report.changes) totals[change.status]++;
