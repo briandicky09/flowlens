@@ -261,7 +261,7 @@ sed '/Orders --> Queue/d' examples/parity/orders.mmd | node dist/cli/flowlens.mj
 
 ## Review diagrams on GitHub
 
-The development branch includes a [read-only GitHub Action](docs/github-action.md). The [example workflow](.github/workflows/diagram-review.yml) compares the PR base and head, checks rules from the base and writes a Markdown job summary. The JSON report remains available to subsequent steps when a policy blocks the change. The [optional PR comment](docs/github-action.md#optional-pull-request-comment) summarizes changes and rule findings. It is off by default. Run `npm run test:action` for a local fork simulation and mock API checks.
+The development branch includes a [read-only GitHub Action](docs/github-action.md). The [example workflow](.github/workflows/diagram-review.yml) compares the PR base and head, checks rules from the base and writes a Markdown job summary. The JSON report remains available to subsequent steps when a policy blocks the change. The [CI check](docs/github-action.md#ci-checks-and-line-annotations) annotates source lines and distinguishes warnings, policy failures and input errors. The [optional PR comment](docs/github-action.md#optional-pull-request-comment) summarizes changes and rule findings. It is off by default. Run `npm run test:action` for a local fork simulation and mock API checks.
 
 ## Export a CLI report
 

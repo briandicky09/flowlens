@@ -291,9 +291,11 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.8 · CI checks
 
-- [ ] Translate rule results into check status and line annotations. Distinguish input errors, warnings and policy failures. Document advisory and blocking workflows.
+- [x] Translate rule results into [check status and line annotations](docs/github-action.md#ci-checks-and-line-annotations). Distinguish input errors, warnings and policy failures. Document advisory and blocking workflows.
 
-**Exit** — A protected route removal fails the configured check. Restoring the route passes. Invalid input remains distinguishable from policy failure.
+**Exit** — A protected route removal fails the configured check. Restoring the route passes. Invalid input remains distinguishable from policy failure. Run `npm run test:action` for [local PR fixtures](tests/action.mjs).
+
+- [ ] Confirm the hosted check and line positions on a real PR after 7.8 reaches the base branch.
 
 ### 7.9 · Documentation and release
 

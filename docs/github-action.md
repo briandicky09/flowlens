@@ -42,6 +42,45 @@ For example, after a step with `id: review`, read its output even on a policy fa
 
 The [job summary](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary) includes the compared commit prefixes. Above 950,000 bytes the Action substitutes a short notice. The JSON report stays intact. The CLI process is limited to 60 seconds and 32 MiB per output stream.
 
+## CI checks and line annotations
+
+Read `steps.review.outputs.status` for the FlowLens outcome. It is more specific than the job's success or failure. The example also exposes it as `needs.review.outputs.status`. Use an explicit condition such as `if: ${{ !cancelled() }}` when consuming results after a failed step.
+
+| FlowLens status | Exit | Review step | Example |
+| --- | ---: | --- | --- |
+| `passed` | 0 | Success | Protected route restored, no other findings |
+| `warning` | 0 | Success | Advisory finding, ambiguous edges, missing endpoint or incomplete comparison |
+| `policy-failure` | 1 | Failure with report | A confirmed violation of an enabled error rule |
+| `input-error` | 2 | Failure without report | Missing file, invalid rules or incompatible diagrams |
+
+A blocking violation takes precedence over warnings. Changing an error to a warning does not suppress input errors. A runner or build failure can occur before the Action produces outputs.
+
+### Advisory workflow
+
+In the base revision, add this file as `rules.json` and set `rules: rules.json` in the review step. Both checks warn without failing the step.
+
+```json
+{
+  "newCycles": "warn",
+  "requiredRoutes": [{ "from": "Checkout", "to": "Queue", "severity": "warn" }]
+}
+```
+
+### Blocking workflow
+
+Use the [example policy](../examples/review-rules.json) with `severity` set to `error` on the required route. Removing the last path from Checkout to Queue while preserving both nodes now fails the review. Restore any valid route to clear that violation. Rules in the PR itself do not change its own enforcement. Avoid `continue-on-error` for a blocking review.
+
+Failing a job alone does not configure branch protection. To require it for merging, first remove the example's PR path filter so the job runs on every PR. Then select the review job as a required check in the repository rules. See [GitHub's workflow filter guidance](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore).
+
+### Reading the annotations
+
+The Action emits [runner commands](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-error-message) using the existing read-only review job. No Checks API token is required. Up to ten annotations are emitted per review, errors first. The JSON report retains every finding. Use the job summary for paths and rule evidence if a line is outside the visible PR diff.
+
+- A new cycle points to its newly introduced connection. An unreachable route points to its starting node in the head revision. A removed edge's old line is never used as a head location.
+- A missing endpoint points to the remaining endpoint when possible. A head import warning points to the reported head line. Base-only warnings remain job-level.
+- If there is no reliable line, the annotation identifies the file or job. In particular, IGM source references can point to a different document.
+- Annotation commands contain fixed messages and escaped repository paths. Diagram text and raw parser diagnostics stay out of the command stream.
+
 ## Optional pull request comment
 
 The [example workflow](../.github/workflows/diagram-review.yml) leaves comments off by default. Once the publisher is on the base branch, set the repository Actions variable `FLOWLENS_PR_COMMENTS` to `true` to opt in. Remove the variable to stop future updates. Existing comments remain. No personal access token is needed.

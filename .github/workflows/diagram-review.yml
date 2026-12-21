@@ -11,6 +11,7 @@ jobs:
   review:
     outputs:
       counts: ${{ steps.review.outputs.counts }}
+      status: ${{ steps.review.outputs.status }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -10,7 +10,7 @@
     "release:prepare": "npm test && npm run typecheck && npm run build && npm run test:browser && node scripts/package-release.mjs",
     "build:cli": "node scripts/build-cli.mjs",
     "test:cli": "npm run build:cli && node tests/cli.mjs",
-    "test:action": "npm run build:cli && node tests/action.mjs && node tests/pr-comment.mjs",
+    "test:action": "npm run build:core && npm run build:cli && node tests/action.mjs && node tests/pr-comment.mjs",
     "build:core": "node scripts/build-core.mjs",
     "test:core": "npm run build:core && node tests/core-bundle.mjs",
     "build": "vite build",

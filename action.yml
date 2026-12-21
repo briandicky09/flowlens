@@ -18,6 +18,9 @@ inputs:
     description: Checkout directory relative to the workspace
     default: '.'
 outputs:
+  status:
+    description: Review outcome (passed, warning, policy-failure or input-error)
+    value: ${{ steps.review.outputs.status }}
   counts:
     description: Numeric review counters for optional PR comments, or invalid on input failure
     value: ${{ steps.review.outputs.counts }}
@@ -35,6 +38,7 @@ runs:
       working-directory: ${{ github.action_path }}
       run: |
         npm ci --ignore-scripts --no-audit --no-fund --include=dev
+        node scripts/build-core.mjs
         node scripts/build-cli.mjs
     - name: Compare committed diagrams
       id: review

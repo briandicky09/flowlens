@@ -1,3 +1,4 @@
+import { annotation, checkReport } from "../scripts/ci-checks.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -29,6 +30,7 @@ try {
   git(base, "init", "-b", "main");
   writeFileSync(join(base, diagram), before);
   writeFileSync(join(base, "rules.json"), rules);
+  writeFileSync(join(base, "advisory.json"), JSON.stringify({ requiredRoutes: [{ from: "A", to: "C" }] }));
   git(base, "add", ".");
   git(base, "commit", "-m", "base");
   const left = git(base, "rev-parse", "HEAD");
@@ -36,6 +38,10 @@ try {
   writeFileSync(join(fork, diagram), after);
   writeFileSync(join(fork, "rules.json"), "{}");
   writeFileSync(join(fork, "invalid.mmd"), "erDiagram");
+  writeFileSync(join(fork, "fixed.mmd"), after + "\nB --> C");
+  writeFileSync(join(fork, "restored.mmd"), "flowchart LR\nA --> D --> C");
+  writeFileSync(join(fork, "partial.mmd"), after + "\n???");
+  writeFileSync(join(fork, "missing-node.mmd"), "flowchart LR\nA --> B");
   writeFileSync(join(fork, "renamed.mmd"), after);
   writeFileSync(join(fork, "package.json"), '{"scripts":{"preinstall":"exit 13"}}');
   symlinkSync("rules.json", join(fork, "link.mmd"));
@@ -70,7 +76,12 @@ try {
       assert.equal(file, undefined);
       assert.match(markdown, /review failed/);
     }
-    return { markdown, file, json: file && readFileSync(file, "utf8") };
+    const outcome = outputs.match(/^status=(.+)$/m)?.[1];
+    if (status === 2) {
+      assert.equal(outcome, "input-error");
+      assert.match(result.stdout, /^::error title=FlowLens input error/);
+    }
+    return { markdown, file, outcome, annotations: result.stdout, json: file && readFileSync(file, "utf8") };
   }
 
   for (const [name, data] of Object.entries({ "before.mmd": before, "after.mmd": after, "rules.json": rules })) {
@@ -82,6 +93,35 @@ try {
   const first = run(1);
   assert.equal(first.json, local.stdout);
   assert.match(first.markdown, /Review rules: blocked/);
+  assert.equal(first.outcome, "policy-failure");
+  assert.match(first.annotations, /::error title=FlowLens required route,file=docs\/order flow.mmd,line=2::/);
+  assert.match(first.annotations, /::warning title=FlowLens new cycle,file=docs\/order flow.mmd,line=2::/);
+  const advisory = run(0, { FLOWLENS_RULES: "advisory.json" });
+  assert.equal(advisory.outcome, "warning");
+  assert.doesNotMatch(advisory.annotations, /::error/);
+  const renamed = name => ({ FLOWLENS_DIAGRAM: name, FLOWLENS_BEFORE: diagram });
+  const fixed = run(0, renamed("fixed.mmd"));
+  assert.equal(fixed.outcome, "warning");
+  assert.doesNotMatch(fixed.annotations, /required route/);
+  const restored = run(0, renamed("restored.mmd"));
+  assert.equal(restored.outcome, "passed");
+  assert.equal(restored.annotations, "");
+  const incomplete = run(0, renamed("partial.mmd"));
+  assert.equal(incomplete.outcome, "warning");
+  assert.match(incomplete.annotations, /head import,file=partial.mmd,line=4::/);
+  assert.doesNotMatch(incomplete.annotations, /::error|\?\?\?/);
+  assert.match(run(0, renamed("missing-node.mmd")).annotations, /Missing endpoint/);
+  assert.match(run(2, renamed("invalid.mmd")).annotations, /file=invalid.mmd,line=1::/);
+  assert.equal(annotation("warning", "check", "x\n::error::", "a%:,b.mmd", 9),
+    "::warning title=FlowLens check,file=a%25%3A%2Cb.mmd,line=9::x%0A::error::");
+  const sample = JSON.parse(first.json);
+  sample.inputs[1].format = "igm-json";
+  sample.inputs[1].warnings = Array(16).fill({ line: 101 });
+  const capped = checkReport(sample, "data.json", Buffer.from("{}"));
+  assert.equal(capped.annotations.length, 10);
+  assert.equal(capped.omitted, 8);
+  assert.match(capped.annotations[0], /^::error/);
+  assert.ok(capped.annotations.every(a => !a.includes("line=")));
   const second = run(1);
   assert.notEqual(first.file, second.file);
   assert.equal(first.json, second.json);
