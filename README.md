@@ -44,6 +44,12 @@ Try [nested groups](examples/groups.mmd). Click a group boundary or choose a gro
 
 Click the collapsed group to expand it. Nested groups remember their state. **Expand all** restores the complete drawing. Entering Focus Mode, editing the source or switching to comparison clears folding. JSON exports and path calculations always use the original graph.
 
+## Inspect directed cycles (v0.5 preview build)
+
+Paste [the orders example](examples/parity/orders.mmd), open **Cycle Detection** and select the group to highlight Billing → Orders → Queue → Billing. Select it again to clear. The panel lists member IDs for each strongly connected group containing a directed cycle. It shows one example route per group. Several cycles can share a group, and the example can cover a subset of its members.
+
+Analysis uses the full imported flow graph, including folded nodes. Directed self-loops count. Undirected edges are excluded. Opening Cycle Detection exits Focus Mode and Path Finder.
+
 ## Compare two flowcharts
 
 Choose **Compare** to copy the current diagram into **After** on first use. Add `Queue --> Billing` to After and select Checkout on the canvas or in **Trace from node**. The report shows the added edge and the new route through Orders and Queue. Exit and re-enter comparison to keep working with the same drafts.

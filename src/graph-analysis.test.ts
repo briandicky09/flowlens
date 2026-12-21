@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import {
-  alternatives, cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
+  alternatives, cycleExamples, cyclicGroups, graphInsights, impact, importGraph, indexGraph, parseSource,
   shortestPath, traceFlow, walk, type GraphDocument,
 } from "./core";
 
@@ -20,6 +20,11 @@ for (const ext of ["mmd", "dot", "igm.json"]) {
     status: "found", nodeIds: ["Checkout", "Orders", "Audit"],
     edgeIds: ["Checkout->Orders#0", "Orders->Audit#0"], hops: 2,
   });
+  assert.deepEqual(cycleExamples(index), [{
+    members: ["Billing", "Orders", "Queue"],
+    nodeIds: ["Billing", "Orders", "Queue", "Billing"],
+    edgeIds: ["Billing->Orders#0", "Orders->Queue#0", "Queue->Billing#0"],
+  }]);
   assert.deepEqual(impact(index, "Queue", "down"), {
     direct: ["Audit", "Billing"], indirect: ["Orders"], reachable: 3, possible: 5, fraction: 0.6,
   });
@@ -75,8 +80,24 @@ for (let mask = 0; mask < 512; mask++) {
     reach[i][j] ||= reach[i][k] && reach[k][j];
   }
   const groups = ids.map((_, i) => ids.filter((_, j) => reach[i][j] && reach[j][i]));
+  const examples = cycleExamples(doc);
+  assert.deepEqual(examples.map(e => e.members), cyclicGroups(doc));
+  for (const { members, nodeIds, edgeIds } of examples) {
+    assert.equal(nodeIds[0], nodeIds.at(-1));
+    assert.ok(edgeIds.length > 0 && edgeIds.length === nodeIds.length - 1);
+    assert.equal(new Set(nodeIds).size, edgeIds.length);
+    assert.ok(nodeIds.every(id => members.includes(id)));
+    edgeIds.forEach((id, i) => assert.ok(doc.edges.some(edge => edge.id === id && edge.directed
+      && edge.source === nodeIds[i] && edge.target === nodeIds[i + 1])));
+  }
   assert.deepEqual(cyclicGroups(doc), groups.filter((group, i) => group[0] === ids[i]), String(mask));
 }
+assert.deepEqual(cycleExamples(flow("A --- B")), []);
+assert.deepEqual(cycleExamples(flow("A --> B\nB --> C")), []);
+assert.deepEqual(cycleExamples(flow("A --- B\nA --> B\nB --> C\nC --> A\nC --> D\nD --> C")), [{
+  members: ["A", "B", "C", "D"], nodeIds: ["A", "B", "C", "A"],
+  edgeIds: ["A->B#1", "B->C#0", "C->A#0"],
+}]);
 const size = 12000;
 const long: GraphDocument = {
   ...flow("A"),

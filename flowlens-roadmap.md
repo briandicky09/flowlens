@@ -136,8 +136,8 @@ The main task is to follow a path, narrow a large graph to the relevant neighbor
 
 ### 5.5 · Cycle Detection
 
-- [ ] List directed strongly connected components containing a cycle. Show member IDs and reconstruct one real closed route per group using original edge IDs. Highlight that route on selection. Label groups separately from cycle counts.
-- [ ] Test overlapping cycles, self-loops, acyclic graphs and an undirected-only pair. The parity graph has one cyclic group containing Billing, Orders and Queue.
+- [x] List directed strongly connected components containing a cycle. Show member IDs and reconstruct one real closed route per group using original edge IDs. Highlight that route on selection. Label groups separately from cycle counts.
+- [x] Test overlapping cycles, self-loops, acyclic graphs and an undirected-only pair. The parity graph has one cyclic group containing Billing, Orders and Queue.
 
 ### 5.6 · Graph Insights
 

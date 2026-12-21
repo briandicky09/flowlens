@@ -86,3 +86,37 @@ export function impact(input: GraphInput, start: string, direction: Direction) {
   const possible = graph.ids.length - 1;
   return { direct, indirect, reachable, possible, fraction: possible ? reachable / possible : 0 };
 }
+
+/** One directed witness per cyclic SCC. Never traverse undirected shortcuts. */
+export function cycleExamples(input: GraphInput) {
+  const graph = indexGraph(input);
+  return cyclicGroups(graph).map(members => {
+    const allowed = new Set(members);
+    const start = members[0];
+    const queue = [start];
+    const via = new Map<string, { from: string; edgeId: string }>();
+    for (let i = 0; i < queue.length; i++) {
+      const from = queue[i];
+      for (const edge of graph.neighbors(from, "down")) {
+        if (!edge.directed || !allowed.has(edge.to) || via.has(edge.to)) continue;
+        if (edge.to === start) {
+          // Prefer a multi-node example when this SCC contains other nodes.
+          if (from === start && members.length > 1) continue;
+          const nodeIds = [start, from];
+          const edgeIds = [edge.id];
+          let current = from;
+          while (current !== start) {
+            const step = via.get(current)!;
+            nodeIds.push(step.from);
+            edgeIds.push(step.edgeId);
+            current = step.from;
+          }
+          return { members, nodeIds: nodeIds.reverse(), edgeIds: edgeIds.reverse() };
+        }
+        via.set(edge.to, { from, edgeId: edge.id });
+        queue.push(edge.to);
+      }
+    }
+    throw new Error("Cyclic component missing a directed return path");
+  });
+}

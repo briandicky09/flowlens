@@ -1,3 +1,4 @@
+import { initCycles } from "./cycles";
 import { initGroups, syncGroups } from "./groups";
 import { initFocus } from "./focus";
 import { initFinder } from "./path-finder";
@@ -51,6 +52,7 @@ let pair: ReturnType<typeof prepareComparison> = null;
 const groups = initGroups(cy);
 const activeIndex = () => traceIndex ??= indexGraph(lastDoc!);
 const focus = initFocus(cy, activeIndex, () => traceMode, () => tracedId, () => {
+  cycles.panel.open = false;
   groups.reset();
   finder.reset();
   clearTrace();
@@ -58,14 +60,28 @@ const focus = initFocus(cy, activeIndex, () => traceMode, () => tracedId, () => 
 document.querySelectorAll("#groups button").forEach(button =>
   button.addEventListener("click", () => focus.reset(), true));
 const finderPanel = document.querySelector<HTMLDetailsElement>("#finder")!;
-finderPanel.addEventListener("toggle", () => { if (finderPanel.open) focus.reset(); });
+finderPanel.addEventListener("toggle", () => {
+  if (finderPanel.open) {
+    cycles.panel.open = false;
+    focus.reset();
+  }
+});
 const finder = initFinder(activeIndex, route => {
   if (focus.panel.open) return;
   clearTrace();
   if (!route) return;
-  const ids = new Set([...route.nodeIds, ...route.edgeIds]);
-  emphasize(cy.elements().filter(el => ids.has(el.id())));
+  highlightIds(new Set([...route.nodeIds, ...route.edgeIds]));
 });
+const cycles = initCycles(activeIndex, () => {
+  focus.reset();
+  finderPanel.open = false;
+  finder.reset();
+  clearTrace();
+}, highlightIds, clearTrace);
+
+function highlightIds(ids: Set<string>) {
+  emphasize(cy.elements().filter(el => ids.has(el.id())));
+}
 
 new ResizeObserver(() => cy.resize()).observe(document.getElementById("cy")!);
 
@@ -86,6 +102,7 @@ function render() {
   const imported = !comparing && text.trim() ? importGraph(text, { fileName: sourceName }) : null;
   const failure = imported && !imported.ok ? imported : null;
   const input = pair ? { doc: pair.union, warnings: [] } : imported?.ok ? imported : null;
+  cycles.load(!comparing && input?.doc.meta.diagramKind === "flow");
   groups.load(comparing ? undefined : input?.doc);
   focus.load(comparing ? undefined : input?.doc, !!input?.warnings.length);
   finder.load(comparing ? undefined : input?.doc);
@@ -152,6 +169,7 @@ function applyTrace(id: string) {
   const node = cy.getElementById(id);
   if (!node.length) return;
   finder.reset();
+  cycles.reset();
   tracedId = id;
   if (pair) {
     cy.elements().removeClass("traced dimmed");
@@ -184,6 +202,7 @@ function emphasize(flow: cytoscape.CollectionReturnValue) {
 }
 
 function clearTrace() {
+  cycles.reset();
   tracedId = null;
   if (pair) showPaths(pair, "", traceMode);
   cy.elements().removeClass("dimmed traced");
@@ -343,6 +362,7 @@ for (const editor of [els.src, after]) editor.addEventListener("input", () => {
   if (editor === els.src) sourceName = undefined;
   fileError.hidden = true;
   jsonExport.disabled = true;
+  cycles.load(false);
   focus.load();
   finder.load();
   if (!tracedId) clearTrace();
