@@ -1,14 +1,27 @@
 # FlowLens
 
-Explore Mermaid flowcharts, directed Graphviz DOT and IGM JSON in one offline HTML file. Find a path, inspect a cycle and compare how a change affects reachability.
+Follow a service across Mermaid diagrams, directed Graphviz DOT and IGM JSON in one offline HTML file. Find a path, inspect a cycle and compare how a change affects reachability.
 
-[Live demo](https://izavdev.github.io/flowlens/) · [GitHub Releases](https://github.com/izavdev/flowlens/releases) · [Build from source](#run-locally) · [v0.5.0 notes](docs/releases/v0.5.0.md)
+[Live demo](https://izavdev.github.io/flowlens/) · [GitHub Releases](https://github.com/izavdev/flowlens/releases) · [Build from source](#run-locally) · [v0.6.0 notes](docs/releases/v0.6.0.md)
 
-Download **FlowLens-v0.5.0.html** from the release assets and open it in a desktop browser. No server or account is required. For unreleased changes, build from source.
+Download [FlowLens-v0.6.0.html](https://github.com/izavdev/flowlens/releases/download/v0.6.0/FlowLens-v0.6.0.html) from the release assets and open it in a desktop browser. No server or account is required. For unreleased changes, build from source.
 
 ![Path Finder highlights an alternative delivery route through Retry](docs/path-finder.png)
 
-## Work with several documents (v0.6 preview)
+## Try the v0.6 workspace
+
+Open FlowLens and import [Service review](examples/service-review.flowlens.json) via **Files → Import workspace** in a fresh browser profile. Export existing work first. Import replaces the current project.
+
+1. Press **Cmd/Ctrl + K** and search for **Orders API**. Open the alias to find OrderService in architecture.mmd.
+2. Open **Entities → Workspace Insights**. Expand **Unresolved candidates** to inspect two suggested pairs.
+3. In **Entity Matching**, select OrderService from architecture.mmd and reject the alias match with legacy.mmd. The older API is a separate service. One pair remains for independent review.
+4. Open the legacy appearance from that pair. Use **←** to return to the original source line.
+
+![Workspace search separates the alias from a legacy participant](docs/workspace-search.png)
+
+[Read the v0.6.0 release notes](docs/releases/v0.6.0.md).
+
+## Work with several documents
 
 Build from source to try the local workspace. Select **Open files** or drop multiple Mermaid (.mmd, .mermaid, .txt), directed DOT (.dot, .gv) and IGM JSON files onto the page. Each opens in its own tab. Invalid diagrams stay editable. **+ New** creates a blank document. **Files** lists open and closed documents and lets you rename or delete them. Closing a tab keeps its draft. Deletion requires confirmation.
 
@@ -58,13 +71,13 @@ History keeps up to 50 steps in memory. Reloading or replacing the workspace cle
 
 ### Save, reopen and transfer a project
 
-The preview autosaves to IndexedDB in this browser profile at this page path. Wait for **Saved locally** before closing. Reopening the same viewer restores document sources (including invalid drafts and closed tabs), open tabs, the active document and After drafts. Camera positions and analysis selections are temporary. A shared link opens a separate temporary workspace without loading or replacing your local project.
+FlowLens autosaves to IndexedDB in this browser profile at this page path. Wait for **Saved locally** before closing. Reopening the same viewer restores document sources (including invalid drafts and closed tabs), open tabs, the active document and After drafts. Camera positions and analysis selections are temporary. A shared link opens a separate temporary workspace without loading or replacing your local project.
 
 - **Files → Export workspace** downloads all document names and sources, including comments, aliases and match decisions, as `.flowlens.json`. Lifecycle bindings require Workspace 1.2. Without bindings, projects with matching decisions use 1.1 and other projects retain 1.0. These versions are independent of the IGM graph schema. The portable file omits comparison drafts, tab state and derived graphs. Review it before sending it to others.
 - **Files → Import workspace** or dropping one workspace file validates it before asking to replace the current project. Existing drafts will be replaced on confirmation. Try the [Workspace 1.0 example](tests/fixtures/workspace-1.0.flowlens.json) with an intentionally broken JSON draft.
 - **Files → Clear local session** deletes the saved copy and pauses autosave in this tab. The current documents stay open. **Enable autosave** saves them again.
 
-Browser storage is local to the current profile. A different path, browser, private window or downloaded HTML file can have different storage. Keep a separate export. If storage is unavailable, full or changed by another tab, export your work before reloading. The published v0.5.0 viewer still keeps edits in memory only.
+Browser storage is local to the current profile. A different path, browser, private window or downloaded HTML file can have different storage. Keep a separate export. If storage is unavailable, full or changed by another tab, export your work before reloading.
 
 ## Try the Checkout example
 
@@ -165,7 +178,7 @@ Choose **Export JSON** to save the graph, or **Open files** to add a saved graph
 
 ## Save and share
 
-Use workspace export for all source files in the preview. PNG export saves a picture only.
+Use workspace export for all source files. PNG export saves a picture only.
 
 **Share** prepares a compressed copy of the active document only, including comments. Anyone with the link can recover the text. Review it before copying. A local HTML file produces only a fragment starting with `#` so your local path stays private. Append it to the address of another copy of FlowLens and open the combined address in a new tab. The viewer removes the fragment from the address bar on load. Long diagrams may exceed link limits, so share a source file instead when needed.
 

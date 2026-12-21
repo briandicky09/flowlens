@@ -22,3 +22,14 @@ Layout and canvas rendering dominate these samples. Compare repeated runs on the
 ## Interaction checks
 
 The offline browser suite exercises keyboard focus and Escape, filter changes and edits, warning recovery, reduced motion and a 360 × 740 viewport. Manual checks on that viewport covered the initial graph and Focus Mode. The muted foreground changed from #66748F to #A1AFC9, increasing its contrast against #1D2536 from 3.25:1 to 6.93:1. The checks cover selected interactions and palette colors. A full accessibility audit remains outside their scope.
+
+## Workspace v0.6 candidate
+
+Run `npm run benchmark:workspace` with Node 24.21.0. Local medians in milliseconds on macOS arm64, seven runs after one warmup.
+
+| Files | Nodes | Parse and index | Edit and reindex one file | Build search and query | Workspace Insights |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 1,000 | 3.08 | 0.24 | 0.39 | 1.46 |
+| 100 | 10,000 | 26.72 | 0.24 | 2.75 | 13.78 |
+
+Each generated Mermaid file has 100 uniquely named nodes in a chain. The edit adds one node and edge. The benchmark checks that a different file retains its indexed objects. It excludes rendering, storage and disk I/O. Repeated names can generate many more candidate pairs. These results do not predict that workload. The offline browser suite separately checks keyboard navigation through 10,000 appearances at 360 px width.

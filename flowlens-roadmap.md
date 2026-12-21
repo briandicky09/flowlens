@@ -232,8 +232,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 6.10 · UX, performance and release
 
-- [ ] Test keyboard access, narrow screens, offline recovery, migration and large multi-file projects. Measure changed-document updates separately from initial indexing. Recheck v0.5 exploration and comparison.
-- [ ] Ask a developer to find a service, reject a false match and return to the right line without help. Record mistakes and repeat use separately. Refresh the demo, notes and screenshots. Follow the [release checklist](docs/release.md).
+- [x] Test keyboard access, narrow screens, offline recovery, migration and large multi-file projects. Measure changed-document updates separately from initial indexing. Recheck v0.5 exploration and comparison.
+- [x] Prepare the [local demo, screenshots and candidate notes](docs/releases/v0.6.0.md).
+- [ ] Ask a developer to find a service, reject a false match and return to the right line without help. Record mistakes and repeat use separately. Follow the [release checklist](docs/release.md).
 
 **Scope** — Cross-document path finding, impact propagation and drift detection remain follow-ups. Manually verify a cross-document route before enabling propagation. Incomplete inputs cannot establish drift.
 
