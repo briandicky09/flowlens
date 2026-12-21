@@ -61,6 +61,9 @@ try {
     assert.equal(result.status, status, result.stderr);
     const outputs = readFileSync(output, "utf8");
     assert.match(outputs, new RegExp("exit-code=" + status + "\\n"));
+    const counts = outputs.match(/^counts=(.+)$/m)?.[1];
+    if (status === 2) assert.equal(counts, "invalid");
+    else assert.equal(JSON.parse(counts).blocking, status === 1 ? 1 : 0);
     const markdown = readFileSync(summary, "utf8");
     const file = outputs.match(/^report=(.+)$/m)?.[1];
     if (status === 2) {

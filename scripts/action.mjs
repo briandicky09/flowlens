@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { counters } from "./pr-comment.mjs";
 import { render } from "../cli/report.mjs";
 
 const env = process.env;
@@ -71,6 +72,7 @@ function compare() {
     summary = "## FlowLens\n\nSummary too large. Read the JSON report. CLI exit code " + run.status + ".";
   }
   appendFileSync(env.GITHUB_STEP_SUMMARY, summary + "\n");
+  appendFileSync(env.GITHUB_OUTPUT, "counts=" + JSON.stringify(counters(report)) + "\n");
   return run.status;
 }
 
@@ -81,6 +83,7 @@ try {
   const message = error instanceof InputError ? error.message : "Could not run FlowLens. Check the checkout and runner paths.";
   console.error("FlowLens: " + message);
   appendFileSync(env.GITHUB_STEP_SUMMARY, "## FlowLens review failed\n\n" + message + "\n");
+  appendFileSync(env.GITHUB_OUTPUT, "counts=invalid\n");
   process.exitCode = 2;
 }
 appendFileSync(env.GITHUB_OUTPUT, "exit-code=" + process.exitCode + "\n");

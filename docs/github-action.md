@@ -1,6 +1,6 @@
 # Review one diagram in a pull request
 
-The [composite Action](../action.yml) runs the FlowLens CLI on a Linux runner with Node 24, npm and Git. It writes Markdown to the job summary and exposes JSON to later steps. It does not post comments or push changes.
+The [composite Action](../action.yml) runs the FlowLens CLI on a Linux runner with Node 24, npm and Git. It writes Markdown to the job summary and exposes JSON to later steps. The review job stays read-only. An optional second job can publish one PR comment.
 
 ## Try it in FlowLens
 
@@ -41,6 +41,19 @@ For example, after a step with `id: review`, read its output even on a policy fa
 ```
 
 The [job summary](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary) includes the compared commit prefixes. Above 950,000 bytes the Action substitutes a short notice. The JSON report stays intact. The CLI process is limited to 60 seconds and 32 MiB per output stream.
+
+## Optional pull request comment
+
+The [example workflow](../.github/workflows/diagram-review.yml) leaves comments off by default. Once the publisher is on the base branch, set the repository Actions variable `FLOWLENS_PR_COMMENTS` to `true` to opt in. Remove the variable to stop future updates. Existing comments remain. No personal access token is needed.
+
+The review job emits a `counts` output containing fixed numeric fields, or the literal `invalid` on input failure. This output is sufficient to build the comment. The separate publisher checks out only the base revision's publishing script and uses the job token with `contents: read` and `pull-requests: write`. It never runs a PR script or downloads a PR artifact. Keep the workflow definition itself under trusted review.
+
+- **Scope.** Same-repository pull requests only. Forks keep the review summary. The publisher checks that the PR is open and that the live base and head still match the event before writing.
+- **Content.** The comment contains the commit prefix, change totals, review counts and a run link. The 2 KiB limit applies to the complete body. File names, labels, node IDs, raw diagnostics and diagram sources are excluded. Full evidence remains in the review job.
+- **Reruns.** The publisher searches all pages of [issue comments](https://docs.github.com/en/rest/issues/comments) for a matching first-line marker owned by `github-actions[bot]`. It updates that comment, skips an identical body and leaves user comments alone. The example uses the review ID `orders`. For additional diagrams, choose distinct stable IDs of 1–48 lowercase letters, digits or underscores and matching concurrency groups per PR.
+- **Fallback.** Missing write access, API errors or invalid counters leave the original review summary available. A publication error cannot turn a blocked review into a success. An older comment can remain visible, so check its commit prefix.
+
+Run `npm run test:action` to exercise the fork fixture and mock comment API. The tests never send a real comment. After enabling the feature, verify two runs on a same-repository PR, then confirm that a fork PR still has a summary and skips the comment job.
 
 ## Reproduce locally
 

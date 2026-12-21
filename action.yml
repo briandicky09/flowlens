@@ -18,6 +18,9 @@ inputs:
     description: Checkout directory relative to the workspace
     default: '.'
 outputs:
+  counts:
+    description: Numeric review counters for optional PR comments, or invalid on input failure
+    value: ${{ steps.review.outputs.counts }}
   report:
     description: Absolute path of the JSON report on this runner
     value: ${{ steps.review.outputs.report }}

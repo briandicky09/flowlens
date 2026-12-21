@@ -9,6 +9,8 @@ permissions:
   contents: read
 jobs:
   review:
+    outputs:
+      counts: ${{ steps.review.outputs.counts }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -39,3 +41,33 @@ jobs:
         if: ${{ !cancelled() && steps.review.outputs.report != '' }}
         working-directory: tools
         run: node tests/action.mjs
+  comment:
+    needs: review
+    if: >-
+      ${{ !cancelled() && vars.FLOWLENS_PR_COMMENTS == 'true' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          needs.review.outputs.counts != '' }}
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: flowlens-orders-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out only the trusted publisher
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/pr-comment.mjs
+          sparse-checkout-cone-mode: false
+      - name: Update the review comment
+        env:
+          FLOWLENS_ENABLED: ${{ vars.FLOWLENS_PR_COMMENTS }}
+          FLOWLENS_TOKEN: ${{ github.token }}
+          FLOWLENS_COUNTS: ${{ needs.review.outputs.counts }}
+          FLOWLENS_REVIEW_ID: orders
+          FLOWLENS_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/pr-comment.mjs

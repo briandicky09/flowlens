@@ -283,9 +283,11 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.7 · Pull request comments
 
-- [ ] Offer opt-in publishing with minimal permissions. Update one marked comment per review, limit size, escape content and avoid raw sources. Fall back to the job summary when writes are unavailable.
+- [x] Offer [opt-in publishing](docs/github-action.md#optional-pull-request-comment) with minimal permissions. Update one marked comment per review, limit size, escape content and avoid raw sources. Fall back to the job summary when writes are unavailable.
 
-**Exit** — Reruns update the same comment. A read-only fork still gets findings without exposing secrets.
+**Exit** — Reruns update the same comment. A read-only fork still gets findings without exposing secrets. See [mock API tests](tests/pr-comment.mjs).
+
+- [ ] Confirm on GitHub after opt-in that two runs update one bot comment and a fork skips publishing.
 
 ### 7.8 · CI checks
 
