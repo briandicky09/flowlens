@@ -1,3 +1,5 @@
+import { initSearchPanel } from "./search-panel";
+import type { SourceTarget } from "./lens-panel";
 import { initEntityPanel } from "./entity-panel";
 import { downloadDataUrl } from "./export";
 import type { Session } from "./session";
@@ -43,10 +45,12 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
     if (!id) drawer.showModal();
   }
 
-  initEntityPanel(() => {
+  function current() {
     save();
     return project;
-  }, item => {
+  }
+
+  function visit(item: SourceTarget) {
     switchTo(item.documentId);
     if (item.elementId) locate(item.elementId);
     const result = project.get(item.documentId)?.result;
@@ -59,7 +63,13 @@ export function initWorkspace(initial: string, shared: boolean, editor: HTMLText
       editor.setSelectionRange(start, start + lines[n].length);
       editor.scrollTop = Math.max(0, n * parseFloat(getComputedStyle(editor).lineHeight) - editor.clientHeight / 2);
     }
-  }, changed);
+  }
+
+  initEntityPanel(current, visit, changed);
+  initSearchPanel(current, hit => {
+    visit(hit);
+    editor.focus();
+  });
 
   function replace(next: Workspace, tabs: string[], selected: string | null, after: Session["drafts"]) {
     if (active) leave(active);

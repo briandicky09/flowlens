@@ -42,9 +42,21 @@
 <nav id="workspace" aria-label="Workspace">
   <button id="show-files" aria-haspopup="dialog">Files <span id="file-count"></span></button>
   <button id="show-entities" aria-haspopup="dialog">Entities</button>
+  <button id="open-search" aria-haspopup="dialog" aria-label="Search workspace" aria-keyshortcuts="Control+k Meta+k" title="Search workspace (Ctrl or Cmd + K)">Find <kbd>⌘/Ctrl K</kbd></button>
   <div id="tabs" role="group" aria-label="Open documents"></div>
   <button class="new-document" aria-label="New document">+ New</button>
 </nav>
+<dialog id="global-search" aria-labelledby="global-title">
+  <form method="dialog"><button>Close</button></form>
+  <h2 id="global-title">Search workspace</h2>
+  <input type="search" role="combobox" aria-label="Documents, entities and aliases" aria-autocomplete="list" aria-expanded="true" aria-controls="global-results" placeholder="Document, entity, ID or alias" autocomplete="off" autofocus>
+  <div class="search-filters">
+    <select id="search-type" aria-label="Result type"></select>
+    <select id="search-file" aria-label="Filter by file"></select>
+  </div>
+  <div id="global-results" role="listbox" aria-label="Workspace results"></div>
+  <div class="search-hints"><span role="status"></span><button id="search-prev">Previous</button><button id="search-next">Next</button><span>↑ ↓ Select · Enter Open · Esc Close</span></div>
+</dialog>
 <dialog id="entities" aria-labelledby="entity-title">
   <form method="dialog"><button>Close</button></form>
   <h2 id="entity-title">Entity Index</h2>

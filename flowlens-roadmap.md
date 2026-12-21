@@ -214,9 +214,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 6.7 · Global Search
 
-- [ ] Add Cmd/Ctrl+K for documents, entities and aliases. Filter by type and file. Support keyboard selection and Escape with focus restoration.
+- [x] Add Cmd/Ctrl+K for documents, entities and aliases. Filter by type and file. Support keyboard selection and Escape with focus restoration.
 
-**Exit** — An alias opens the intended occurrence and preserves unsaved drafts. Same-name candidates show their document context.
+**Exit** — An alias opens the intended occurrence and preserves unsaved drafts. Same-name candidates show their document context. See [search tests](src/global-search.test.ts) and [keyboard navigation checks](tests/global-search.mjs).
 
 ### 6.8 · Cross-document Navigation
 

@@ -38,6 +38,12 @@ Import [the OrderService workspace](tests/fixtures/workspace-1.2.flowlens.json),
 - Select a sequence interaction to open the message line. Class members link through their class declaration. A diagram opens without line selection when the source location is absent or belongs to an IGM producer.
 - Use **Bind lifecycle** to attach an available state diagram to the selected appearance. The confirmed group shares this lifecycle until split. Each state diagram has one owner. **Unbind** removes the assignment. Inactive bindings are flagged in the index.
 
+### Search across files
+
+Press **Cmd/Ctrl + K** or choose **Find** to search document names, entity labels, IDs and aliases, including closed tabs. Filter by file or type. Use ↑/↓ and Enter to jump to a result, or Escape to return to your previous control.
+
+Try “Orders API” in the [sample workspace](tests/fixtures/workspace-1.2.flowlens.json). The exact alias opens OrderService in architecture.mmd. The participant with the same name in legacy.mmd is listed separately. Invalid drafts remain searchable by filename.
+
 ### Save, reopen and transfer a project
 
 The preview autosaves to IndexedDB in this browser profile at this page path. Wait for **Saved locally** before closing. Reopening the same viewer restores document sources (including invalid drafts and closed tabs), open tabs, the active document and After drafts. Camera positions and analysis selections are temporary. A shared link opens a separate temporary workspace without loading or replacing your local project.
