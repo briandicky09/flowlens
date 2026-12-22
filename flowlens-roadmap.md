@@ -1,6 +1,6 @@
 # FlowLens technical roadmap
 
-FlowLens is a Mermaid-first, open-source graph explorer. [v0.6.0](https://github.com/izavdev/flowlens/releases/tag/v0.6.0) is public. Active work targets [v0.7](#v07--cli-and-github-actions).
+FlowLens is a Mermaid-first, open-source graph explorer. [v0.7.0](https://github.com/izavdev/flowlens/releases/tag/v0.7.0) is public.
 
 This file defines implementation order and release criteria. See [handover](flowlens-handover.md) for implementation notes. Release numbers describe the application. The [Intermediate Graph Model (IGM)](src/graph-model.ts) has its own version.
 
@@ -12,7 +12,7 @@ This file defines implementation order and release criteria. See [handover](flow
 | v0.4 | Released | Explore equivalent graphs from Mermaid, IGM JSON and directed DOT |
 | v0.5 | Released | Find paths, focus a neighborhood, inspect cycles and explain reachability |
 | v0.6 | Released | Explore a service across documents through confirmed entity links |
-| v0.7 | In development | Review graph changes locally and in GitHub pull requests |
+| v0.7 | Released | Review graph changes locally and in GitHub pull requests |
 
 Earlier windows are historical planning estimates. The active milestone uses numbered tasks and acceptance checks. A **GATE** records a decision for the maintainer. Unchecked items are planned work.
 
@@ -299,7 +299,9 @@ The [index](src/entity-index.ts) caches each current workspace entry independent
 
 ### 7.9 · Documentation and release
 
-- [ ] Provide a runnable sample PR, local quickstart, configuration examples, migration notes and a distribution plan. Recheck the offline viewer and follow the [release checklist](docs/release.md).
+- [x] Prepare the [sample PR](examples/review/README.md), local quickstart, configuration examples, [migration notes](docs/releases/v0.7.0.md) and HTML plus CLI packaging.
+- [x] Verify the local build and prepare the [release artifacts](docs/release.md).
+- [ ] Complete hosted verification and independent review.
 
 **Exit** — Reproduce the PR report from a clean checkout. Record reviewer feedback and unresolved limitations before publishing.
 

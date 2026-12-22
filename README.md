@@ -1,10 +1,24 @@
 # FlowLens
 
-Follow a service across Mermaid diagrams, directed Graphviz DOT and IGM JSON in one offline HTML file. Find a path, inspect a cycle and compare how a change affects reachability.
+Explore Mermaid diagrams, directed Graphviz DOT and IGM JSON offline. Use the CLI and GitHub Actions to review changes, detect new cycles and protect required routes.
 
-[Live demo](https://izavdev.github.io/flowlens/) · [GitHub Releases](https://github.com/izavdev/flowlens/releases) · [Build from source](#run-locally) · [v0.6.0 notes](docs/releases/v0.6.0.md)
+[Live demo](https://izavdev.github.io/flowlens/) · [GitHub Releases](https://github.com/izavdev/flowlens/releases) · [Build from source](#run-locally) · [v0.7.0 notes](docs/releases/v0.7.0.md)
 
-Download [FlowLens-v0.6.0.html](https://github.com/izavdev/flowlens/releases/download/v0.6.0/FlowLens-v0.6.0.html) from the release assets and open it in a desktop browser. No server or account is required. For unreleased changes, build from source.
+Download [FlowLens-v0.7.0.html](https://github.com/izavdev/flowlens/releases/download/v0.7.0/FlowLens-v0.7.0.html) from the release assets and open it in a desktop browser. No server or account is required. For Node.js 24, download [flowlens-v0.7.0.mjs](https://github.com/izavdev/flowlens/releases/download/v0.7.0/flowlens-v0.7.0.mjs). Verify either download with the [SHA-256 checksums](https://github.com/izavdev/flowlens/releases/download/v0.7.0/SHA256SUMS.txt).
+
+## Try v0.7.0 locally
+
+[Release notes and migration](docs/releases/v0.7.0.md) · [Sample PR](examples/review/README.md) · [GitHub Action](docs/github-action.md)
+
+With Node.js 24 and Git, run the following from a source checkout.
+
+```sh
+npm ci
+npm run demo:review
+node dist/cli/flowlens.mjs analyze examples/parity/orders.mmd
+```
+
+Open `dist/review/blocked.md` to see why the proposed delivery route fails. Compare it with `dist/review/fixed.md`. The demo uses a temporary repository and does not post comments.
 
 ![Path Finder highlights an alternative delivery route through Retry](docs/path-finder.png)
 
@@ -195,7 +209,7 @@ The parsers implement subsets of Mermaid. Open the warning count to inspect skip
 
 ## Analyze a diagram from the terminal
 
-The development branch includes a preview CLI. With Node.js 24 and dependencies installed, run the following commands.
+To build the CLI from source, use Node.js 24 and install dependencies with npm ci.
 
 ```sh
 npm run build:cli
@@ -204,7 +218,7 @@ node dist/cli/flowlens.mjs analyze examples/parity/orders.mmd
 node dist/cli/flowlens.mjs analyze --input-format dot - < examples/parity/orders.dot
 ```
 
-The generated file runs on its own. On macOS or Linux you can copy it to a directory on your PATH as an executable named `flowlens`. Rebuild the CLI after `npm run build`, which replaces dist. The version flag reports the repository package version. The public v0.6.0 browser release does not include this CLI.
+The generated file runs on its own. On macOS or Linux you can copy it to a directory on your PATH as an executable named `flowlens`. Rebuild the CLI after `npm run build`, which replaces dist. The version flag reports the repository package version.
 
 `flowlens analyze <file|->` reads UTF-8 from a file or stdin. Detection uses the content. To override it, use `--input-format mermaid`, `dot` or `igm-json`. The orders example has six nodes, six edges, two weak components, one isolated node (Archive) and one cyclic group (Billing, Orders, Queue). The group lists member IDs in sorted order.
 
@@ -261,7 +275,7 @@ sed '/Orders --> Queue/d' examples/parity/orders.mmd | node dist/cli/flowlens.mj
 
 ## Review diagrams on GitHub
 
-The development branch includes a [read-only GitHub Action](docs/github-action.md). The [example workflow](.github/workflows/diagram-review.yml) compares the PR base and head, checks rules from the base and writes a Markdown job summary. The JSON report remains available to subsequent steps when a policy blocks the change. The [CI check](docs/github-action.md#ci-checks-and-line-annotations) annotates source lines and distinguishes warnings, policy failures and input errors. The [optional PR comment](docs/github-action.md#optional-pull-request-comment) summarizes changes and rule findings. It is off by default. Run `npm run test:action` for a local fork simulation and mock API checks.
+FlowLens includes a [read-only GitHub Action](docs/github-action.md). The [example workflow](.github/workflows/diagram-review.yml) compares the PR base and head, checks rules from the base and writes a Markdown job summary. The JSON report remains available to subsequent steps when a policy blocks the change. The [CI check](docs/github-action.md#ci-checks-and-line-annotations) annotates source lines and distinguishes warnings, policy failures and input errors. The [optional PR comment](docs/github-action.md#optional-pull-request-comment) summarizes changes and rule findings. It is off by default. Run `npm run test:action` for a local fork simulation and mock API checks.
 
 ## Export a CLI report
 
@@ -283,7 +297,7 @@ Markdown escapes diagram text and includes review notes. Review the report befor
 
 ## Run FlowLens Core in Node.js
 
-On the development branch, run `npm run test:core` after installing dependencies. This builds and tests a standalone ES module. Run `npm run build:core` to rebuild it after a viewer build, which replaces dist. From the repository root run `node --input-type=module` with the following input via stdin.
+Run `npm run test:core` after installing dependencies. This builds and tests a standalone ES module. Run `npm run build:core` to rebuild it after a viewer build, which replaces dist. From the repository root run `node --input-type=module` with the following input via stdin.
 
 ```js
 import { analyzeSource, reviewChanges } from "./dist/core/flowlens.mjs";
@@ -294,7 +308,7 @@ console.log(analyzeSource(after));
 console.log(reviewChanges(before, after));
 ```
 
-Check `ok` before consuming results and review warnings even on success. Both functions accept text with optional fileName and format. They exclude generated timestamps. For full graph documents use `compareSources`. The CLI and report schema are planned for v0.7.
+Check `ok` before consuming results and review warnings even on success. Both functions accept text with optional fileName and format. They exclude generated timestamps. For full graph documents use `compareSources`. See [CLI report formats](#export-a-cli-report).
 
 ## Use the graph core from TypeScript
 

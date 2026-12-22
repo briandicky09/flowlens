@@ -1,6 +1,6 @@
 FlowLens third-party notices
 
-The following notices cover components distributed with the browser build.
+The following notices cover components distributed with the browser and CLI builds.
 
 cytoscape 3.34.0
 

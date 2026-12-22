@@ -1,13 +1,14 @@
 {
   "name": "flowlens",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "license": "Apache-2.0",
   "type": "module",
   "bin": { "flowlens": "dist/cli/flowlens.mjs" },
   "scripts": {
     "dev": "vite",
-    "release:prepare": "npm test && npm run typecheck && npm run build && npm run test:browser && node scripts/package-release.mjs",
+    "release:prepare": "npm test && npm run typecheck && npm run build && npm run test:action && node tests/cli.mjs && npm run test:browser && node scripts/package-release.mjs",
+    "demo:review": "npm run build:core && npm run build:cli && node scripts/demo-review.mjs",
     "build:cli": "node scripts/build-cli.mjs",
     "test:cli": "npm run build:cli && node tests/cli.mjs",
     "test:action": "npm run build:core && npm run build:cli && node tests/action.mjs && node tests/pr-comment.mjs",

@@ -6,7 +6,7 @@ The [composite Action](../action.yml) runs the FlowLens CLI on a Linux runner wi
 
 The [example workflow](../.github/workflows/diagram-review.yml) targets `examples/parity/orders.mmd`. The base branch must already contain the Action and workflow. Open a pull request removing `Orders --> Queue`. The [base rules](../examples/review-rules.json) require Checkout to reach Queue. Expect a blocked review with the removed edge and the unreachable endpoints. Restore the connection to clear the violation.
 
-For another repository, use the same workflow layout. Set the first checkout's `repository` to `izavdev/flowlens` and its `ref` to a reviewed full commit SHA containing the Action. Keep the second checkout in the PR repository. Replace the example paths in the trigger and step inputs. Remove the optional rules input if the base has no rules. The workflow in this branch is a development preview.
+For another repository, use the same workflow layout. Set the first checkout's `repository` to `izavdev/flowlens` and its `ref` to a reviewed full commit SHA containing the Action. Keep the second checkout in the PR repository. Replace the example paths in the trigger and step inputs. Remove the optional rules input if the base has no rules. For opt-in comments in another repository, also point the publisher checkout at the same trusted FlowLens repository and SHA. Keep the PR data checkout in the repository being reviewed.
 
 ## Trust and revisions
 
