@@ -13,9 +13,9 @@ for (const ext of ["mmd", "dot", "igm.json"]) {
   assert.equal(indexGraph(index), index);
   assert.equal(longestDagPath(index).status, "cyclic");
   assert.deepEqual(degreeRanking(index).map(n => [n.id, n.degree]),
-    [["Orders", 4], ["Queue", 3], ["Audit", 2], ["Billing", 2], ["Checkout", 1], ["Archive", 0]]);
+    [["Orders", 4], ["Queue", 4], ["Audit", 3], ["Billing", 2], ["Checkout", 1], ["Archive", 0]]);
   assert.deepEqual(graphInsights(index), {
-    nodeCount: 6, edgeCount: 6, isolated: ["Archive"],
+    nodeCount: 6, edgeCount: 7, isolated: ["Archive"],
     components: [["Archive"], ["Audit", "Billing", "Checkout", "Orders", "Queue"]],
     cyclicGroups: [["Billing", "Orders", "Queue"]],
   });

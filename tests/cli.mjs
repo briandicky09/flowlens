@@ -32,7 +32,7 @@ try {
     const file = run(["analyze", "orders example"]);
     assert.equal(file.stderr, "");
     assert.equal(file.stdout, run(["analyze", "--input-format", format, "-"], text).stdout);
-    assert.match(file.stdout, /Nodes: 6\nEdges: 6\nWeak components: 2\nIsolated nodes: 1\n  Archive\nCyclic groups: 1\n  Billing, Orders, Queue/);
+    assert.match(file.stdout, /Nodes: 6\nEdges: 7\nWeak components: 2\nIsolated nodes: 1\n  Archive\nCyclic groups: 1\n  Billing, Orders, Queue/);
   }
   for (const args of [[], ["diff"], ["analyze"], ["analyze","missing.mmd"], ["analyze","a","b"],
     ["analyze","--input-format","bad","-"], ["analyze","--unknown","-"]]) run(args, "", 2);
