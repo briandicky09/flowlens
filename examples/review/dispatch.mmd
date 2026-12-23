@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant Checkout
+  participant Orders
+  participant Dispatch
+  participant Queue
+  Checkout->>Orders: Submit order
+  Orders->>Dispatch: Request delivery
+  Dispatch->>Queue: Publish order
+  Queue-->>Dispatch: Acknowledge receipt

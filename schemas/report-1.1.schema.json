@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FlowLens CLI report 1.1 with review rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "command", "coverage", "inputs", "changes", "ambiguities", "policy"],
+  "properties": {
+    "schemaVersion": { "const": "1.1" },
+    "command": { "const": "diff" },
+    "coverage": { "enum": ["complete", "incomplete"] },
+    "inputs": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": { "$ref": "report-1.0.schema.json#/definitions/input" }
+    },
+    "changes": { "type": "array", "items": { "$ref": "report-1.0.schema.json#/definitions/change" } },
+    "ambiguities": { "type": "array", "items": { "$ref": "report-1.0.schema.json#/definitions/ambiguity" } },
+    "route": { "$ref": "report-1.0.schema.json#/definitions/route" },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blocked", "inconclusive", "findings"],
+      "properties": {
+        "blocked": { "type": "boolean" },
+        "inconclusive": { "type": "boolean" },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["rule", "severity", "reason", "nodes"],
+            "properties": {
+              "rule": { "enum": ["newCycles", "requiredRoutes"] },
+              "severity": { "enum": ["warn", "error"] },
+              "reason": { "enum": ["new-cycle", "unreachable", "missing-endpoint", "incomplete-input"] },
+              "nodes": { "$ref": "report-1.0.schema.json#/definitions/ids" },
+              "missing": { "$ref": "report-1.0.schema.json#/definitions/ids" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

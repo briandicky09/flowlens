@@ -1,0 +1,6 @@
+{
+  "newCycles": "warn",
+  "requiredRoutes": [
+    { "from": "Checkout", "to": "Queue", "severity": "error" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.1",
+  "id": "sales",
+  "name": "Service identities",
+  "nextDocumentNumber": 4,
+  "documents": [
+    { "id": "doc-1", "name": "architecture.mmd", "source": "flowchart LR\nCheckout --> OrderService" },
+    { "id": "doc-2", "name": "deployment.dot", "source": "digraph { Gateway -> \"order-service\" }" },
+    { "id": "doc-3", "name": "legacy.mmd", "source": "sequenceDiagram\nparticipant Orders as Orders API\nBilling->>Orders: read" }
+  ],
+  "matching": [
+    { "type": "alias", "left": ["doc-1","OrderService","node","OrderService","flow"], "alias": "Orders API" },
+    { "type": "confirm", "left": ["doc-1","OrderService","node","OrderService","flow"], "right": ["doc-2","order-service","node","order-service","flow"] },
+    { "type": "reject", "left": ["doc-1","OrderService","node","OrderService","flow"], "right": ["doc-3","Orders","participant","Orders API","sequence"] }
+  ]
+}

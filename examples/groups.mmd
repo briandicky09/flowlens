@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph Orders
+    subgraph Payments
+      Authorize --> Capture
+    end
+    Capture --> Store
+    Validate --> Authorize
+  end
+  Checkout --> Validate
+  Checkout --> Authorize
+  Store --> Receipt
+  Store --> Checkout

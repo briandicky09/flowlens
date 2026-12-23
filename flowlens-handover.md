@@ -4,7 +4,7 @@ You are continuing work on FlowLens, an interactive architecture diagram explore
 
 ## What FlowLens is
 
-FlowLens is a Mermaid-first graph explorer preparing for an open-source release. Developers can search a diagram and trace incoming and outgoing paths locally. Explicit sharing and offline exploration are implemented for v0.2. Flowchart comparison, IGM JSON and directed DOT import are available in the working tree.
+FlowLens is an open-source, Mermaid-first graph explorer. Developers can search a diagram and trace incoming and outgoing paths locally. Explicit sharing and offline exploration are implemented for v0.2. Flowchart comparison, IGM JSON and directed DOT import are available in the working tree.
 
 ## Architecture: the one rule that matters
 
@@ -47,7 +47,7 @@ Run `npm install` once, then `npm run dev` (dev server) or `npm run build` (emit
 
 ### The viewer
 
-Split-pane editor + Cytoscape canvas, debounced live re-parse, click-to-trace with upstream/both/downstream modes, dimmed non-traced elements, hover shows source line in status bar, warnings chip with expandable panel, dagre layered layout honoring `layoutHints.direction` for flow/state/class (sequence uses a fixed-row preset instead - see `layoutOptions()`), kind-driven styles (decision=diamond, datastore=barrel, async=dashed violet, container=compound, plus the phase 1.6 class/state/sequence styling described above). Editing is in memory. Share generates a link on demand, or only a fragment on file URLs to avoid leaking local paths. Incoming fragments are read on startup and removed from the address bar. See `src/sharing.ts`.
+Split-pane editor + Cytoscape canvas, debounced live re-parse, click-to-trace with upstream/both/downstream modes, dimmed non-traced elements, hover shows source line in status bar, warnings chip with expandable panel, dagre layered layout honoring `layoutHints.direction` for flow/state/class (sequence uses a fixed-row preset instead - see `layoutOptions()`), kind-driven styles (decision=diamond, datastore=barrel, async=dashed violet, container=compound, plus the phase 1.6 class/state/sequence styling described above). Workspace drafts autosave locally in IndexedDB. Shared fragments use temporary isolated workspaces. Share generates a link on demand, or only a fragment on file URLs to avoid leaking local paths. Incoming fragments are read on startup and removed from the address bar. See `src/sharing.ts`.
 
 **Visually QA'd in a headless browser this session** (Playwright). Two real bugs were caught and fixed in `cytoscape-setup.ts`/`style.css`: Cytoscape ignores the alpha channel embedded in an `rgba()` background-color (container tint and trace highlight both rendered opaque white/amber instead of translucent - fixed via separate `background-opacity`), and the header had no mobile wrapping below 720px (downstream/fit controls got clipped - fixed with `flex-wrap` in the existing media query). Long-label wrapping, dagre spacing, and trace contrast all check out on both a small and a denser sample diagram.
 
@@ -59,7 +59,7 @@ Blueprint aesthetic: indigo ink background (#10141F), dot-grid drafting canvas, 
 
 - TypeScript strict mode, ES2022, no runtime dependencies in parser/model code
 - Tests: plain node:assert + tsx, one test file per module, keep the repo framework-free until there's a reason not to
-- Never introduce server-side logic. Keep source in memory and share only on explicit request.
+- Never introduce server-side logic. Keep source local and share only on explicit request.
 - Formatting: no em dashes in any user-facing copy or docs, use "-" instead
 
 ## Known parser gaps (deferred, in priority order)
@@ -75,21 +75,25 @@ Blueprint aesthetic: indigo ink background (#10141F), dot-grid drafting canvas, 
 
 ## Roadmap
 
-The [technical roadmap](flowlens-roadmap.md) defines release order, decisions and acceptance tests. The previous multi-grammar parser phase is the v0.1 baseline. Workspace, Entity Lens, CI integrations and Roslyn are follow-up tracks selected by observed use.
+The [technical roadmap](flowlens-roadmap.md) defines release order, decisions and acceptance tests. The previous multi-grammar parser phase is the v0.1 baseline. v0.7 focuses on local CLI review and GitHub Actions. Roslyn remains a future track.
 
 ## Suggested next session
 
-4.1 is implemented. The browser imports the graph API from src/core.ts. The flowchart viewer and comparison use the same directional traversal. Sequence, state and class retain viewer-specific tracing. The Node suite exercises the entry point and structural validation, and tsconfig.core.json checks the dependency tree without DOM libraries.
+Global Search opens a fresh workspaceSearch snapshot per invocation. Search and Entity Lens share visit in workspace-ui.ts. Navigation keeps up to 50 visits in memory by document ID and resets on workspace replacement. Entities → Workspace Insights calculates coverage on demand and refreshes after matching decisions. The v0.6 developer exercise with examples/service-review.flowlens.json remains open.
 
-4.2 adds the [importer contract](docs/importers.md). The viewer and comparison call importGraph. 4.3 implements [IGM JSON](docs/igm-json.md), including the offline schema, migration fixture, comparison and file controls. 4.4 adds [directed DOT](docs/importers.md#directed-dot) through the same registry. 4.5 adds [shared parity fixtures](docs/importers.md#check-equivalent-inputs), a test-only LINKS importer and a [starter issue](docs/first-issue.md). The v0.4 technical checks are complete. Outstanding user research and distribution checks remain in the roadmap.
+Run `npm run demo:review` for the local PR fixture. Hosted PR verification and independent feedback remain open. The review step exposes status and emits up to ten annotations. Verify on a real PR with the Action on the base branch. The example workflow has a separate comment job gated by FLOWLENS_PR_COMMENTS. Keep it opt-in and run `npm run test:action` for the fork fixture and mock comment API. Verify hosted runs separately. Run `npm run test:cli` to build and test the Node 24 executable. Build after the viewer, which clears dist. Use trusted tooling and a base-revision rules file for PR checks. Preserve the report on exit 1. Exit 2 produces diagnostics only. Check policy.inconclusive separately. With --rules, the CLI emits report 1.1 and references definitions in the 1.0 schema. Without rules, output remains 1.0. See [rules](src/review-rules.ts) and [example](examples/review-rules.json).
 
-[GitHub](https://github.com/izavdev/flowlens) contains a public SHA-256 snapshot through 4.5. The original Azure history uses SHA-1. Publish reviewed changes on top of the public branch without importing private history.
+Use workspace.entities.get, forDocument and all. Occurrence keys contain workspaceId, documentId and elementId. Use workspace.matching.members(item) for confirmed groups. Aliases and candidates do not establish identity. Inactive decisions require review. [Workspace.restore](src/workspace.ts) rebuilds validated inputs, [session.ts](src/session.ts) stores tab order, active ID and After drafts with optimistic revision checks. Workspace 1.2 adds explicit lifecycle bindings. Without bindings export 1.1 for matching decisions or 1.0 otherwise. Reuse entityLens and the source navigation callback in workspace-ui.ts. Preserve the fixture and isolated Share behavior. Newcomer feedback on v0.5 remains open.
 
-The v0.4.0 candidate uses the [release checklist](docs/release.md) and [release notes](docs/releases/v0.4.0.md). Package versions feed the UI and first-party generators. The graph schema stays at 1.1. The release command never tags or publishes.
+See the [performance baseline](docs/performance.md) for benchmark conditions. Path Finder uses the full graph. Focus Mode restores the original positions and viewport on exit. Cycle Detection highlights one directed route per group via cycleExamples. Graph Insights uses graphInsights, degreeRanking and longestDagPath on the full active index. Its subset selector only filters the table. Impact Analysis keeps one BFS tree per direction and reconstructs individual routes on demand. Task 5.1 exposes indexGraph, walk, shortestPath, graphInsights, impact and cyclicGroups via src/core.ts. Reuse the active flow index. Use separate snapshots in comparison and keep the display union out of traversal. See src/graph-analysis.test.ts for expected paths and edge cases.
+
+[v0.7.0](https://github.com/izavdev/flowlens/releases/tag/v0.7.0) and the [demo](https://izavdev.github.io/flowlens/) are public. Keep IGM at 1.1. The public Git repository uses SHA-256, the original Azure checkout SHA-1. Transfer reviewed changes without private history.
 
 ## Verification commands
 
 ```bash
+npm run test:workspace
+npm run test:analysis # focused headless analysis checks
 npm test              # parser, corpus and viewer helper suites
 
 npm run typecheck     # tsc --strict --noEmit across src/

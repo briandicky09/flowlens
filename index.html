@@ -10,18 +10,18 @@
 <header>
   <div class="wordmark">Flow<span>Lens</span> <small>v%FLOWLENS_VERSION%</small></div>
   <div class="chip" id="dir-chip">LR</div>
-  <button class="chip warn hidden" id="warn-chip" aria-expanded="false">0 warnings</button>
+  <button class="chip warn hidden" id="warn-chip" aria-controls="warnings-panel" aria-expanded="false">0 warnings</button>
   <div class="spacer"></div>
   <input id="search" class="chip" type="search" placeholder="search" aria-label="Search nodes">
   <div class="trace-modes" role="group" aria-label="Trace direction">
-    <button data-mode="up">upstream</button>
-    <button data-mode="both" class="active">both</button>
-    <button data-mode="down">downstream</button>
+    <button data-mode="up" aria-pressed="false">upstream</button>
+    <button data-mode="both" aria-pressed="true" class="active">both</button>
+    <button data-mode="down" aria-pressed="false">downstream</button>
   </div>
   <button id="compare" aria-pressed="false">Compare</button>
   <button id="fit">fit</button>
-  <button id="open-file" title="Replace the current source with a DOT or IGM JSON file">Open file</button>
-  <input id="source-file" type="file" accept=".json,.dot,.gv,application/json,text/vnd.graphviz" hidden>
+  <button id="open-file" class="open-files" title="Add diagrams to this workspace">Open files</button>
+  <input id="source-file" type="file" multiple accept=".mmd,.mermaid,.txt,.json,.dot,.gv,application/json,text/vnd.graphviz" hidden>
   <button id="export-json" disabled>Export JSON</button>
   <button id="export-png">Export PNG</button>
   <button id="share" aria-haspopup="dialog">Share</button>
@@ -39,21 +39,144 @@
   </form>
 </dialog>
 
+<nav id="workspace" aria-label="Workspace">
+  <button id="show-files" aria-haspopup="dialog">Files <span id="file-count"></span></button>
+  <button id="show-entities" aria-haspopup="dialog">Entities</button>
+  <button id="open-search" aria-haspopup="dialog" aria-label="Search workspace" aria-keyshortcuts="Control+k Meta+k" title="Search workspace (Ctrl or Cmd + K)">Find <kbd>⌘/Ctrl K</kbd></button>
+  <button id="nav-back" aria-label="Go back" disabled>←</button>
+  <button id="nav-forward" aria-label="Go forward" disabled>→</button>
+  <div id="tabs" role="group" aria-label="Open documents"></div>
+  <button class="new-document" aria-label="New document">+ New</button>
+</nav>
+<dialog id="global-search" aria-labelledby="global-title">
+  <form method="dialog"><button>Close</button></form>
+  <h2 id="global-title">Search workspace</h2>
+  <input type="search" role="combobox" aria-label="Documents, entities and aliases" aria-autocomplete="list" aria-expanded="true" aria-controls="global-results" placeholder="Document, entity, ID or alias" autocomplete="off" autofocus>
+  <div class="search-filters">
+    <select id="search-type" aria-label="Result type"></select>
+    <select id="search-file" aria-label="Filter by file"></select>
+  </div>
+  <div id="global-results" role="listbox" aria-label="Workspace results"></div>
+  <div class="search-hints"><span role="status"></span><button id="search-prev">Previous</button><button id="search-next">Next</button><span>↑ ↓ Select · Enter Open · Esc Close</span></div>
+</dialog>
+<dialog id="entities" aria-labelledby="entity-title">
+  <form method="dialog"><button>Close</button></form>
+  <h2 id="entity-title">Entity Index</h2>
+  <p id="entity-summary"></p>
+  <p>Each entry is a separate appearance. Select a row to open its diagram or Lens to inspect confirmed appearances. IGM locations refer to the original source.</p>
+  <details id="workspace-insights">
+    <summary>Workspace Insights</summary>
+    <div></div>
+  </details>
+  <details id="matching">
+    <summary>Entity Matching</summary>
+    <p>Choose an appearance to review. Only confirmed links join a group. Decisions are included in workspace exports. Split detaches one member.</p>
+    <select id="match-source" aria-label="Match source"></select>
+    <form><input aria-label="Entity alias" required placeholder="Another name"><button>Add alias</button></form>
+    <button id="match-undo">Undo</button>
+    <p role="status"></p>
+    <div id="match-results"></div>
+  </details>
+  <div id="entity-list"></div>
+</dialog>
+<dialog id="lens" aria-label="Entity Lens">
+  <form method="dialog"><button>Back to index</button></form>
+  <small>Entity Lens</small>
+  <h2></h2>
+  <div id="lens-body"></div>
+</dialog>
+<dialog id="files" aria-label="Workspace files">
+  <form method="dialog"><button>Close</button></form>
+  <h2>Workspace</h2>
+  <p>Drop diagrams here. Workspace export includes all document sources, including closed tabs, comments, aliases, matching decisions and lifecycle bindings. Compare drafts stay local.</p>
+  <button class="new-document">+ New</button>
+  <button class="open-files">Open files</button>
+  <div id="project-actions">
+    <button id="import-workspace">Import workspace</button>
+    <input hidden type="file" id="project-file" accept=".flowlens.json,.json">
+    <button id="export-workspace">Export workspace</button>
+    <button id="clear-session">Clear local session</button>
+  </div>
+  <p id="storage-status"></p>
+  <div id="documents"></div>
+</dialog>
 <main>
   <div class="editor-pane">
     <label id="src-label" for="src">Mermaid, DOT or IGM JSON</label>
-    <p id="local-note">Local edits are lost on reload. Save the source or use Share.</p>
+    <p id="local-note" role="status">Checking local session…</p>
     <p id="file-error" role="alert" hidden></p>
     <p id="link-error" role="alert" hidden>Invalid diagram link. Ask for a fresh link or paste the source.</p>
     <textarea id="src" spellcheck="false" aria-label="Mermaid, DOT or IGM JSON"></textarea>
-    <label for="after" class="compare-only">After</label>
+    <div class="compare-only"><label for="after">After</label>
+      <select id="copy-from" aria-label="Copy document into After"></select></div>
     <textarea id="after" class="compare-only" spellcheck="false" placeholder="Paste Mermaid, DOT or IGM JSON"></textarea>
     <div id="issues" class="compare-only" role="alert"></div>
-    <div id="warnings-panel" role="log"></div>
+    <div id="warnings-panel" tabindex="0" aria-label="Import warnings" role="log"></div>
   </div>
   <div class="canvas-pane">
+    <div class="tools">
+    <div id="groups" hidden>
+      <label>Group <select aria-label="Group"></select></label>
+      <button>Collapse</button>
+      <button id="expand-all">Expand all</button>
+    </div>
+    <details id="finder" hidden>
+      <summary>Path Finder</summary>
+      <div class="route-controls">
+        <datalist id="endpoints"></datalist>
+        <label>From <input type="search" list="endpoints" id="route-from" placeholder="Node ID or label"></label>
+        <button id="swap-route" aria-label="Swap endpoints">⇄</button>
+        <label>To <input type="search" list="endpoints" id="route-to" placeholder="Node ID or label"></label>
+        <button id="reset-route">Reset</button>
+      </div>
+      <small>All connections · follows arrows · search and trace settings do not filter paths</small>
+      <div id="route-status" role="status"></div>
+      <div id="route-results" hidden>
+        <select id="route-choice" aria-label="Choose route"></select>
+        <button id="copy-route">Copy path</button>
+        <div id="route-text" tabindex="0"></div>
+        <small id="route-copy-status" role="status"></small>
+      </div>
+    </details>
+    <details id="focus" hidden>
+      <summary>Focus Mode</summary>
+      <strong hidden>Incomplete diagram · check import warnings</strong>
+      <div class="route-controls">
+        <label>Node <select id="focus-node"></select></label>
+        <label>Depth <input id="depth" type="number" required min="0" value="1"></label>
+        <button id="reset-focus">Reset focus</button>
+      </div>
+      <div id="edge-kinds" role="group" aria-label="Include edge types"></div>
+      <small>Use the direction buttons above · </small><span role="status"></span>
+    </details>
+    <details id="cycles" hidden>
+      <summary>Cycle Detection</summary>
+      <div role="status"></div>
+      <div id="cycle-list"></div>
+    </details>
+    <details id="insights" hidden>
+      <summary>Graph Insights</summary>
+      <small>Full imported graph · includes folded nodes, excludes containers</small>
+      <div id="insight-counts"></div>
+      <div id="insight-path"></div>
+      <label>Degree ranking <select aria-label="Ranked nodes"></select></label>
+      <table aria-label="Node degrees">
+        <thead><tr><th>Node ID</th><th>In</th><th>Out</th><th>Undirected</th><th>Total</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button id="more-nodes">Show 25 more</button>
+      <small>Parallel edges count separately. Loops count twice. Ties sort by ID.</small>
+    </details>
+    <details id="impact" hidden>
+      <summary>Impact Analysis</summary>
+      <label>From node <select aria-label="Impact node"></select></label>
+      <small>Pick a node here or on the canvas. Each share uses all other nodes in the full graph, excluding containers. Reachability does not predict runtime failures.</small>
+      <div id="impact-route" role="status"></div>
+      <div id="impact-results"></div>
+    </details>
+    </div>
     <div id="cy"></div>
-    <div id="empty-state">Paste Mermaid, DOT or IGM JSON to begin</div>
+    <div id="empty-state" role="status">Paste Mermaid, DOT or IGM JSON to begin</div>
   </div>
   <aside class="compare-only" aria-label="Comparison report">
     <h2>Path changes</h2>
@@ -66,8 +189,8 @@
 
 <footer>
   <span id="status-counts"></span>
-  <span id="status-trace"></span>
-  <span id="status-search"></span>
+  <span id="status-trace" role="status"></span>
+  <span id="status-search" role="status"></span>
   <span id="status-hover">Click a node to trace its flows. Click the canvas to clear.</span>
 </footer>
 

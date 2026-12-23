@@ -1,5 +1,10 @@
 flowchart LR
   Checkout --> Orders
-  Orders --> Queue
   Orders --> DB[(Order store)]
-  Queue --> Notifications
+  subgraph Delivery
+    Queue --> Notifications
+    Queue --> Retry
+    Retry -->|requeue| Queue
+    Retry --> Notifications
+  end
+  Orders --> Queue

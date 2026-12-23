@@ -1,5 +1,5 @@
 import {
-  compareGraphs, importGraph, pathChanges, witness,
+  compareSources, indexGraph, pathChanges, witness,
   type GraphDocument, type GraphNode, type GraphEdge, type DiffEntry, type Direction,
 } from "./core";
 
@@ -44,8 +44,8 @@ function warn(editor: HTMLTextAreaElement, side: string, line: number, message: 
 }
 
 export function prepareComparison(before: HTMLTextAreaElement, after: HTMLTextAreaElement) {
-  const left = importGraph(before.value);
-  const right = importGraph(after.value);
+  const result = compareSources({ text: before.value }, { text: after.value });
+  const { left, right } = result;
   issues.replaceChildren();
   report.replaceChildren();
   paths.replaceChildren();
@@ -55,7 +55,7 @@ export function prepareComparison(before: HTMLTextAreaElement, after: HTMLTextAr
     for (const w of left.warnings) warn(before, "Before", w.line, w.message);
     for (const w of right.warnings) warn(after, "After", w.line, w.message);
   }
-  if (!left.ok || !right.ok) {
+  if (!result.ok && result.reason === "import") {
     for (const [result, editor, side] of [[left, before, "Before"], [right, after, "After"]] as const) {
       if (result.ok) continue;
       if (result.line) warn(editor, side, result.line, result.message);
@@ -64,10 +64,8 @@ export function prepareComparison(before: HTMLTextAreaElement, after: HTMLTextAr
     row(report, "Comparison stopped. Fix the input and retry.");
     return null;
   }
-  const result = compareGraphs(left.doc, right.doc, { left: left.warnings, right: right.warnings });
-  if (!result.ok || !before.value.trim() || !after.value.trim() ||
-      !left.doc.nodes.length || !right.doc.nodes.length) {
-    row(report, result.ok ? "Enter two non-empty flowcharts." : "Comparison requires two compatible flowcharts.");
+  if (!result.ok) {
+    row(report, result.reason === "empty-input" ? "Enter two non-empty flowcharts." : "Comparison requires two compatible flowcharts.");
     return null;
   }
   const { diff, ambiguities } = result;
@@ -84,14 +82,14 @@ export function prepareComparison(before: HTMLTextAreaElement, after: HTMLTextAr
 
   // This union is for drawing only. Keep the diff ID when ordinals are reused.
   const union: GraphDocument = {
-    ...right.doc,
+    ...result.right.doc,
     nodes: diff.nodes.map(n => n.right ?? n.left!),
     edges: diff.edges.map(e => ({ ...(e.right ?? e.left!), id: e.id })),
   };
   for (const node of union.nodes) {
     if (node.kind !== "container") focus.add(new Option(node.label === node.id ? node.id : node.label + " (" + node.id + ")", node.id));
   }
-  return { union, statuses, left: left.doc, right: right.doc };
+  return { union, statuses, left: indexGraph(result.left.doc), right: indexGraph(result.right.doc) };
 }
 
 export function showPaths(pair: NonNullable<ReturnType<typeof prepareComparison>>, id: string, mode: Direction | "both") {
