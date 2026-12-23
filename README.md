@@ -196,6 +196,16 @@ Use workspace export for all source files. PNG export saves a picture only.
 
 **Share** prepares a compressed copy of the active document only, including comments. Anyone with the link can recover the text. Review it before copying. A local HTML file produces only a fragment starting with `#` so your local path stays private. Append it to the address of another copy of FlowLens and open the combined address in a new tab. The viewer removes the fragment from the address bar on load. Long diagrams may exceed link limits, so share a source file instead when needed.
 
+## Author and maintain diagrams
+
+[Start with an existing repository, design a new system or update diagrams in a PR](docs/diagram-authoring.md). The guide covers shared IDs, workspace decisions and a worked example of adding a delivery step.
+
+For agent-assisted setup, copy the [flowlens-init skill](.agents/skills/flowlens-init/SKILL.md) directory, including `agents/`, into `.agents/skills/` in the target repository. In a Codex session that has discovered the skill, try:
+
+> $flowlens-init Prepare this repository for FlowLens. Start with how orders reach the delivery queue.
+
+The skill looks for existing diagrams and indexes before writing. On a new project it documents a proposed view. On an existing project it links the relevant view and records evidence and gaps. You can ask for a plan only to preview the changes. The skill works without MCP and reports when CLI validation is unavailable.
+
 ## What parses
 
 | Mermaid family | Explorer behavior |
@@ -294,6 +304,19 @@ Without rules the CLI uses [report 1.0](schemas/report-1.0.schema.json). With `-
 - `diff` includes changed elements with source locations when available, separate `ambiguities` for parallel edges and an optional `route` with evidence for both versions. No generated timestamps or unchanged elements are included.
 
 Markdown escapes diagram text and includes review notes. Review the report before sharing. Labels, paths, node IDs and warnings can contain project information.
+
+## Run the local MCP server
+
+From a checkout with Node.js 24, run `npm ci` and `npm run build:core`.
+Configure your MCP client to launch `node` with the absolute path to
+`mcp/server.mjs` as its only argument. Rebuild the core after changing it
+or running the viewer build, which clears `dist/`.
+
+The read-only `graph_summary` tool accepts inline diagram text such as
+`{"source":"flowchart LR\nA --> B"}` and returns the format and counts of
+nodes, edges and warnings. It does not open files. The server reserves stdout
+for MCP messages and exits when stdin closes. Run `npm run test:mcp` to
+build the core and check the connection locally.
 
 ## Run FlowLens Core in Node.js
 
