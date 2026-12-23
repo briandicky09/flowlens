@@ -4,7 +4,9 @@
   "version": "0.7.0",
   "license": "Apache-2.0",
   "type": "module",
-  "bin": { "flowlens": "dist/cli/flowlens.mjs" },
+  "bin": {
+    "flowlens": "dist/cli/flowlens.mjs"
+  },
   "scripts": {
     "dev": "vite",
     "release:prepare": "npm test && npm run typecheck && npm run build && npm run test:action && node tests/cli.mjs && npm run test:browser && node scripts/package-release.mjs",
@@ -14,6 +16,8 @@
     "test:action": "npm run build:core && npm run build:cli && node tests/action.mjs && node tests/pr-comment.mjs",
     "build:core": "node scripts/build-core.mjs",
     "test:core": "npm run build:core && node tests/core-bundle.mjs",
+    "mcp": "node mcp/server.mjs",
+    "test:mcp": "npm run build:core && node tests/mcp.mjs",
     "build": "vite build",
     "test:browser": "node tests/browser.mjs && node tests/workspace.mjs && node tests/persistence.mjs && node tests/entities.mjs && node tests/matching.mjs && node tests/lens.mjs && node tests/global-search.mjs && node tests/workspace-insights.mjs && node tests/workspace-release.mjs",
     "benchmark": "node scripts/benchmark.mjs",
@@ -22,15 +26,17 @@
     "test:parity": "tsx src/importer-parity.test.ts",
     "test:analysis": "tsx src/graph-analysis.test.ts",
     "test:workspace": "tsx src/workspace.test.ts && tsx src/entity-index.test.ts && tsx src/entity-matching.test.ts && tsx src/entity-lens.test.ts && tsx src/global-search.test.ts && tsx src/workspace-insights.test.ts",
-    "test": "npm run test:core && npm run test:cli && node tests/action.mjs && node tests/pr-comment.mjs && tsx src/workspace.test.ts && tsx src/entity-index.test.ts && tsx src/entity-matching.test.ts && tsx src/entity-lens.test.ts && tsx src/global-search.test.ts && tsx src/workspace-insights.test.ts && tsx src/graph-analysis.test.ts && tsx src/importer-parity.test.ts && tsx src/dot.test.ts && tsx src/igm-json.test.ts && tsx src/importer.test.ts && tsx src/core.test.ts && tsx src/reachability.test.ts && tsx src/graph-diff.test.ts && tsx src/parse-source.test.ts && tsx src/mermaid-parser.test.ts && tsx src/sequence-parser.test.ts && tsx src/state-parser.test.ts && tsx src/class-parser.test.ts && tsx src/frontmatter.test.ts && tsx src/corpus.test.ts && tsx src/cytoscape-setup.test.ts && tsx src/url-hash.test.ts && tsx src/search.test.ts && tsx src/export.test.ts",
+    "test": "npm run test:core && node tests/mcp.mjs && npm run test:cli && node tests/action.mjs && node tests/pr-comment.mjs && tsx src/workspace.test.ts && tsx src/entity-index.test.ts && tsx src/entity-matching.test.ts && tsx src/entity-lens.test.ts && tsx src/global-search.test.ts && tsx src/workspace-insights.test.ts && tsx src/graph-analysis.test.ts && tsx src/importer-parity.test.ts && tsx src/dot.test.ts && tsx src/igm-json.test.ts && tsx src/importer.test.ts && tsx src/core.test.ts && tsx src/reachability.test.ts && tsx src/graph-diff.test.ts && tsx src/parse-source.test.ts && tsx src/mermaid-parser.test.ts && tsx src/sequence-parser.test.ts && tsx src/state-parser.test.ts && tsx src/class-parser.test.ts && tsx src/frontmatter.test.ts && tsx src/corpus.test.ts && tsx src/cytoscape-setup.test.ts && tsx src/url-hash.test.ts && tsx src/search.test.ts && tsx src/export.test.ts",
     "typecheck": "tsc -p tsconfig.core.json && tsc --strict --noEmit"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "cytoscape": "^3.30.2",
     "cytoscape-dagre": "^4.0.0",
-    "lz-string": "^1.5.0"
+    "lz-string": "^1.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cytoscape": "^3.21.0",

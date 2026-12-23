@@ -1,0 +1,4 @@
+interface:
+  display_name: "Initialize FlowLens"
+  short_description: "Set up a first architecture view or adopt existing diagrams"
+  default_prompt: "Use $flowlens-init to prepare this repository for FlowLens, preserving existing diagrams and documenting one important route."
